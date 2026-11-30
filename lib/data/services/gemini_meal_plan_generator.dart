@@ -516,11 +516,6 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       'must be true for the dish. Nutrition numbers must be realistic for '
       'the listed ingredient amounts.';
 
-  /// The request text sent for [r], for tests.
-  @visibleForTesting
-  static String promptFor(MealPlanRequest r) =>
-      _userPrompt(r, MealPlanRules(r));
-
   static String _userPrompt(
     MealPlanRequest r,
     MealPlanRules rules, {
