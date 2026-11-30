@@ -13,11 +13,20 @@ class MealImageFinder {
 
   MealImageFinder({http.Client? client}) : _client = client ?? http.Client();
 
-  static const int photoVersion = 2;
+  /// 3: only food photos; Openverse dropped, its titles don't say what a
+  /// photo shows (queues, shops, a fox for "chilla").
+  static const int photoVersion = 3;
   static bool needsPhoto(AiMeal m) =>
-      m.imageUrl.isEmpty ||
+      !isTrusted(m.imageUrl) ||
       (m.photoVersion < photoVersion &&
           !m.imageUrl.startsWith('https://www.themealdb.com/'));
+
+  /// A photo from a site still searched. Older plans saved Openverse
+  /// photos, which can show places; those aren't shown.
+  static bool isTrusted(String url) {
+    final host = Uri.tryParse(url)?.host ?? '';
+    return host == 'www.themealdb.com' || host.endsWith('.wikimedia.org');
+  }
 
   static const Duration _timeout = Duration(seconds: 6);
 
@@ -28,26 +37,31 @@ class MealImageFinder {
 
   /// Thumbnail width: a standard Wikimedia size, sharp on the meal screen.
   static const int _thumbWidth = 960;
-  final Map<String, Future<List<FoundPhoto>>> _cache = {};
+  final Map<String, Future<(List<FoundPhoto>, bool)>> _cache = {};
 
-  Future<List<FoundPhoto>> find(String query) {
+  /// Food photos for [query], and whether a site failed to answer.
+  Future<(List<FoundPhoto>, bool)> find(String query) {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return Future.value(const []);
+    if (q.isEmpty) return Future.value((const <FoundPhoto>[], false));
     return _cache.putIfAbsent(q, () async {
-      final (photos, failed) = await _lookup(q);
-      if (photos.isEmpty && failed) unawaited(Future(() => _cache.remove(q)));
-      return photos;
+      final found = await _lookup(q);
+      if (found.$1.isEmpty && found.$2) {
+        unawaited(Future(() => _cache.remove(q)));
+      }
+      return found;
     });
   }
 
-  Future<List<String>> pickAll(
+  /// A photo URL for each meal: '' when no site has a food photo of it,
+  /// null when a site didn't answer, so that isn't known yet.
+  Future<List<String?>> pickAll(
     List<List<String>> meals, {
     bool Function(String title)? accept,
     Set<String>? used,
     Duration budget = const Duration(seconds: 30),
     int parallel = 6,
   }) async {
-    final urls = List.filled(meals.length, '');
+    final urls = List<String?>.filled(meals.length, null);
     final taken = {...?used};
     final pending = [for (int i = meals.length - 1; i >= 0; i--) i];
 
@@ -55,20 +69,25 @@ class MealImageFinder {
       while (pending.isNotEmpty) {
         final i = pending.removeLast();
         var repeat = '';
+        var answered = true;
         for (final q in meals[i]) {
+          final (photos, failed) = await find(q);
+          if (failed) answered = false;
           final found = [
-            for (final p in await find(q))
+            for (final p in photos)
               if (accept == null || accept(p.title)) p.url,
           ];
           final fresh = found.where((u) => !taken.contains(u));
           if (fresh.isNotEmpty) {
             urls[i] = fresh.first;
-            taken.add(urls[i]);
+            taken.add(fresh.first);
             break;
           }
           if (repeat.isEmpty && found.isNotEmpty) repeat = found.first;
         }
-        if (urls[i].isEmpty) urls[i] = repeat;
+        if (urls[i] == null && (repeat.isNotEmpty || answered)) {
+          urls[i] = repeat;
+        }
       }
     }
 
@@ -120,11 +139,15 @@ class MealImageFinder {
         if (_dishWords.contains(_fold(w))) add(w);
       }
     }
-    // The kind of meal: always finds a food photo.
+    // The kind of meal, for a food photo when the dish has none.
     out.addAll(
       switch (slot) {
         'breakfast' => ['healthy breakfast', 'breakfast'],
-        _ when slot.endsWith('snack') => ['healthy snack', 'fruit bowl'],
+        _ when slot.endsWith('snack') => [
+          'healthy snack',
+          'fruit salad',
+          'fruit bowl',
+        ],
         _ => ['healthy meal', 'home cooked meal'],
       }.where((q) => !out.contains(q)),
     );
@@ -134,7 +157,7 @@ class MealImageFinder {
   Future<(List<FoundPhoto>, bool)> _lookup(String q) async {
     final out = <FoundPhoto>[];
     var failed = false;
-    for (final source in [_wikipedia, _mealDb, _commons, _openverse]) {
+    for (final source in [_wikipedia, _mealDb, _commons]) {
       if (out.length >= 2) break;
       try {
         for (final p in await source(q)) {
@@ -221,7 +244,8 @@ class MealImageFinder {
       's': q,
     });
     final meals = (await _getJson(uri))['meals'] as List?;
-    // TheMealDB lists only dishes.
+    // TheMealDB lists only dishes. Its search matches inside words
+    // ("lassi" finds "Classic pudding"), so whole words are checked here.
     return _matches(
       q,
       [
@@ -229,32 +253,8 @@ class MealImageFinder {
           if (m is Map)
             (m['strMeal'] as String?, m['strMealThumb'] as String?, ''),
       ],
-      requireAllWords: false,
       needFood: false,
     );
-  }
-
-  Future<List<FoundPhoto>> _openverse(String q) async {
-    final uri = Uri.https('api.openverse.org', '/v1/images/', {
-      'q': q,
-      'category': 'photograph',
-      'license_type': 'commercial',
-      'mature': 'false',
-      'page_size': '10',
-    });
-    final results = (await _getJson(uri))['results'] as List?;
-    return _matches(q, [
-      for (final r in results ?? const [])
-        if (r is Map)
-          (
-            r['title'] as String?,
-            r['url'] as String?,
-            [
-              for (final t in (r['tags'] as List?) ?? const [])
-                if (t is Map) t['name'] ?? '',
-            ].join(' '),
-          ),
-    ]);
   }
 
   Future<Map<String, dynamic>> _getJson(Uri uri) async {
@@ -263,14 +263,16 @@ class MealImageFinder {
     return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// Each result is (title, url, what the site says about it: description,
-  /// categories or tags). Only food is kept: a result naming a place or
-  /// anything else (lake, beach, street, film) is skipped, and with
-  /// [needFood] so is one that nothing marks as food or a dish.
+  /// Each result is (title, url, what the site says about it: description
+  /// or categories). Only food is kept: a result whose title, photo file or
+  /// description names a place or anything else (lake, street, temple,
+  /// rower, logo) is skipped, and with [needFood] so is one whose
+  /// description doesn't name a kind of food. A dish name in the title
+  /// isn't enough: people and places share them ("Lassi Karonen",
+  /// "Janata Dal", "Kheer Bhawani Temple").
   static List<FoundPhoto> _matches(
     String q,
     List<(String?, String?, String)> results, {
-    bool requireAllWords = true,
     bool needFood = true,
   }) {
     final words = _words(q);
@@ -279,15 +281,15 @@ class MealImageFinder {
       if (title == null || url == null || !url.startsWith('https://')) {
         continue;
       }
+      // Drawings: logos, maps, symbols.
+      if (url.toLowerCase().contains('.svg')) continue;
       final t = _words(title);
-      final all = {...t, ..._words(about)};
-      if (all.any(_notFood.contains)) continue;
-      if (needFood &&
-          !all.any((w) => _foodWords.contains(w) || _dishWords.contains(w))) {
-        continue;
-      }
+      final said = _words(about);
+      final file = _words(Uri.tryParse(url)?.pathSegments.lastOrNull ?? '');
+      if ({...t, ...said, ...file}.any(_notFood.contains)) continue;
+      if (needFood && !said.any(_foodWords.contains)) continue;
       if (t.any((w) => _meat.contains(w) && !words.contains(w))) continue;
-      if (requireAllWords && !words.every(t.contains)) continue;
+      if (!words.every(t.contains)) continue;
       out.add((title: title, url: url));
       if (out.length == 5) break;
     }
@@ -430,6 +432,30 @@ class MealImageFinder {
     'yogurt',
     'cheese',
     'dairy',
+    // Kinds of food that dish descriptions name: "Egg dish", "Preparation
+    // of oat groats", "South Asian sweet", "Middle Eastern dip".
+    'curry',
+    'kebab',
+    'omelette',
+    'sandwich',
+    'pancake',
+    'noodle',
+    'pasta',
+    'casserole',
+    'smoothie',
+    'egg',
+    'rice',
+    'oat',
+    'cereal',
+    'grain',
+    'flour',
+    'meat',
+    'minced',
+    'sweet',
+    'confection',
+    'confectionery',
+    'dip',
+    'spread',
   };
 
   static const Set<String> _notFood = {
@@ -512,6 +538,48 @@ class MealImageFinder {
     'surname',
     'language',
     'company',
+    'party',
+    'partie',
+    'festival',
+    'writer',
+    'poet',
+    'author',
+    'singer',
+    'musician',
+    'player',
+    'rower',
+    'athlete',
+    'artist',
+    'painter',
+    'painting',
+    'portrait',
+    'woman',
+    'women',
+    'child',
+    'children',
+    'kid',
+    'girl',
+    'boy',
+    'student',
+    'school',
+    'crowd',
+    'queue',
+    'vendor',
+    'seller',
+    'eating',
+    'specie',
+    'animal',
+    'bird',
+    'map',
+    'logo',
+    'symbol',
+    'flag',
+    'emblem',
+    'diagram',
+    'serie',
+    'television',
+    'comic',
+    'website',
   };
 
   static const Set<String> _meat = {

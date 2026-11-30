@@ -319,12 +319,16 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       used: usedUrls,
     );
     final urls = {for (int i = 0; i < fresh.length; i++) fresh[i]: found[i]};
+    // The site photo each meal ends up with; see [_withPhoto].
+    String shown((int, int) at) =>
+        urls[at] ??
+        (MealImageFinder.isTrusted(meal(at).imageUrl) ? meal(at).imageUrl : '');
 
     final photos = <(int, int), String>{};
     for (final withoutUrl in [true, false]) {
       for (final at in fresh) {
         final p = meal(at).photo;
-        if (p.isEmpty || urls[at]!.isEmpty != withoutUrl) continue;
+        if (p.isEmpty || shown(at).isEmpty != withoutUrl) continue;
         if (usedPhotos.add(p)) photos[at] = p;
       }
     }
@@ -334,19 +338,20 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
         [
           for (int s = 0; s < week[d].length; s++)
             urls.containsKey((d, s))
-                ? _withPhoto(meal((d, s)), urls[(d, s)]!, photos[(d, s)])
+                ? _withPhoto(meal((d, s)), urls[(d, s)], photos[(d, s)])
                 : meal((d, s)),
         ],
     ];
   }
 
-  /// [m] with a newly picked photo. When no site answered, an older photo
-  /// is kept for now and picked again later.
-  static AiMeal _withPhoto(AiMeal m, String url, String? photo) {
-    if (url.isEmpty && m.imageUrl.isNotEmpty) return m;
+  /// [m] with a newly picked photo ([url] '' when no site has a food photo
+  /// of it). When a site didn't answer ([url] null), an older photo from a
+  /// site still searched is kept for now and picked again later.
+  static AiMeal _withPhoto(AiMeal m, String? url, String? photo) {
+    if (url == null && MealImageFinder.isTrusted(m.imageUrl)) return m;
     return m.copyWith(
       photo: photo ?? '',
-      imageUrl: url,
+      imageUrl: url ?? '',
       photoVersion: MealImageFinder.photoVersion,
     );
   }

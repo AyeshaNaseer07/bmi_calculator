@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../data/models/ai_meal_plan_model.dart';
 import '../../data/models/bmi_record_model.dart';
+import '../../data/services/meal_image_finder.dart';
 import '../../data/services/meal_plan_generator.dart' show MealSlots;
 import 'meal_plan_normal.dart';
 import 'meal_plan_obese.dart';
@@ -420,7 +421,11 @@ class MealPlanData {
           // No bundled photo of this dish: a plain placeholder, never a
           // photo of something else.
           photo: meals[i].photo.isEmpty ? '' : '$_meals/${meals[i].photo}.webp',
-          imageUrl: meals[i].imageUrl,
+          // An older plan's Openverse photo can show a place: hidden until
+          // a food photo replaces it.
+          imageUrl: MealImageFinder.isTrusted(meals[i].imageUrl)
+              ? meals[i].imageUrl
+              : '',
           badge: _badgeFor([
             meals[i].imageQuery,
             meals[i].name,
