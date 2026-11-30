@@ -639,42 +639,42 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          // Room for the crown that pokes above the CTA.
-          SizedBox(height: 18.h),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Same look as every other CTA in the app.
-              AnimatedCtaButton(
-                text: 'unlock_personalized_meals'.tr,
-                height: 52.h,
-                width: double.infinity,
-                borderRadius: BorderRadius.circular(28.r),
-                gradient: AppColors.ctaGradient,
-                textStyle: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontFamily: 'Inter',
-                  fontWeight: FontWeight.w600,
-                ),
-                // Text centred, arrow at the end.
-                trailingIcon: CtaArrowLottie(size: 28.w),
-                onPressed: EatBalancedMealsScreen.openMealPlan,
-              ),
-              // Premium crown sitting on the CTA's top-left corner.
-              PositionedDirectional(
-                start: -6.w,
-                top: -4.h,
-                child: IgnorePointer(
-                  child: Image.asset(
-                    AppAssets.crownGold,
-                    width: 20.w,
-                    height: 20.w,
-                    fit: BoxFit.contain,
-                  ),
+          SizedBox(height: 12.h),
+          // Same look as every other CTA in the app.
+          AnimatedCtaButton(
+            text: 'unlock_personalized_meals'.tr,
+            height: 52.h,
+            width: double.infinity,
+            borderRadius: BorderRadius.circular(28.r),
+            gradient: AppColors.ctaGradient,
+            textStyle: TextStyle(
+              color: Colors.white,
+              fontSize: 18.sp,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w800,
+            ),
+            // Crown just before the text; text centred, arrow at the end.
+            // The crown fills only the middle ~55% of its 3:2 canvas (the
+            // rest is transparent glow), so draw it large and let the empty
+            // edges overflow a 24.w slot.
+            leadingIcon: SizedBox(
+              width: 24.w,
+              height: 22.w,
+              child: OverflowBox(
+                maxWidth: 42.w,
+                maxHeight: 28.w,
+                child: Image.asset(
+                  AppAssets.crownWhite,
+                  width: 42.w,
+                  height: 28.w,
+                  fit: BoxFit.contain,
                 ),
               ),
-            ],
+            ),
+            trailingIcon: CtaArrowLottie(size: 28.w),
+            // Even gaps: crown + text centred in the space before the arrow.
+            centerBesideTrailing: true,
+            onPressed: EatBalancedMealsScreen.openMealPlan,
           ),
         ],
       ),

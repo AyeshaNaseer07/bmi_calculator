@@ -26,6 +26,11 @@ class CustomGradientButton extends StatelessWidget {
   final bool alignLeadingToStart;
   final EdgeInsetsGeometry? contentPadding;
 
+  /// With [alignTrailingToEnd]: centre the icon + text in the space before
+  /// the trailing arrow rather than across the whole button, so the gaps on
+  /// either side of the text look even.
+  final bool centerBesideTrailing;
+
   const CustomGradientButton({
     super.key,
     required this.text,
@@ -45,6 +50,7 @@ class CustomGradientButton extends StatelessWidget {
     this.alignTrailingToEnd = true,
     this.alignLeadingToStart = false,
     this.contentPadding,
+    this.centerBesideTrailing = false,
   });
 
   Widget _buildButtonChild({required TextStyle effectiveTextStyle}) {
@@ -56,6 +62,51 @@ class CustomGradientButton extends StatelessWidget {
         contentPadding ??
         EdgeInsets.symmetric(horizontal: shouldAlignEnds ? 20.w : 16.w);
 
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (leadingIcon != null) ...[leadingIcon!, SizedBox(width: 8.w)],
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              // A touch larger than the base style. With an
+              // icon, the line box hugs the glyphs (even
+              // leading) so the text centres on the icon
+              // instead of sitting low from the font's extra
+              // descent space.
+              style: effectiveTextStyle.copyWith(
+                fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 5.sp,
+                height: leadingIcon != null ? 1.0 : null,
+                leadingDistribution: leadingIcon != null
+                    ? TextLeadingDistribution.even
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (shouldAlignEnds && centerBesideTrailing && trailingIcon != null) {
+      return Padding(
+        padding: effectivePadding,
+        child: Row(
+          children: [
+            Expanded(child: Center(child: content)),
+            SizedBox(width: 8.w),
+            trailingIcon!,
+          ],
+        ),
+      );
+    }
+
     if (shouldAlignEnds) {
       return Padding(
         padding: effectivePadding,
@@ -65,32 +116,7 @@ class CustomGradientButton extends StatelessWidget {
             Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 36.w),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (leadingIcon != null) ...[
-                      leadingIcon!,
-                      SizedBox(width: 8.w),
-                    ],
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          text,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          softWrap: false,
-                          // A touch larger than the base style.
-                          style: effectiveTextStyle.copyWith(
-                            fontSize:
-                                (effectiveTextStyle.fontSize ?? 16.sp) + 5.sp,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: content,
               ),
             ),
             if (trailingIcon != null)

@@ -25,6 +25,9 @@ class AnimatedCtaButton extends StatefulWidget {
   final bool alignTrailingToEnd;
   final EdgeInsetsGeometry? contentPadding;
 
+  /// See [CustomGradientButton.centerBesideTrailing].
+  final bool centerBesideTrailing;
+
   const AnimatedCtaButton({
     super.key,
     required this.text,
@@ -43,6 +46,7 @@ class AnimatedCtaButton extends StatefulWidget {
     this.gradient,
     this.alignTrailingToEnd = true,
     this.contentPadding,
+    this.centerBesideTrailing = false,
   });
 
   @override
@@ -237,6 +241,7 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
                     textStyle: widget.textStyle,
                     alignTrailingToEnd: widget.alignTrailingToEnd,
                     contentPadding: widget.contentPadding,
+                    centerBesideTrailing: widget.centerBesideTrailing,
                   ),
                   if (widget.enableShimmer && !widget.isLoading)
                     Positioned.fill(

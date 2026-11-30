@@ -109,6 +109,7 @@ abstract class AppAssets {
   static const String languageIcon = '$_imagesBase/select_lang.png';
   static const String premiumCrown = '$_imagesBase/premium_crown.webp';
   static const String crownGold = '$_imagesBase/crown_1.webp';
+  static const String crownWhite = '$_imagesBase/white_crown.png';
   static const String mealProtein = '$_imagesBase/meal_protein.webp';
   static const String categoryCross = '$_imagesBase/category_cross.webp';
 
@@ -168,14 +169,14 @@ abstract class AppAssets {
       '$_mealSetupBase/ic_3d_lifestyle_info.png';
 
   // Health profile fields
-  static const String msAge = '$_mealSetupBase/ic_3d_age.webp';
-  static const String msGender = '$_mealSetupBase/ic_3d_gender.webp';
-  static const String msHeight = '$_mealSetupBase/ic_3d_height.webp';
+  static const String msAge = '$_mealSetupBase/ic_3d_age.png';
+  static const String msGender = '$_mealSetupBase/ic_3d_gender.png';
+  static const String msHeight = '$_mealSetupBase/ic_3d_height.png';
   static const String msCurrentWeight =
-      '$_mealSetupBase/ic_3d_current_weight.webp';
-  static const String msHealthGoal = '$_mealSetupBase/ic_3d_health_goal.webp';
+      '$_mealSetupBase/ic_3d_current_weight.png';
+  static const String msHealthGoal = '$_mealSetupBase/ic_3d_health_goal.png';
   static const String msActivityLevel =
-      '$_mealSetupBase/ic_3d_activity_level.webp';
+      '$_mealSetupBase/ic_3d_activity_level.png';
 
   // Medical conditions
   static const String msCondDiabetes =
@@ -212,15 +213,15 @@ abstract class AppAssets {
   static const String msAllergyFish = '$_mealSetupBase/ic_3d_allergy_fish.webp';
 
   // Dietary preferences
-  static const String msDietType = '$_mealSetupBase/ic_3d_diet_diet_type.webp';
+  static const String msDietType = '$_mealSetupBase/ic_3d_diet_diet_type.png';
   static const String msDietCuisine =
-      '$_mealSetupBase/ic_3d_diet_cuisine_globe.webp';
+      '$_mealSetupBase/ic_3d_diet_cuisine_globe.png';
   static const String msDietFoodsDislike =
-      '$_mealSetupBase/ic_3d_diet_foods_dislike.webp';
+      '$_mealSetupBase/ic_3d_diet_foods_dislike.png';
   static const String msDietMealsPerDay =
-      '$_mealSetupBase/ic_3d_diet_meals_per_day.webp';
+      '$_mealSetupBase/ic_3d_diet_meals_per_day.png';
   static const String msDietCookingPreference =
-      '$_mealSetupBase/ic_3d_diet_cooking_preference.webp';
+      '$_mealSetupBase/ic_3d_diet_cooking_preference.png';
   static const String msDietBudget =
-      '$_mealSetupBase/ic_3d_diet_budget_wallet.webp';
+      '$_mealSetupBase/ic_3d_diet_budget_wallet.png';
 }
