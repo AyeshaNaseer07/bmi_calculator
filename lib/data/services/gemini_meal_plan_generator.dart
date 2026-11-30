@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/ai_meal_plan_model.dart';
 import 'meal_image_finder.dart';
+import 'meal_photo_matcher.dart';
 import 'meal_plan_generator.dart';
 import 'meal_plan_rules.dart';
 
@@ -23,10 +24,7 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
   }) : _client = client ?? http.Client(),
        _images = images ?? MealImageFinder(client: client);
 
-  // Gemini 3 models think before answering; a full week can take a while.
   static const Duration _timeout = Duration(seconds: 120);
-
-  /// Waits between attempts on the same model (3 attempts per model).
   static const List<Duration> _backoff = [
     Duration(seconds: 3),
     Duration(seconds: 8),
@@ -219,7 +217,6 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
           uri,
           headers: {
             'Content-Type': 'application/json',
-            // Header, not query string, so the key stays out of URL logs.
             'x-goog-api-key': apiKey,
           },
           body: body,
@@ -272,7 +269,6 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
         for (int s = 0; s < week[d].length; s++)
           if (MealImageFinder.needsPhoto(week[d][s])) (d, s),
     };
-    if (missing.isEmpty) return week;
     return _withImages(
       [
         for (final d in week)
@@ -319,7 +315,6 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       used: usedUrls,
     );
     final urls = {for (int i = 0; i < fresh.length; i++) fresh[i]: found[i]};
-    // The site photo each meal ends up with; see [_withPhoto].
     String shown((int, int) at) =>
         urls[at] ??
         (MealImageFinder.isTrusted(meal(at).imageUrl) ? meal(at).imageUrl : '');
@@ -333,20 +328,35 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       }
     }
 
+    return _withBundledPhotos([
+      for (int d = 0; d < week.length; d++)
+        [
+          for (int s = 0; s < week[d].length; s++)
+            CheckedMeal(
+              urls.containsKey((d, s))
+                  ? _withPhoto(meal((d, s)), urls[(d, s)], photos[(d, s)])
+                  : meal((d, s)),
+              englishName: week[d][s].englishName,
+              englishItems: week[d][s].englishItems,
+            ),
+        ],
+    ], rules);
+  }
+
+  static List<List<AiMeal>> _withBundledPhotos(
+    List<List<CheckedMeal>> week,
+    MealPlanRules rules,
+  ) {
+    final photos = MealPhotoMatcher.assign(week, rules);
     return [
       for (int d = 0; d < week.length; d++)
         [
           for (int s = 0; s < week[d].length; s++)
-            urls.containsKey((d, s))
-                ? _withPhoto(meal((d, s)), urls[(d, s)], photos[(d, s)])
-                : meal((d, s)),
+            week[d][s].meal.copyWith(photo: photos[d][s]),
         ],
     ];
   }
 
-  /// [m] with a newly picked photo ([url] '' when no site has a food photo
-  /// of it). When a site didn't answer ([url] null), an older photo from a
-  /// site still searched is kept for now and picked again later.
   static AiMeal _withPhoto(AiMeal m, String? url, String? photo) {
     if (url == null && MealImageFinder.isTrusted(m.imageUrl)) return m;
     return m.copyWith(
@@ -455,8 +465,6 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
     return CheckedMeal.of(meal, english: english);
   }
 
-  /// A saved [week] in the response format, for the model's turn of a
-  /// repair conversation.
   static String _weekJson(
     List<List<AiMeal>> week,
     List<String> slots, {
@@ -502,12 +510,10 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
         : m.imageQuery,
   };
 
-  /// `|` and `;` separate ingredient fields in the app's meal format.
   static String _clean(String s) =>
       s.replaceAll(RegExp(r'[|;]'), ',').replaceAll(RegExp(r'\s+'), ' ').trim();
 
   // ── Prompt ──
-
   static const String _systemPrompt =
       'You are a registered dietitian writing practical home meal plans for a '
       'BMI and nutrition app. Follow every rule in the request, in this '
@@ -629,7 +635,6 @@ Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty
   }
 
   // ── Response schema ──
-
   static Map<String, dynamic> _schema(
     List<String> photoKeys,
     List<String> slots, {
@@ -715,7 +720,6 @@ Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty
   }
 }
 
-/// A reply that broke rules, sent back with its problems.
 class _Repair {
   final String reply;
   final List<MealProblem> problems;

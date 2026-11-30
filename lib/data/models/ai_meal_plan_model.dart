@@ -1,4 +1,3 @@
-/// One dish in an AI-generated meal plan.
 class AiMeal {
   final String name;
   final String blurb;
@@ -184,10 +183,8 @@ class AiMealPlan {
       createdAt:
           DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
       totalWeeks: (j['totalWeeks'] as num?)?.toInt() ?? 1,
-      // Plans saved before meals per day was used have three meals.
       slots:
           (j['slots'] as List?)?.whereType<String>().toList() ?? standardSlots,
-      // Older plans began their signature with the calorie target.
       targetKcal:
           (j['targetKcal'] as num?)?.toInt() ??
           signature

@@ -13,33 +13,25 @@ class MealImageFinder {
 
   MealImageFinder({http.Client? client}) : _client = client ?? http.Client();
 
-  /// 3: only food photos; Openverse dropped, its titles don't say what a
-  /// photo shows (queues, shops, a fox for "chilla").
   static const int photoVersion = 3;
   static bool needsPhoto(AiMeal m) =>
       !isTrusted(m.imageUrl) ||
       (m.photoVersion < photoVersion &&
           !m.imageUrl.startsWith('https://www.themealdb.com/'));
 
-  /// A photo from a site still searched. Older plans saved Openverse
-  /// photos, which can show places; those aren't shown.
   static bool isTrusted(String url) {
     final host = Uri.tryParse(url)?.host ?? '';
     return host == 'www.themealdb.com' || host.endsWith('.wikimedia.org');
   }
 
   static const Duration _timeout = Duration(seconds: 6);
-
-  /// Wikimedia asks API clients to name themselves.
   static const Map<String, String> headers = {
     'User-Agent': 'MealPlanClient/1.0',
   };
 
-  /// Thumbnail width: a standard Wikimedia size, sharp on the meal screen.
   static const int _thumbWidth = 960;
   final Map<String, Future<(List<FoundPhoto>, bool)>> _cache = {};
 
-  /// Food photos for [query], and whether a site failed to answer.
   Future<(List<FoundPhoto>, bool)> find(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return Future.value((const <FoundPhoto>[], false));
@@ -52,8 +44,6 @@ class MealImageFinder {
     });
   }
 
-  /// A photo URL for each meal: '' when no site has a food photo of it,
-  /// null when a site didn't answer, so that isn't known yet.
   Future<List<String?>> pickAll(
     List<List<String>> meals, {
     bool Function(String title)? accept,
@@ -95,7 +85,7 @@ class MealImageFinder {
       await Future.wait([for (int i = 0; i < parallel; i++) worker()])
           .timeout(budget);
     } on TimeoutException {
-      pending.clear(); // stop the workers picking up more
+      pending.clear();
       debugPrint('[MealImage] lookup budget used');
     }
     return List.of(urls);
@@ -108,7 +98,7 @@ class MealImageFinder {
     String slot = '',
   }) {
     final out = <String>[];
-    final tried = <String>{}; // folded, so "daal" isn't searched after "dal"
+    final tried = <String>{};
     String clean(String s) => s
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z ]+'), ' ')
@@ -117,8 +107,6 @@ class MealImageFinder {
     void add(String q) {
       final t = clean(q);
       if (t.isEmpty) return;
-      // A lone ingredient ("chicken", "egg") finds the animal or the raw
-      // food, not a dish.
       if (!t.contains(' ') && !_dishWords.contains(_fold(t))) return;
       if (tried.add(t.split(' ').map(_fold).join(' '))) out.add(t);
     }
@@ -185,8 +173,6 @@ class MealImageFinder {
       'redirects': '1',
     });
     final pages = _pages(await _getJson(uri));
-    // The short description says what the article is: "Pakistani dish",
-    // or "Lake in Srinagar" for Dal Lake.
     return _matches(q, [
       for (final p in pages)
         (
@@ -227,7 +213,6 @@ class MealImageFinder {
     ]);
   }
 
-  /// Search results of a MediaWiki query, best match first.
   static List<Map> _pages(Map<String, dynamic> j) {
     final pages = [...((j['query']?['pages'] as List?) ?? const [])]
         .whereType<Map>()
@@ -244,17 +229,11 @@ class MealImageFinder {
       's': q,
     });
     final meals = (await _getJson(uri))['meals'] as List?;
-    // TheMealDB lists only dishes. Its search matches inside words
-    // ("lassi" finds "Classic pudding"), so whole words are checked here.
-    return _matches(
-      q,
-      [
-        for (final m in meals ?? const [])
-          if (m is Map)
-            (m['strMeal'] as String?, m['strMealThumb'] as String?, ''),
-      ],
-      needFood: false,
-    );
+    return _matches(q, [
+      for (final m in meals ?? const [])
+        if (m is Map)
+          (m['strMeal'] as String?, m['strMealThumb'] as String?, ''),
+    ], needFood: false);
   }
 
   Future<Map<String, dynamic>> _getJson(Uri uri) async {
@@ -263,13 +242,6 @@ class MealImageFinder {
     return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// Each result is (title, url, what the site says about it: description
-  /// or categories). Only food is kept: a result whose title, photo file or
-  /// description names a place or anything else (lake, street, temple,
-  /// rower, logo) is skipped, and with [needFood] so is one whose
-  /// description doesn't name a kind of food. A dish name in the title
-  /// isn't enough: people and places share them ("Lassi Karonen",
-  /// "Janata Dal", "Kheer Bhawani Temple").
   static List<FoundPhoto> _matches(
     String q,
     List<(String?, String?, String)> results, {
@@ -281,7 +253,6 @@ class MealImageFinder {
       if (title == null || url == null || !url.startsWith('https://')) {
         continue;
       }
-      // Drawings: logos, maps, symbols.
       if (url.toLowerCase().contains('.svg')) continue;
       final t = _words(title);
       final said = _words(about);
@@ -296,7 +267,6 @@ class MealImageFinder {
     return out;
   }
 
-  /// Lower-case words, folded with [_fold].
   static Set<String> _words(String s) => {
     for (final w in s.toLowerCase().split(RegExp(r'[^a-z]+')))
       if (w.length > 1) _fold(w),
@@ -432,8 +402,6 @@ class MealImageFinder {
     'yogurt',
     'cheese',
     'dairy',
-    // Kinds of food that dish descriptions name: "Egg dish", "Preparation
-    // of oat groats", "South Asian sweet", "Middle Eastern dip".
     'curry',
     'kebab',
     'omelette',

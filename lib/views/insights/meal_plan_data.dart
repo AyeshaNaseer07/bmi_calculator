@@ -99,8 +99,6 @@ const Map<String, String> _mealPhotos = {
   'Herbed Turkey & Salad': '$_meals/turkey_meatballs.webp',
 };
 
-/// Badge icon for a dish, from the first of [texts] (English dish name,
-/// photo file name…) that names a known kind of food.
 String _badgeFor(List<String> texts) {
   for (final text in texts) {
     final words = {
@@ -115,8 +113,6 @@ String _badgeFor(List<String> texts) {
   return '$_badges/salad.webp';
 }
 
-/// Checked in order: the kind of dish (soup, curry, wrap) before its
-/// protein, and the protein before sides such as raita or salad.
 const _badgeWords = [
   ('shrimp', {'shrimp', 'prawn', 'jhinga'}),
   (
@@ -262,9 +258,6 @@ class MealInfo {
   final String blurb;
   final int kcal;
   final String photo;
-
-  /// Network photo from a public site (AI plans), or empty. [photo] is shown
-  /// while it loads or if it fails.
   final String imageUrl;
   final String badge;
   final String tag;
@@ -418,11 +411,7 @@ class MealPlanData {
           dayTotal,
           scale,
           keyPrefix: keyPrefix,
-          // No bundled photo of this dish: a plain placeholder, never a
-          // photo of something else.
           photo: meals[i].photo.isEmpty ? '' : '$_meals/${meals[i].photo}.webp',
-          // An older plan's Openverse photo can show a place: hidden until
-          // a food photo replaces it.
           imageUrl: MealImageFinder.isTrusted(meals[i].imageUrl)
               ? meals[i].imageUrl
               : '',
@@ -528,8 +517,6 @@ class MealPlanData {
       tagIcon: info.tagIcon,
       time: '$clock ${period.tr}',
       prep: 'min_prep'.trParams({'min': '$prep'}),
-      // AI meals carry their own highlights; the plan-wide ones ("Light &
-      // Lean", "High Fibre") may not be true of a given dish.
       chips:
           chips ??
           [

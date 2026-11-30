@@ -312,7 +312,11 @@ class MealPlanController extends GetxController {
           // An unsafe week gets photos when its meals are replaced.
           if (saved == null ||
               _unsafe.contains('${plan.id}_$week') ||
-              !saved.any((d) => d.any(MealImageFinder.needsPhoto))) {
+              !saved.any(
+                (d) => d.any(
+                  (m) => m.photo.isEmpty || MealImageFinder.needsPhoto(m),
+                ),
+              )) {
             continue;
           }
           final filled = await generator.fillMissingPhotos(

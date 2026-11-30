@@ -1,6 +1,5 @@
 import '../models/ai_meal_plan_model.dart';
 
-/// The meals of one plan day, from the "Meals per day" answer.
 abstract class MealSlots {
   static const List<String> standard = ['breakfast', 'lunch', 'dinner'];
   static List<String> of(String mealsPerDay, {String mealTiming = ''}) =>
@@ -19,8 +18,6 @@ abstract class MealSlots {
       };
 
   static bool isSnack(String slot) => slot.endsWith('snack');
-
-  /// Clock time of a meal for the "Meal timing" answer, e.g. `('7:00', 'am')`.
   static (String, String) timeOf(String slot, String mealTiming) {
     final times = switch (mealTiming) {
       'early' => _earlyTimes,
@@ -60,12 +57,9 @@ abstract class MealSlots {
   };
 }
 
-/// Everything a generator needs to write one week of a long meal plan.
 class MealPlanRequest {
-  /// Week being generated (1-based) and the plan's total length.
   final int week;
   final int totalWeeks;
-
   final int targetKcal;
   final String bmiCategory;
   final int age;
@@ -85,18 +79,10 @@ class MealPlanRequest {
   final String water;
   final String mealTiming;
   final String notes;
-
-  /// "Meals per day" answer: `2`, `3`, `4` or `5_plus`.
   final String mealsPerDay;
-
-  /// English name of the language the meals should be written in.
   final String language;
   final String region;
-
-  /// Dishes already used in earlier weeks.
   final List<String> avoidNames;
-
-  /// Bundled photo names the generator may pick from.
   final List<String> photoKeys;
 
   const MealPlanRequest({
@@ -163,7 +149,6 @@ class MealPlanRequest {
     photoKeys: photoKeys,
   );
 
-  /// Meal slots of every day in this plan.
   List<String> get slots => MealSlots.of(mealsPerDay, mealTiming: mealTiming);
 
   String get signature => [
@@ -197,11 +182,7 @@ class MealPlanRequest {
 
 class MealPlanException implements Exception {
   final String message;
-
-  /// False for errors a retry can't fix (bad key, unknown model).
   final bool retryable;
-
-  /// HTTP status from the API, when there was one.
   final int? statusCode;
   const MealPlanException(
     this.message, {
@@ -213,9 +194,7 @@ class MealPlanException implements Exception {
   String toString() => 'MealPlanException: $message';
 }
 
-/// Source of generated meal weeks. Gemini today; the backend API later.
 abstract class MealPlanGenerator {
-  /// Returns exactly 7 days, each with one meal per [MealPlanRequest.slots].
   Future<List<List<AiMeal>>> generateWeek(MealPlanRequest request);
   Future<List<List<AiMeal>>> replaceUnsafeMeals(
     MealPlanRequest request,

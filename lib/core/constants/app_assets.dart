@@ -106,9 +106,9 @@ abstract class AppAssets {
   static const String up = '$_imagesBase/up.webp';
   static const String historyCalander = '$_imagesBase/calander_history.webp';
   static const String historyRestart = '$_imagesBase/history_restart.webp';
-  static const String languageIcon = '$_imagesBase/select_lang.png';
+  static const String languageIcon = '$_imagesBase/select_lang.webp';
   static const String premiumCrown = '$_imagesBase/premium_crown.webp';
-  static const String crownWhite = '$_imagesBase/white_crown.png';
+  static const String crownWhite = '$_imagesBase/white_crown.webp';
   static const String mealProtein = '$_imagesBase/meal_protein.webp';
   static const String categoryCross = '$_imagesBase/category_cross.webp';
 
@@ -153,29 +153,26 @@ abstract class AppAssets {
 
   // ── Meal setup (3D icons) ──
   static const String _mealSetupBase = '$_imagesBase/meal_setup';
-
-  // Step / section icons: artwork only (the tile is drawn in code), large
-  // enough to stay sharp on 3x screens.
   static const String msHealthProfile =
-      '$_mealSetupBase/ic_3d_health_profile.png';
+      '$_mealSetupBase/ic_3d_health_profile.webp';
   static const String msMedicalConditions =
-      '$_mealSetupBase/ic_3d_medical_conditions.png';
+      '$_mealSetupBase/ic_3d_medical_conditions.webp';
   static const String msFoodAllergies =
-      '$_mealSetupBase/ic_3d_food_allergies.png';
+      '$_mealSetupBase/ic_3d_food_allergies.webp';
   static const String msDietaryPreferences =
-      '$_mealSetupBase/ic_3d_dietary_preferences.png';
+      '$_mealSetupBase/ic_3d_dietary_preferences.webp';
   static const String msLifestyleInfo =
-      '$_mealSetupBase/ic_3d_lifestyle_info.png';
+      '$_mealSetupBase/ic_3d_lifestyle_info.webp';
 
   // Health profile fields
-  static const String msAge = '$_mealSetupBase/ic_3d_age.png';
-  static const String msGender = '$_mealSetupBase/ic_3d_gender.png';
-  static const String msHeight = '$_mealSetupBase/ic_3d_height.png';
+  static const String msAge = '$_mealSetupBase/ic_3d_age.webp';
+  static const String msGender = '$_mealSetupBase/ic_3d_gender.webp';
+  static const String msHeight = '$_mealSetupBase/ic_3d_height.webp';
   static const String msCurrentWeight =
-      '$_mealSetupBase/ic_3d_current_weight.png';
-  static const String msHealthGoal = '$_mealSetupBase/ic_3d_health_goal.png';
+      '$_mealSetupBase/ic_3d_current_weight.webp';
+  static const String msHealthGoal = '$_mealSetupBase/ic_3d_health_goal.webp';
   static const String msActivityLevel =
-      '$_mealSetupBase/ic_3d_activity_level.png';
+      '$_mealSetupBase/ic_3d_activity_level.webp';
 
   // Medical conditions
   static const String msCondDiabetes =
@@ -212,15 +209,15 @@ abstract class AppAssets {
   static const String msAllergyFish = '$_mealSetupBase/ic_3d_allergy_fish.webp';
 
   // Dietary preferences
-  static const String msDietType = '$_mealSetupBase/ic_3d_diet_diet_type.png';
+  static const String msDietType = '$_mealSetupBase/ic_3d_diet_diet_type.webp';
   static const String msDietCuisine =
-      '$_mealSetupBase/ic_3d_diet_cuisine_globe.png';
+      '$_mealSetupBase/ic_3d_diet_cuisine_globe.webp';
   static const String msDietFoodsDislike =
-      '$_mealSetupBase/ic_3d_diet_foods_dislike.png';
+      '$_mealSetupBase/ic_3d_diet_foods_dislike.webp';
   static const String msDietMealsPerDay =
-      '$_mealSetupBase/ic_3d_diet_meals_per_day.png';
+      '$_mealSetupBase/ic_3d_diet_meals_per_day.webp';
   static const String msDietCookingPreference =
-      '$_mealSetupBase/ic_3d_diet_cooking_preference.png';
+      '$_mealSetupBase/ic_3d_diet_cooking_preference.webp';
   static const String msDietBudget =
-      '$_mealSetupBase/ic_3d_diet_budget_wallet.png';
+      '$_mealSetupBase/ic_3d_diet_budget_wallet.webp';
 }

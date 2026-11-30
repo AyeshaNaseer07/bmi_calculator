@@ -53,9 +53,6 @@ class RemoteModel {
 
   // Gemini meal plan. No key means the built-in 7-day plans are shown.
   static const String defaultGeminiModel = 'gemini-3.8-flash';
-
-  /// Tried when the main model is overloaded (503), rate-limited (429) or
-  /// retired (404). Flash-Lite has its own, larger free quota.
   static const String defaultGeminiFallbackModel = 'gemini-3.5-flash-lite';
   static const int defaultMealPlanWeeks = 12;
 
@@ -196,12 +193,9 @@ class RemoteModel {
 
   set geminiFallbackModel(String value) => _geminiFallbackModel = value;
 
-  /// Models to try in order: configured, backup, then the built-in default.
   List<String> get geminiModels =>
       {geminiModel, geminiFallbackModel, defaultGeminiModel}.toList();
 
-  /// Length of the AI meal plan in weeks (`meal_plan_weeks`): 8 ≈ 2 months,
-  /// 12 ≈ 3 months. Clamped to 1–13.
   int get mealPlanWeeks =>
       (_mealPlanWeeks ?? defaultMealPlanWeeks).clamp(1, 13).toInt();
   set mealPlanWeeks(int value) => _mealPlanWeeks = value;
@@ -249,8 +243,6 @@ class RemoteModel {
   });
 
   bool get isFirstTimeOnboarding => _isOn(firstTimeOnboarding);
-
-  /// Onboarding again on later launches, once it has been completed.
   bool get isSecondTimeOnboarding => _isOn(secondTimeOnboarding);
 
   static bool _isOn(String? v) {
@@ -260,21 +252,15 @@ class RemoteModel {
   }
 
   bool get isFullScreenNativeAdEnabled => _isOn(fullScreenNativeAd);
-
-  /// App open ad shown when returning to the app from the background.
   bool get isAppOpenAdEnabled => _isOn(appOpenAd);
   bool get isLanguageNativeAdEnabled => _isOn(languageNativeAd);
   bool get isOnboardingNativeAdEnabled => _isOn(onboardingNativeAd);
-
   bool get isFirstTimeSplashInterAdEnabled => _isOn(firstTimeSplashInterAd);
   bool get isSecondTimeSplashInterAdEnabled => _isOn(secondTimeSplashInterAd);
   bool get isOnbPaywallInterAdEnabled => _isOn(onbPaywallEnable);
   bool get isWeekPaywallInterAdEnabled => _isOn(weekPaywallEnable);
   bool get isCalculatorInterAdEnabled => _isOn(calculatorInterAd);
-
   bool get isLocalNotificationEnabled => _isOn(localNotification);
-
-  /// Closing the 1 Week Meal Plan soft paywall still opens the plan.
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
   bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
 
@@ -426,7 +412,6 @@ class RemoteModel {
           remoteConfig['app_open_ad_id'] ?? remoteConfig['appOpenAdId'],
           defaultAppOpenAdId,
         ),
-        // The old single splash_inter_ad key still applies if a new one is unset.
         firstTimeSplashInterAd: _parseString(
           remoteConfig['first_time_splash_inter_ad'] ??
               remoteConfig['firstTimeSplashInterAd'] ??

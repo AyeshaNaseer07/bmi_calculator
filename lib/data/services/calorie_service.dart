@@ -72,7 +72,6 @@ class CalorieService {
         (adjust, goalText) = switch (goal) {
           _ when isMinor => (0.0, 'support_healthy_growth'.tr),
           HealthGoal.maintainWeight => (0.0, 'maintain_your_weight'.tr),
-          // Lose fat slowly while building muscle on plenty of protein.
           HealthGoal.buildMuscle => (-200.0, 'build_muscle'.tr),
           _ => (deficit, 'lose_weight_gradually'.tr),
         };
@@ -80,7 +79,6 @@ class CalorieService {
     }
 
     var target = maintenance + adjust;
-    // Never below the safe minimum, and a deficit never turns into a surplus.
     if (adjust < 0 && target < minimum) {
       target = minimum < maintenance ? minimum.toDouble() : maintenance;
     }

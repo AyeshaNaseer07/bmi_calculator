@@ -1,9 +1,7 @@
 import '../models/ai_meal_plan_model.dart';
+import 'meal_photo_matcher.dart';
 import 'meal_plan_generator.dart';
 
-/// A generated meal plus the English words the checks read. Meals are
-/// written in the user's language, so for other languages the generator
-/// also asks for the English names of the dish and its ingredients.
 class CheckedMeal {
   final AiMeal meal;
   final String englishName;
@@ -19,8 +17,6 @@ class CheckedMeal {
     this.englishNotes = const [],
   });
 
-  /// [meal] as generated or saved. Its own text is read only when it is
-  /// in English; otherwise its stored English names and photo query.
   factory CheckedMeal.of(AiMeal meal, {required bool english}) => CheckedMeal(
     meal,
     englishName: meal.englishName.isNotEmpty
@@ -34,8 +30,6 @@ class CheckedMeal {
         : const [],
   );
 
-  /// Every English text of the meal; each is checked on its own, so a
-  /// phrase never runs from one ingredient into the next.
   List<String> get texts => [
     englishName,
     meal.imageQuery,
@@ -50,13 +44,7 @@ class CheckedMeal {
 /// One rule a generated week breaks.
 class MealProblem {
   final String message;
-
-  /// An allergy, diet type, celiac or religious rule. A week with one of
-  /// these is never shown.
   final bool unsafe;
-
-  /// Day (0-6) and slot index of the meal, or null for a whole-week or
-  /// whole-day problem.
   final int? day;
   final int? slot;
 
@@ -72,12 +60,6 @@ class MealProblem {
   String toString() => message;
 }
 
-/// Diet, allergy and medical rules for one user's meal plan: the guidance
-/// the generator is given, and the checks every generated week must pass.
-///
-/// The checks read English words, so they are a safety net behind the
-/// prompt, not a replacement for it. A registered dietitian should review
-/// these rules.
 class MealPlanRules {
   final MealPlanRequest r;
   MealPlanRules(this.r);
@@ -97,21 +79,15 @@ class MealPlanRules {
               r.healthGoal != 'maintainWeight' &&
               r.healthGoal != 'buildMuscle'));
 
-  /// Halal food only: the user's country is Muslim-majority or the app is
-  /// in Urdu or Arabic.
   bool get halal =>
       _muslimMajority.contains(r.region.toUpperCase()) ||
       r.language == 'Urdu' ||
       r.language == 'Arabic';
 
-  /// Meals with beef, mutton, lamb or other red meat allowed in a week.
   int get redMeatLimit => (_lowSatFat || has('gout') || has('kidney')) ? 2 : 3;
-
-  /// Meals with whole eggs (yolks) allowed in a week, or null for no limit.
   int? get wholeEggLimit => _lowSatFat ? 3 : null;
 
   // ── Prompt pieces ──
-
   String get country =>
       r.region.isEmpty ? '' : '${r.region.toUpperCase()} (ISO country code)';
 
@@ -140,7 +116,6 @@ class MealPlanRules {
           'country is in South Asia, cook that country\'s own dishes; '
           'elsewhere, use ingredients easy to buy in $_where. No East Asian '
           'dishes. If the notes name a cuisine or country, follow them.',
-    // Before South Asian was an option, desi users picked Asian.
     'asian' =>
       'Asian home cooking from across Asia (South, East and Southeast '
           'Asian), adapted to ingredients easy to buy in $_where. In South '
@@ -186,7 +161,6 @@ class MealPlanRules {
     return '${label(r.mealTiming)}: $times';
   }
 
-  /// Share of the day's calories for each meal slot.
   Map<String, double> get shares {
     final s = r.slots;
     final even = _bloodSugar;
@@ -211,7 +185,6 @@ class MealPlanRules {
           'dinner': 0.28,
         };
       default:
-        // Blood sugar: spread evenly so no meal is much bigger than another.
         if (even) return {s[0]: 0.30, s[1]: 0.35, s[2]: 0.35};
         return switch (r.mealTiming) {
           'early' => {s[0]: 0.30, s[1]: 0.40, s[2]: 0.30},
@@ -228,7 +201,6 @@ class MealPlanRules {
           '(${(e.value * 100).round()}%)',
   ].join(', ');
 
-  /// Rules for the user's medical conditions, one line each.
   List<String> get medicalGuidance => [
     for (final c in r.conditions)
       if (_conditionRules[c] != null) _conditionRules[c]!,
@@ -257,11 +229,6 @@ class MealPlanRules {
   ];
 
   // ── Weekly protein plan ──
-  //
-  // Gemini is good at single dishes and bad at counting across a week, so
-  // the app picks each meal's main protein. The plan already meets the
-  // red-meat, egg and variety limits that [check] tests.
-
   static const _chicken = 'chicken';
   static const _redMeatGroup = 'red meat (beef, mutton or lamb)';
   static const _fishGroup = 'fish';
@@ -272,8 +239,6 @@ class MealPlanRules {
   static const _dairyBreakfast = 'yogurt, milk or cottage cheese';
   static const _soyGroup = 'tofu, tempeh or soy chunks';
 
-  /// Whether the user may eat [words] (no allergy, diet or dislike rule
-  /// names them).
   bool _canEat(List<String> words) {
     for (final rule in [..._unsafeRules, ..._dislikeRules]) {
       if (rule.findIn(words) != null) return false;
@@ -295,12 +260,7 @@ class MealPlanRules {
 
   bool _ok(String group) => _groupOk[group] ?? false;
 
-  /// Main protein of each meal, by day (0-6) and slot; empty when the
-  /// user's rules leave nothing to plan with.
   late final List<List<String>> proteinPlan = _buildProteinPlan();
-
-  /// Main meals (by day and slot) where a small portion of rice is fine,
-  /// for diabetes or PCOS; every other meal has none.
   late final Set<(int, int)> riceMeals = _pickRiceMeals();
 
   List<List<String>> _buildProteinPlan() {
@@ -312,15 +272,12 @@ class MealPlanRules {
     final n = 7 * mainSlots.length;
     final offset = (r.week - 1) * 3;
     final vegetarian = !_ok(_chicken) && !_ok(_redMeatGroup);
-
-    // Main meals: counts for a 14-meal week, scaled to this plan.
     int scaled(int base) => (base * n / 14).round();
     final eggLimit = wholeEggLimit;
     final mains = <String, int>{
       if (_ok(_redMeatGroup))
         _redMeatGroup: scaled(2).clamp(0, redMeatLimit).toInt(),
       if (_ok(_fishGroup)) _fishGroup: scaled(2),
-      // Fish's meals go to chicken when the user doesn't eat fish.
       if (_ok(_chicken)) _chicken: scaled(_ok(_fishGroup) ? 4 : 6),
       if (_ok(_eggsGroup) && eggLimit == null) _eggsGroup: scaled(1),
       if (_ok(_dairyMain)) _dairyMain: scaled(vegetarian ? 3 : 1),
@@ -328,7 +285,6 @@ class MealPlanRules {
     };
     _fill(mains, n, [_legumes, _chicken, _dairyMain, _soyGroup, _eggsGroup]);
 
-    // Breakfasts: whole eggs count toward the weekly egg limit.
     final mainEggs = mains[_eggsGroup] ?? 0;
     final breakfast = <String, int>{
       if (_ok(_eggsGroup))
@@ -366,11 +322,8 @@ class MealPlanRules {
     ];
   }
 
-  /// Sets the counts in [counts] to add up to [total], giving the rest to
-  /// the first group in [fillers] the user can eat.
   void _fill(Map<String, int> counts, int total, List<String> fillers) {
     var sum = counts.values.fold(0, (a, b) => a + b);
-    // Too many already (a short plan): trim the biggest groups.
     while (sum > total) {
       final big = counts.keys.reduce(
         (a, b) => counts[a]! >= counts[b]! ? a : b,
@@ -383,8 +336,6 @@ class MealPlanRules {
     counts[filler] = (counts[filler] ?? 0) + total - sum;
   }
 
-  /// [counts] as a list where the same group is never twice in a row
-  /// (when it can be avoided), rotated by [offset] so weeks differ.
   static List<String> _spread(Map<String, int> counts, int offset) {
     final left = {
       for (final e in counts.entries)
@@ -436,7 +387,6 @@ class MealPlanRules {
     return {mains[mains.length ~/ 4], mains[(3 * mains.length) ~/ 4]};
   }
 
-  /// The protein plan as prompt lines, one per day.
   List<String> get proteinPlanLines {
     final plan = proteinPlan;
     if (plan.isEmpty) return const [];
@@ -447,7 +397,6 @@ class MealPlanRules {
     ];
   }
 
-  /// Words the checks reject for this user, by reason, for the prompt.
   List<String> get bannedWordLines {
     final lines = <String>[];
     final seen = <_FoodRule>{};
@@ -493,7 +442,6 @@ class MealPlanRules {
       },
   ];
 
-  /// Whether a bundled photo or a photo found online may show this text.
   bool allowsPhoto(String title) {
     for (final rule in [..._unsafeRules, ..._dislikeRules]) {
       if (rule.find(title) != null) return false;
@@ -501,13 +449,11 @@ class MealPlanRules {
     return true;
   }
 
-  /// Bundled photo names this user's meals may use.
   List<String> get photoKeys => [
     for (final k in r.photoKeys)
-      if (allowsPhoto(k.replaceAll('_', ' '))) k,
+      if (MealPhotoMatcher.contentsOf(k).every(allowsPhoto)) k,
   ];
 
-  /// Rules [week] breaks; empty when it passes every check.
   List<MealProblem> check(List<List<CheckedMeal>> week) {
     final problems = <MealProblem>[];
     final slots = r.slots;
@@ -625,8 +571,6 @@ class MealPlanRules {
     return problems;
   }
 
-  /// Meals of a saved [week] that break an allergy, diet or religious rule.
-  /// Nothing else is re-checked: a saved plan is only changed for safety.
   List<MealProblem> unsafeProblems(List<List<CheckedMeal>> week) => [
     for (int d = 0; d < week.length; d++)
       for (int s = 0; s < week[d].length && s < r.slots.length; s++)
@@ -696,7 +640,6 @@ class MealPlanRules {
     return out;
   }
 
-  /// Tags that the dish or the user's goal contradicts (English only).
   List<MealProblem> _claims(String where, CheckedMeal m) {
     if (r.language != 'English') return const [];
     final out = <MealProblem>[];
@@ -730,7 +673,6 @@ class MealPlanRules {
     return out;
   }
 
-  /// Teaspoons in an amount like `1/2 tsp`, `1 1/2 teaspoons` or `2g`.
   static double? _teaspoons(String amount) {
     final m = RegExp(
       r'^\s*(\d+(?:\.\d+)?)(?:\s+(\d+)/(\d+)|/(\d+))?\s*([a-zA-Z]*)',
@@ -750,13 +692,11 @@ class MealPlanRules {
     return null;
   }
 
-  /// Dish name for repeat checks: any script, case and spacing ignored.
   static String _key(String name) => name
       .toLowerCase()
       .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
       .trim();
 
-  /// Setup keys such as `high_bp` or `lightlyActive` in plain words.
   static String label(String key) {
     const labels = {
       'high_bp': 'high blood pressure',
@@ -797,7 +737,6 @@ class MealPlanRules {
     if (k.isEmpty) return 'not specified';
     final known = labels[k];
     if (known != null) return known;
-    // camelCase / snake_case → words.
     return k
         .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
         .replaceAll('_', ' ')
@@ -963,15 +902,7 @@ class MealPlanRules {
 }
 
 // ── Food word lists ──
-//
-// Text is matched as whole words, with plurals folded to the singular, so
-// "eggs" matches "egg" but "eggplant" doesn't. `safe` phrases are removed
-// before matching ("coconut milk" for dairy). Then a `freeOf` phrase is
-// removed with the word after it ("dairy-free yogurt", "rice noodles" for
-// gluten).
-
 class _FoodRule {
-  /// Shown in problem messages, e.g. "peanuts".
   final String name;
   final List<String> _terms;
   final List<String> _safe;
@@ -989,7 +920,6 @@ class _FoodRule {
            RegExp('${RegExp.escape(p.trimRight())}( [a-z]+)?(?= )'),
        ];
 
-  /// A food the user typed, e.g. "sesame" or "okra, bitter gourd".
   factory _FoodRule.typed(String text) {
     final terms = <String>{};
     for (var part in text.toLowerCase().split(RegExp(r'[,;/&\n]| and | or '))) {
@@ -1012,14 +942,11 @@ class _FoodRule {
     return _FoodRule(text.trim(), terms.toList());
   }
 
-  /// The words this rule looks for.
   List<String> get terms => [for (final t in _terms) t.trim()];
 
-  /// The first term [text] contains, or null.
   String? find(String text) {
     var t = _norm(text);
     if (t.trim().isEmpty) return null;
-    // Safe phrases first, so "makki ki roti" isn't cut to "roti".
     for (final s in _safe) {
       while (t.contains(s)) {
         t = t.replaceAll(s, ' ');
@@ -1043,7 +970,6 @@ class _FoodRule {
   }
 }
 
-/// Lower-case singular words between single spaces, e.g. " egg white ".
 String _norm(String s) {
   final words = s
       .toLowerCase()
@@ -1069,7 +995,6 @@ String _singular(String w) {
   return w;
 }
 
-/// Longer phrases first, so "rice flour" is removed before "rice".
 List<String> _longestFirst(Iterable<String> phrases) =>
     phrases.toList()..sort((a, b) => b.length.compareTo(a.length));
 
@@ -1078,7 +1003,6 @@ List<String> _combos(List<String> firsts, List<String> seconds) => [
     for (final b in seconds) '$a $b',
 ];
 
-/// More words for allergies people often type in.
 const Map<String, List<String>> _typedExtras = {
   'sesame': ['tahini', 'til', 'hummus', 'gingelly'],
   'mustard': ['sarson', 'mustard oil', 'mustard seed'],
@@ -1449,7 +1373,6 @@ final _shellfish = _FoodRule(
   safe: ['oyster mushroom'],
 );
 
-/// Dish forms that are often made without meat, e.g. "lentil kebab".
 const _meatlessForms = [
   'kebab',
   'kabab',
@@ -1667,7 +1590,6 @@ final _highGi = _FoodRule(
   ],
 );
 
-/// Rice other than brown, wild or vegetable "rice".
 final _rice = _FoodRule(
   'rice',
   ['rice'],
@@ -1862,7 +1784,6 @@ final _redMeat = _FoodRule(
   ],
 );
 
-/// Whole eggs (yolks), read from the ingredients only.
 final _wholeEgg = _FoodRule(
   'whole eggs',
   ['egg', 'egg yolk', 'omelette', 'omelet', 'frittata', 'anda'],

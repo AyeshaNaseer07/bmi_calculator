@@ -11,10 +11,8 @@ class ProfileController extends GetxController {
   final ImagePicker _picker = ImagePicker();
   final Rx<UserProfile> userProfile = const UserProfile().obs;
   final RxnString profileImagePath = RxnString();
-  /// True while a picked photo is being saved ("Uploading photo...").
   final RxBool isUploading = false.obs;
 
-  /// Picker open or photo saving: ignores repeat taps.
   bool _busy = false;
 
   @override
@@ -40,7 +38,6 @@ class ProfileController extends GetxController {
     _busy = true;
     try {
       if (!await PhotoPermission.request()) return;
-      // Opens straight away; no overlay while the picker is up.
       final XFile? picked = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
