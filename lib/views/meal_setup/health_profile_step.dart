@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/meal_setup_controller.dart';
 import '../../data/models/user_profile_model.dart';
+import '../../data/services/bmi_service.dart';
 import 'meal_setup_common.dart';
 import 'meal_setup_flow.dart';
 
@@ -52,8 +54,26 @@ class _HealthProfileStepState extends State<HealthProfileStep> {
   String _heightText() {
     final cm = c.heightCm.value;
     if (cm == null) return '';
-    return c.heightInCm.value ? _fmt(cm) : (cm / _cmPerIn).round().toString();
+    if (c.heightInCm.value) return _fmt(cm);
+    final (ft, inch) = BMIService.cmToFeetAndInches(cm);
+    return "$ft'$inch";
   }
+
+  /// Feet and inches typed in one field: `5'7`, `5'7"`, `5 7` or `5.7` all
+  /// mean 5 ft 7 in. A lone number is feet. Returns total inches.
+  static double? _parseFtIn(String s) {
+    final parts = s.split(RegExp(r'[^0-9]+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty || parts.length > 2) return null;
+    final ft = int.parse(parts.first);
+    final inch = parts.length > 1 ? int.parse(parts.last) : 0;
+    if (inch > 11) return null;
+    return (ft * 12 + inch).toDouble();
+  }
+
+  static final List<TextInputFormatter> _ftInInput = [
+    FilteringTextInputFormatter.allow(RegExp('[0-9\'’". ,]')),
+    LengthLimitingTextInputFormatter(6),
+  ];
 
   String _weightText() {
     final kg = c.weightKg.value;
@@ -64,7 +84,7 @@ class _HealthProfileStepState extends State<HealthProfileStep> {
   }
 
   void _onHeight(String s) {
-    final v = _parse(s);
+    final v = c.heightInCm.value ? _parse(s) : _parseFtIn(s);
     c.heightCm.value = v == null
         ? null
         : (c.heightInCm.value ? v : v * _cmPerIn);
@@ -154,14 +174,18 @@ class _HealthProfileStepState extends State<HealthProfileStep> {
               () => SetupTextField(
                 controller: _height,
                 hint: 'ms_eg_value'.trParams({
-                  'v': c.heightInCm.value ? '170' : '67',
+                  'v': c.heightInCm.value ? '170' : "5'7",
                 }),
-                suffix: c.heightInCm.value ? 'unit_cm'.tr : 'ms_unit_in'.tr,
+                suffix: c.heightInCm.value ? 'unit_cm'.tr : 'unit_ft_in'.tr,
                 onSuffixTap: _toggleHeightUnit,
-                keyboardType: const TextInputType.numberWithOptions(
+                // `signed` gives iOS the keyboard with ' for feet/inches.
+                keyboardType: TextInputType.numberWithOptions(
                   decimal: true,
+                  signed: !c.heightInCm.value,
                 ),
-                inputFormatters: SetupTextField.decimal,
+                inputFormatters: c.heightInCm.value
+                    ? SetupTextField.decimal
+                    : _ftInInput,
                 onChanged: _onHeight,
               ),
             ),

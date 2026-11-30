@@ -980,7 +980,7 @@ class MealDetailScreen extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: headStyle(
-                                  22,
+                                  18.5,
                                   color: Colors.white,
                                   weight: FontWeight.w700,
                                 ),

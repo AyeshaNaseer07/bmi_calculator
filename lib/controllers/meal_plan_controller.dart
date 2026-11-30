@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../data/models/ai_meal_plan_model.dart';
-import '../data/models/user_profile_model.dart' show ActivityLevel;
+import '../data/models/user_profile_model.dart' show ActivityLevel, HealthGoal;
 import '../data/models/bmi_record_model.dart';
 import '../data/services/calorie_service.dart';
 import '../data/services/gemini_meal_plan_generator.dart';
 import '../data/services/localization_service.dart';
+import '../data/services/meal_image_finder.dart';
 import '../data/services/meal_plan_generator.dart';
+import '../data/services/meal_plan_rules.dart';
 import '../data/services/remote_config_service.dart';
 import '../data/services/storage_service.dart';
 import '../views/insights/meal_plan_data.dart';
@@ -32,19 +34,16 @@ class MealPlanController extends GetxController {
 
   // ── AI (Gemini) plan ──
 
-  /// The generated plan, or null when the built-in 7-day plan is shown.
   final Rxn<AiMealPlan> aiPlan = Rxn<AiMealPlan>();
-
-  /// `planId_week` entries for weeks being generated / that failed.
   final RxSet<String> _loading = <String>{}.obs;
   final RxSet<String> _failed = <String>{}.obs;
-
-  /// The first week couldn't be generated, so the built-in plan is shown.
+  final RxSet<String> _unsafe = <String>{}.obs;
   final RxBool aiFailed = false.obs;
 
   MealPlanRequest? _request;
   GeminiMealPlanGenerator? _generator;
   Future<void> _queue = Future.value();
+  bool _fillingPhotos = false;
 
   @override
   void onInit() {
@@ -57,12 +56,13 @@ class MealPlanController extends GetxController {
     });
   }
 
-  void useRecord(BMIRecord r) {
+  /// [healthGoal] is the meal setup's goal, when there is one.
+  void useRecord(BMIRecord r, {HealthGoal? healthGoal}) {
     category = r.category;
     activity = r.activity;
     age = r.age;
     weightKg = r.weightKg;
-    final t = CalorieService.forRecord(r);
+    final t = CalorieService.forRecord(r, goal: healthGoal);
     targetKcal = t.kcal;
     goal = t.goal;
     needsCare = t.needsCare;
@@ -83,28 +83,62 @@ class MealPlanController extends GetxController {
         models: remote.geminiModels,
       );
     }
-    _request = request;
     aiFailed.value = false;
 
     final current = aiPlan.value ?? _storage.getAiMealPlan();
-    if (current != null && current.signature == request.signature) {
+    if (current != null && request.matches(current.signature)) {
+      if (current.targetKcal > 0) {
+        request = request.copyWith(targetKcal: current.targetKcal);
+        targetKcal = current.targetKcal;
+      }
+      _request = request;
       if (aiPlan.value?.id != current.id) {
         aiPlan.value = current;
         selectedDay.value = currentDay;
       }
+      _findUnsafeWeeks(current);
     } else {
       // First plan, or the setup answers changed: start a new one.
+      _request = request;
       aiPlan.value = AiMealPlan(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         signature: request.signature,
         createdAt: DateTime.now(),
         totalWeeks: request.totalWeeks,
         slots: request.slots,
+        targetKcal: request.targetKcal,
+        language: _languageName(),
       );
       selectedDay.value = 1;
     }
     _ensureAhead();
+    _queuePhotoFill();
   }
+
+  void _findUnsafeWeeks(AiMealPlan plan) {
+    final base = _request;
+    if (base == null) return;
+    final language = _planLanguage(plan);
+    final rules = MealPlanRules(base.copyWith(language: language));
+    final english = language == 'English';
+    for (final e in plan.weeks.entries) {
+      final week = [
+        for (final d in e.value)
+          [for (final m in d) CheckedMeal.of(m, english: english)],
+      ];
+      final problems = rules.unsafeProblems(week);
+      if (problems.isEmpty) continue;
+      debugPrint(
+        '[MealPlan] saved week ${e.key} breaks a safety rule: '
+        '${problems.first}',
+      );
+      _unsafe.add('${plan.id}_${e.key}');
+      ensureWeek(e.key);
+    }
+  }
+
+  String _planLanguage(AiMealPlan plan) =>
+      plan.language.isNotEmpty ? plan.language : _languageName();
 
   /// Answers the current AI plan is being made with (for the loading copy).
   MealPlanRequest? get planRequest => _request;
@@ -131,6 +165,10 @@ class MealPlanController extends GetxController {
     if (plan == null) {
       return MealPlanData.mealsFor(category, day, targetKcal: targetKcal);
     }
+    // A saved week with an unsafe meal stays hidden until it's fixed.
+    if (_unsafe.contains('${plan.id}_${AiMealPlan.weekOfDay(day)}')) {
+      return null;
+    }
     final meals = plan.mealsForDay(day);
     if (meals == null || meals.length < plan.slots.length) return null;
     return MealPlanData.aiMealsFor(
@@ -139,7 +177,8 @@ class MealPlanController extends GetxController {
       day,
       meals,
       slots: plan.slots,
-      targetKcal: targetKcal,
+      targetKcal: plan.targetKcal > 0 ? plan.targetKcal : targetKcal,
+      mealTiming: _request?.mealTiming ?? '',
     );
   }
 
@@ -166,16 +205,19 @@ class MealPlanController extends GetxController {
       return Future.value();
     }
     final tag = '${plan.id}_$week';
+    final fix = _unsafe.contains(tag);
     if (week < 1 ||
         week > plan.totalWeeks ||
-        plan.hasWeek(week) ||
+        (plan.hasWeek(week) && !fix) ||
         _loading.contains(tag)) {
       return Future.value();
     }
     _loading.add(tag);
     _failed.remove(tag);
     final next = _queue.then(
-      (_) => _generate(plan, week, base, generator, tag),
+      (_) => fix
+          ? _fixUnsafe(plan, week, base, generator, tag)
+          : _generate(plan, week, base, generator, tag),
     );
     _queue = next.catchError((_) {});
     return next;
@@ -194,7 +236,7 @@ class MealPlanController extends GetxController {
         base.copyWith(
           week: week,
           totalWeeks: plan.totalWeeks,
-          avoidNames: plan.usedNames,
+          avoidNames: plan.usedNames(),
           language: _languageName(),
         ),
       );
@@ -203,6 +245,7 @@ class MealPlanController extends GetxController {
       plan.weeks[week] = days;
       await _storage.saveAiMealPlan(plan);
       aiPlan.refresh();
+      _queuePhotoFill();
     } catch (e) {
       debugPrint('[MealPlan] week $week failed: $e');
       if (aiPlan.value?.id != plan.id) return;
@@ -216,6 +259,79 @@ class MealPlanController extends GetxController {
     } finally {
       _loading.remove(tag);
     }
+  }
+
+  Future<void> _fixUnsafe(
+    AiMealPlan plan,
+    int week,
+    MealPlanRequest base,
+    MealPlanGenerator generator,
+    String tag,
+  ) async {
+    try {
+      final saved = plan.weeks[week];
+      if (aiPlan.value?.id != plan.id || saved == null) return;
+      final fixed = await generator.replaceUnsafeMeals(
+        base.copyWith(
+          week: week,
+          totalWeeks: plan.totalWeeks,
+          avoidNames: plan.usedNames(exceptWeek: week),
+          language: _planLanguage(plan),
+        ),
+        saved,
+      );
+      if (aiPlan.value?.id != plan.id) return;
+      plan.weeks[week] = fixed;
+      await _storage.saveAiMealPlan(plan);
+      _unsafe.remove(tag);
+      aiPlan.refresh();
+      _queuePhotoFill();
+    } catch (e) {
+      debugPrint('[MealPlan] fixing week $week failed: $e');
+      // Still hidden; the week shows a retry card.
+      if (aiPlan.value?.id == plan.id) _failed.add(tag);
+    } finally {
+      _loading.remove(tag);
+    }
+  }
+
+  void _queuePhotoFill() {
+    final plan = aiPlan.value;
+    final generator = _generator;
+    if (plan == null || generator == null || _fillingPhotos) return;
+    _fillingPhotos = true;
+    final next = _queue.then((_) async {
+      _fillingPhotos = false;
+      final base = _request;
+      if (aiPlan.value?.id != plan.id || base == null) return;
+      try {
+        var changed = false;
+        final weeks = plan.weeks.keys.toList()..sort();
+        for (final week in weeks) {
+          final saved = plan.weeks[week];
+          // An unsafe week gets photos when its meals are replaced.
+          if (saved == null ||
+              _unsafe.contains('${plan.id}_$week') ||
+              !saved.any((d) => d.any(MealImageFinder.needsPhoto))) {
+            continue;
+          }
+          final filled = await generator.fillMissingPhotos(
+            base.copyWith(week: week, language: _planLanguage(plan)),
+            saved,
+          );
+          if (aiPlan.value?.id != plan.id) return;
+          plan.weeks[week] = filled;
+          changed = true;
+        }
+        if (changed) {
+          await _storage.saveAiMealPlan(plan);
+          aiPlan.refresh();
+        }
+      } catch (e) {
+        debugPrint('[MealPlan] photo fill failed: $e');
+      }
+    });
+    _queue = next.catchError((_) {});
   }
 
   /// Retries after the first week failed and the built-in plan took over.

@@ -235,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildTopBar() {
     final ProfileController profileController = Get.find<ProfileController>();
-    final size = 48.w;
+    final size = 40.w;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -265,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           fit: BoxFit.cover,
                         ),
                       )
-                    : _tintedSvg(AppAssets.dashProfile, 24.w, _navy),
+                    : _tintedSvg(AppAssets.dashProfile, 20.w, _navy),
               );
             }),
           ),
@@ -275,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _buildPremiumButton(size),
             SizedBox(width: 10.w),
-            LanguageButton(size: 40.w),
+            LanguageButton(size: 38.w),
           ],
         ),
       ],
@@ -294,20 +294,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => Get.toNamed(AppRoutes.paywall),
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            alignment: AlignmentDirectional.centerEnd,
-            child: Transform.translate(
-              offset: Offset(0, -3.5.w),
-              child: Lottie.asset(
-                AppAssets.premiumLottie,
-                width: 38.w,
-                height: 38.w,
-                fit: BoxFit.contain,
-                alignment: AlignmentDirectional.centerEnd,
-              ),
-            ),
+          // Same 40.w box as the language button, so both sit on one line.
+          child: Lottie.asset(
+            AppAssets.premiumLottie,
+            width: 40.w,
+            height: 40.w,
+            fit: BoxFit.contain,
           ),
         ),
       );
@@ -602,6 +594,7 @@ class _HomeScreenState extends State<HomeScreen> {
       borderRadius: 24.r,
       // Clearly visible teal outline (the card default is transparent).
       borderColor: AppColors.primaryTealLight.withValues(alpha: 0.3),
+      // Only the CTA below opens the meal plan.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -646,30 +639,42 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
-          // Same look as every other CTA in the app.
-          AnimatedCtaButton(
-            text: 'unlock_personalized_meals'.tr,
-            height: 52.h,
-            width: double.infinity,
-            borderRadius: BorderRadius.circular(28.r),
-            gradient: AppColors.ctaGradient,
-            textStyle: TextStyle(
-              color: Colors.white,
-              fontSize: 16.sp,
-              fontFamily: 'Inter',
-              fontWeight: FontWeight.w600,
-            ),
-            alignTrailingToEnd: false,
-            leadingIcon: Image.asset(
-              AppAssets.premiumCrown,
-              width: 20.w,
-              height: 20.w,
-              color: Colors.white,
-              fit: BoxFit.contain,
-            ),
-            trailingIcon: CtaArrowLottie(size: 28.w),
-            onPressed: EatBalancedMealsScreen.openMealPlan,
+          // Room for the crown that pokes above the CTA.
+          SizedBox(height: 18.h),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Same look as every other CTA in the app.
+              AnimatedCtaButton(
+                text: 'unlock_personalized_meals'.tr,
+                height: 52.h,
+                width: double.infinity,
+                borderRadius: BorderRadius.circular(28.r),
+                gradient: AppColors.ctaGradient,
+                textStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w600,
+                ),
+                // Text centred, arrow at the end.
+                trailingIcon: CtaArrowLottie(size: 28.w),
+                onPressed: EatBalancedMealsScreen.openMealPlan,
+              ),
+              // Premium crown sitting on the CTA's top-left corner.
+              PositionedDirectional(
+                start: -6.w,
+                top: -4.h,
+                child: IgnorePointer(
+                  child: Image.asset(
+                    AppAssets.crownGold,
+                    width: 20.w,
+                    height: 20.w,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

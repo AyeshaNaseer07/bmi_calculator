@@ -19,6 +19,45 @@ abstract class MealSlots {
       };
 
   static bool isSnack(String slot) => slot.endsWith('snack');
+
+  /// Clock time of a meal for the "Meal timing" answer, e.g. `('7:00', 'am')`.
+  static (String, String) timeOf(String slot, String mealTiming) {
+    final times = switch (mealTiming) {
+      'early' => _earlyTimes,
+      'late' => _lateTimes,
+      _ => _regularTimes,
+    };
+    return times[slot] ?? times['lunch']!;
+  }
+
+  static const _regularTimes = {
+    'breakfast': ('8:00', 'am'),
+    'morning_snack': ('10:30', 'am'),
+    'lunch': ('1:00', 'pm'),
+    'snack': ('4:00', 'pm'),
+    'afternoon_snack': ('4:00', 'pm'),
+    'dinner': ('7:00', 'pm'),
+  };
+
+  /// "Early meals (breakfast by 8 AM)".
+  static const _earlyTimes = {
+    'breakfast': ('7:00', 'am'),
+    'morning_snack': ('10:00', 'am'),
+    'lunch': ('12:30', 'pm'),
+    'snack': ('3:30', 'pm'),
+    'afternoon_snack': ('3:30', 'pm'),
+    'dinner': ('6:30', 'pm'),
+  };
+
+  /// "Late meals (after 9 PM)".
+  static const _lateTimes = {
+    'breakfast': ('9:30', 'am'),
+    'morning_snack': ('12:00', 'pm'),
+    'lunch': ('2:00', 'pm'),
+    'snack': ('5:30', 'pm'),
+    'afternoon_snack': ('5:30', 'pm'),
+    'dinner': ('9:30', 'pm'),
+  };
 }
 
 /// Everything a generator needs to write one week of a long meal plan.
@@ -47,11 +86,12 @@ class MealPlanRequest {
   final String mealTiming;
   final String notes;
 
-  /// "Meals per day" answer: `2`, `3`, `4`, `5_plus` or `none`.
+  /// "Meals per day" answer: `2`, `3`, `4` or `5_plus`.
   final String mealsPerDay;
 
   /// English name of the language the meals should be written in.
   final String language;
+  final String region;
 
   /// Dishes already used in earlier weeks.
   final List<String> avoidNames;
@@ -83,6 +123,7 @@ class MealPlanRequest {
     required this.notes,
     this.mealsPerDay = '',
     required this.language,
+    this.region = '',
     required this.avoidNames,
     required this.photoKeys,
   });
@@ -90,12 +131,13 @@ class MealPlanRequest {
   MealPlanRequest copyWith({
     int? week,
     int? totalWeeks,
+    int? targetKcal,
     List<String>? avoidNames,
     String? language,
   }) => MealPlanRequest(
     week: week ?? this.week,
     totalWeeks: totalWeeks ?? this.totalWeeks,
-    targetKcal: targetKcal,
+    targetKcal: targetKcal ?? this.targetKcal,
     bmiCategory: bmiCategory,
     age: age,
     gender: gender,
@@ -116,6 +158,7 @@ class MealPlanRequest {
     notes: notes,
     mealsPerDay: mealsPerDay,
     language: language ?? this.language,
+    region: region,
     avoidNames: avoidNames ?? this.avoidNames,
     photoKeys: photoKeys,
   );
@@ -124,8 +167,6 @@ class MealPlanRequest {
   List<String> get slots => MealSlots.of(mealsPerDay, mealTiming: mealTiming);
 
   String get signature => [
-    targetKcal,
-    bmiCategory,
     age,
     gender,
     heightCm.toStringAsFixed(1),
@@ -145,6 +186,13 @@ class MealPlanRequest {
     notes.trim(),
     if (slots.length != 3) 'meals=${slots.join(',')}',
   ].join('|');
+
+  bool matches(String saved) {
+    if (saved == signature) return true;
+    final parts = saved.split('|');
+    final skip = parts.first == 'v2' ? 3 : 2;
+    return parts.length > skip && parts.skip(skip).join('|') == signature;
+  }
 }
 
 class MealPlanException implements Exception {
@@ -169,4 +217,13 @@ class MealPlanException implements Exception {
 abstract class MealPlanGenerator {
   /// Returns exactly 7 days, each with one meal per [MealPlanRequest.slots].
   Future<List<List<AiMeal>>> generateWeek(MealPlanRequest request);
+  Future<List<List<AiMeal>>> replaceUnsafeMeals(
+    MealPlanRequest request,
+    List<List<AiMeal>> week,
+  );
+
+  Future<List<List<AiMeal>>> fillMissingPhotos(
+    MealPlanRequest request,
+    List<List<AiMeal>> week,
+  );
 }

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../data/models/ai_meal_plan_model.dart';
 import '../../data/models/bmi_record_model.dart';
+import '../../data/services/meal_plan_generator.dart' show MealSlots;
 import 'meal_plan_normal.dart';
 import 'meal_plan_obese.dart';
 import 'meal_plan_overweight.dart';
@@ -97,50 +98,151 @@ const Map<String, String> _mealPhotos = {
   'Herbed Turkey & Salad': '$_meals/turkey_meatballs.webp',
 };
 
-/// Picks the badge icon that best fits a dish photo file name.
-String _badgeFor(String photo) {
-  final n = photo.split('/').last.toLowerCase();
-  bool has(List<String> k) => k.any(n.contains);
-  String b;
-  if (has(['shrimp'])) {
-    b = 'shrimp';
-  } else if (has(['salmon', 'cod', 'tuna', 'fish'])) {
-    b = 'salmon';
-  } else if (has(['avocado'])) {
-    b = 'avocado';
-  } else if (has(['egg', 'omelette', 'scramble'])) {
-    b = 'egg';
-  } else if (has(['pancake'])) {
-    b = 'pancake';
-  } else if (has(['smoothie'])) {
-    b = 'smoothie';
-  } else if (has(['yogurt', 'cottage'])) {
-    b = 'yogurt';
-  } else if (has(['curry'])) {
-    b = 'curry';
-  } else if (has(['soup', 'stew'])) {
-    b = 'soup';
-  } else if (has(['oat', 'granola', 'chia'])) {
-    b = 'oats';
-  } else if (has(['wrap', 'sandwich', 'quesadilla', 'fajita'])) {
-    b = 'wrap';
-  } else if (has(['salad', 'chickpea', 'quinoa', 'falafel', 'zucchini'])) {
-    b = 'salad';
-  } else {
-    b = 'chicken';
+/// Badge icon for a dish, from the first of [texts] (English dish name,
+/// photo file name…) that names a known kind of food.
+String _badgeFor(List<String> texts) {
+  for (final text in texts) {
+    final words = {
+      for (final w in text.toLowerCase().split(RegExp(r'[^a-z]+')))
+        if (w.isNotEmpty)
+          w.length > 3 && w.endsWith('s') ? w.substring(0, w.length - 1) : w,
+    };
+    for (final (badge, keys) in _badgeWords) {
+      if (keys.any(words.contains)) return '$_badges/$badge.webp';
+    }
   }
-  return '$_badges/$b.webp';
+  return '$_badges/salad.webp';
 }
 
+/// Checked in order: the kind of dish (soup, curry, wrap) before its
+/// protein, and the protein before sides such as raita or salad.
+const _badgeWords = [
+  ('shrimp', {'shrimp', 'prawn', 'jhinga'}),
+  (
+    'salmon',
+    {
+      'salmon',
+      'cod',
+      'tuna',
+      'fish',
+      'tilapia',
+      'trout',
+      'sardine',
+      'mackerel',
+      'machli',
+      'pomfret',
+      'rohu',
+    },
+  ),
+  ('soup', {'soup', 'stew', 'shorba', 'yakhni', 'broth', 'haleem', 'chowder'}),
+  (
+    'curry',
+    {
+      'curry',
+      'karahi',
+      'kadai',
+      'qeema',
+      'keema',
+      'daal',
+      'dal',
+      'dhal',
+      'lentil',
+      'chana',
+      'chole',
+      'sabzi',
+      'korma',
+      'handi',
+      'nihari',
+      'saag',
+      'palak',
+      'masala',
+      'bhuna',
+      'jalfrezi',
+      'aloo',
+      'biryani',
+      'pulao',
+    },
+  ),
+  (
+    'wrap',
+    {
+      'wrap',
+      'sandwich',
+      'quesadilla',
+      'fajita',
+      'roll',
+      'burrito',
+      'taco',
+      'shawarma',
+    },
+  ),
+  ('pancake', {'pancake', 'cheela', 'chilla', 'crepe', 'waffle', 'dosa'}),
+  ('smoothie', {'smoothie', 'shake', 'lassi'}),
+  (
+    'oats',
+    {
+      'oat',
+      'oatmeal',
+      'porridge',
+      'daliya',
+      'dalia',
+      'granola',
+      'muesli',
+      'chia',
+    },
+  ),
+  (
+    'egg',
+    {
+      'egg',
+      'omelette',
+      'omelet',
+      'scramble',
+      'scrambled',
+      'frittata',
+      'shakshuka',
+      'anda',
+    },
+  ),
+  ('chicken', {'chicken', 'tikka', 'tandoori', 'turkey'}),
+  // No red-meat badge: a cooked dish reads better than a chicken.
+  (
+    'curry',
+    {
+      'beef',
+      'mutton',
+      'lamb',
+      'goat',
+      'kebab',
+      'kabab',
+      'kofta',
+      'meatball',
+      'steak',
+    },
+  ),
+  (
+    'yogurt',
+    {'yogurt', 'yoghurt', 'dahi', 'raita', 'parfait', 'cottage', 'curd'},
+  ),
+  ('avocado', {'avocado'}),
+  (
+    'salad',
+    {
+      'salad',
+      'chickpea',
+      'quinoa',
+      'falafel',
+      'zucchini',
+      'bowl',
+      'kachumber',
+      'hummus',
+      'veggie',
+      'vegetable',
+    },
+  ),
+];
+
 const _slots = ['breakfast', 'lunch', 'dinner'];
-const _slotTimes = {
-  'breakfast': ('8:00', 'am'),
-  'morning_snack': ('10:30', 'am'),
-  'lunch': ('1:00', 'pm'),
-  'snack': ('4:00', 'pm'),
-  'afternoon_snack': ('4:00', 'pm'),
-  'dinner': ('7:00', 'pm'),
-};
 const _slotPrepMinutes = {
   'breakfast': 10,
   'morning_snack': 5,
@@ -283,6 +385,7 @@ class MealPlanData {
     List<AiMeal> meals, {
     List<String> slots = _slots,
     int targetKcal = 0,
+    String mealTiming = '',
   }) {
     final info = _cats[cat]!;
     final raw = [
@@ -314,10 +417,23 @@ class MealPlanData {
           dayTotal,
           scale,
           keyPrefix: keyPrefix,
-          photo: meals[i].photo.isEmpty
-              ? null
-              : '$_meals/${meals[i].photo}.webp',
+          // No bundled photo of this dish: a plain placeholder, never a
+          // photo of something else.
+          photo: meals[i].photo.isEmpty ? '' : '$_meals/${meals[i].photo}.webp',
           imageUrl: meals[i].imageUrl,
+          badge: _badgeFor([
+            meals[i].imageQuery,
+            meals[i].name,
+            meals[i].photo,
+          ]),
+          chips: meals[i].extraTags.isEmpty
+              ? null
+              : [
+                  meals[i].tag,
+                  ...meals[i].extraTags.take(2),
+                ].where((t) => t.isNotEmpty).toList(),
+          prepMinutes: meals[i].prepMinutes,
+          mealTiming: mealTiming,
         ),
     ];
   }
@@ -383,10 +499,15 @@ class MealPlanData {
     String? keyPrefix,
     String? photo,
     String imageUrl = '',
+    String? badge,
+    List<String>? chips,
+    int prepMinutes = 0,
+    String mealTiming = '',
   }) {
     final key = '${keyPrefix ?? cat.name}_d${day}_$slot';
-    final (clock, period) = _slotTimes[slot] ?? _slotTimes['lunch']!;
+    final (clock, period) = MealSlots.timeOf(slot, mealTiming);
     photo ??= kMealPhotoOverrides[key] ?? _mealPhotos[r.name] ?? _fallbackPhoto;
+    final prep = prepMinutes > 0 ? prepMinutes : _slotPrepMinutes[slot] ?? 15;
     return MealInfo(
       key: key,
       category: cat,
@@ -397,15 +518,19 @@ class MealPlanData {
       kcal: _scaled(r.kcal, scale, step: 5),
       photo: photo,
       imageUrl: imageUrl,
-      badge: _badgeFor(photo),
+      badge: badge ?? _badgeFor([r.name, photo]),
       tag: r.tag.tr,
       tagIcon: info.tagIcon,
       time: '$clock ${period.tr}',
-      prep: 'min_prep'.trParams({'min': '${_slotPrepMinutes[slot] ?? 15}'}),
-      chips: [
-        r.tag,
-        ...info.chips.where((c) => c != r.tag).take(2),
-      ].map((c) => c.tr).toList(),
+      prep: 'min_prep'.trParams({'min': '$prep'}),
+      // AI meals carry their own highlights; the plan-wide ones ("Light &
+      // Lean", "High Fibre") may not be true of a given dish.
+      chips:
+          chips ??
+          [
+            r.tag,
+            ...info.chips.where((c) => c != r.tag).take(2),
+          ].map((c) => c.tr).toList(),
       protein: _scaled(r.p, scale),
       carbs: _scaled(r.c, scale),
       fat: _scaled(r.f, scale),

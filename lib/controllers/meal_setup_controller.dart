@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:get/get.dart';
 
 import '../data/models/bmi_record_model.dart';
@@ -242,6 +244,7 @@ class MealSetupController extends GetxController {
         isKg: weightInKg.value,
         activity: activity.value!,
       ),
+      healthGoal: goal.value,
     );
     MealPlanController.to.usePlanRequest(_planRequest());
   }
@@ -285,9 +288,21 @@ class MealSetupController extends GetxController {
       notes: notes.value,
       mealsPerDay: mealsPerDay.value ?? '',
       language: 'English',
+      region: _deviceRegion(),
       avoidNames: const [],
       photoKeys: MealPlanData.photoKeys,
     );
+  }
+
+  /// Country from the phone's region setting (e.g. `PK`), or empty.
+  static String _deviceRegion() {
+    for (final l in PlatformDispatcher.instance.locales) {
+      final c = l.countryCode;
+      if (c != null && RegExp(r'^[A-Za-z]{2}$').hasMatch(c)) {
+        return c.toUpperCase();
+      }
+    }
+    return '';
   }
 
   // ── Persistence ──
@@ -348,7 +363,9 @@ class MealSetupController extends GetxController {
     cuisine.value = j['cuisine'] as String?;
     dislikes.assignAll(strings('dislikes'));
     otherDislikes.value = j['otherDislikes'] as String? ?? '';
-    mealsPerDay.value = j['mealsPerDay'] as String?;
+    final meals = j['mealsPerDay'] as String?;
+    // "None" was removed; it always meant the standard three meals.
+    mealsPerDay.value = meals == 'none' ? '3' : meals;
     cooking.value = j['cooking'] as String?;
     budget.value = j['budget'] as String?;
     sleep.value = j['sleep'] as String?;

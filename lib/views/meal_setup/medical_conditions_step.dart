@@ -119,28 +119,13 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
           ),
         ],
       ),
-      bottom: Row(
-        children: [
-          const SetupSparkle(),
-          SizedBox(width: 6.w),
-          const Expanded(flex: 4, child: SetupBackButton()),
-          SizedBox(width: 12.w),
-          Expanded(
-            flex: 5,
-            child: Obx(
-              () => SetupCta(
-                text: 'next'.tr,
-                enabled: c.medicalValid,
-                sparkles: false,
-                height: 52,
-                fontSize: 17,
-                onPressed: _next,
-              ),
-            ),
-          ),
-          SizedBox(width: 6.w),
-          const SetupSparkle(mirror: true),
-        ],
+      // Next only, like every other setup step.
+      bottom: Obx(
+        () => SetupCta(
+          text: 'next'.tr,
+          enabled: c.medicalValid,
+          onPressed: _next,
+        ),
       ),
     );
   }

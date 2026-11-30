@@ -11,7 +11,11 @@ class ProfileController extends GetxController {
   final ImagePicker _picker = ImagePicker();
   final Rx<UserProfile> userProfile = const UserProfile().obs;
   final RxnString profileImagePath = RxnString();
+  /// True while a picked photo is being saved ("Uploading photo...").
   final RxBool isUploading = false.obs;
+
+  /// Picker open or photo saving: ignores repeat taps.
+  bool _busy = false;
 
   @override
   void onInit() {
@@ -32,16 +36,18 @@ class ProfileController extends GetxController {
   }
 
   Future<void> pickProfileImage() async {
-    if (isUploading.value) return;
-    if (!await PhotoPermission.request()) return;
-    isUploading.value = true;
+    if (_busy) return;
+    _busy = true;
     try {
+      if (!await PhotoPermission.request()) return;
+      // Opens straight away; no overlay while the picker is up.
       final XFile? picked = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
       );
       if (picked == null) return;
 
+      isUploading.value = true;
       await Future.wait([
         _storage.setProfileImagePath(picked.path),
         Future.delayed(const Duration(milliseconds: 900)),
@@ -50,6 +56,7 @@ class ProfileController extends GetxController {
       AnalyticsService.log(AnalyticsService.profilePhotoUpdated);
     } finally {
       isUploading.value = false;
+      _busy = false;
     }
   }
 }

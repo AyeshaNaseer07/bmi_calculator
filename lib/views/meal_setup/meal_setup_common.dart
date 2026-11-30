@@ -9,7 +9,6 @@ import 'package:get/get.dart';
 import '../../controllers/meal_setup_controller.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/utils/rtl.dart';
 import '../../data/models/user_profile_model.dart';
 import '../widgets/animated_cta_button.dart';
 import '../widgets/custom_app_bar.dart';
@@ -66,7 +65,6 @@ abstract class MealSetupAssets {
   static const String badgeRequired = '$_ic/ms_badge_required_check.svg';
   static const String badgeRecommended = '$_ic/ms_badge_recommended_info.svg';
   static const String chevronDown = '$_ic/ms_chevron_down.svg';
-  static const String backArrowGreen = '$_ic/ms_back_arrow_green.svg';
   static const String checkActive = '$_ic/ms_check_circle_active.svg';
   static const String checkEmpty = '$_ic/ms_checkbox_unchecked.svg';
   static const String checkSquare = '$_ic/ms_checkbox_checked.svg';
@@ -153,16 +151,19 @@ class SetupScaffold extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
+              // Back, title, description and image stay put; only the form
+              // below scrolls.
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                child: _header(),
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [_header(), body],
-                  ),
+                  padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                  child: body,
                 ),
               ),
               Padding(
@@ -692,14 +693,6 @@ class SetupTextField extends StatelessWidget {
                           weight: FontWeight.w600,
                         ),
                       ),
-                      if (suffixChevron) ...[
-                        SizedBox(width: 8.w),
-                        SvgPicture.asset(
-                          MealSetupAssets.chevronDown,
-                          width: 18.w,
-                          height: 18.w,
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -889,60 +882,6 @@ class _SparklePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Outlined "← Back" pill used next to Next on the medical step.
-class SetupBackButton extends StatelessWidget {
-  final double height;
-  const SetupBackButton({super.key, this.height = 52});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Get.back(),
-        child: Container(
-          height: height.h,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular((height / 2).h),
-            border: Border.all(color: kMsGreen, width: 1.4),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MirrorOnRtl(
-                child: SvgPicture.asset(
-                  MealSetupAssets.backArrowGreen,
-                  width: 22.w,
-                  height: 22.w,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'ms_back'.tr,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: kMsGreen,
-                      fontSize: 17.sp,
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class SetupNoneBanner extends StatelessWidget {

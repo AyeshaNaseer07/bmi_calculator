@@ -238,26 +238,19 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                           ignoring: !_showCloseButton,
                           child: GestureDetector(
                             onTap: _close,
+                            // Same close button as the main paywall.
                             child: Container(
-                              width: 28.w,
-                              height: 28.w,
+                              width: 36.w,
+                              height: 36.w,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFBFEFDF),
                                 shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0x22000000),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
                               ),
                               child: Image.asset(
                                 AppAssets.preCross,
                                 width: 12.w,
                                 height: 12.w,
-                                fit: BoxFit.contain,
                               ),
                             ),
                           ),

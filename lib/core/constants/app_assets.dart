@@ -10,7 +10,6 @@ abstract class AppAssets {
   static const String statsLottie = '$_lottiesBase/stats.json';
   static const String navAddLottie = '$_lottiesBase/bmi_home.json';
   static const String forwardArrowLottie = '$_lottiesBase/forward_arrow.json';
-  static const String languageLottie = '$_lottiesBase/lang_translate.json';
   static const String cookingLottie = '$_lottiesBase/cooking.json';
   static const String weightTrackingLottie =
       '$_lottiesBase/weight_tracking.json';
@@ -107,7 +106,9 @@ abstract class AppAssets {
   static const String up = '$_imagesBase/up.webp';
   static const String historyCalander = '$_imagesBase/calander_history.webp';
   static const String historyRestart = '$_imagesBase/history_restart.webp';
+  static const String languageIcon = '$_imagesBase/select_lang.png';
   static const String premiumCrown = '$_imagesBase/premium_crown.webp';
+  static const String crownGold = '$_imagesBase/crown_1.webp';
   static const String mealProtein = '$_imagesBase/meal_protein.webp';
   static const String categoryCross = '$_imagesBase/category_cross.webp';
 
@@ -153,17 +154,18 @@ abstract class AppAssets {
   // ── Meal setup (3D icons) ──
   static const String _mealSetupBase = '$_imagesBase/meal_setup';
 
-  // Step / section icons
+  // Step / section icons: artwork only (the tile is drawn in code), large
+  // enough to stay sharp on 3x screens.
   static const String msHealthProfile =
-      '$_mealSetupBase/ic_3d_health_profile.webp';
+      '$_mealSetupBase/ic_3d_health_profile.png';
   static const String msMedicalConditions =
-      '$_mealSetupBase/ic_3d_medical_conditions.webp';
+      '$_mealSetupBase/ic_3d_medical_conditions.png';
   static const String msFoodAllergies =
-      '$_mealSetupBase/ic_3d_food_allergies.webp';
+      '$_mealSetupBase/ic_3d_food_allergies.png';
   static const String msDietaryPreferences =
-      '$_mealSetupBase/ic_3d_dietary_preferences.webp';
+      '$_mealSetupBase/ic_3d_dietary_preferences.png';
   static const String msLifestyleInfo =
-      '$_mealSetupBase/ic_3d_lifestyle_info.webp';
+      '$_mealSetupBase/ic_3d_lifestyle_info.png';
 
   // Health profile fields
   static const String msAge = '$_mealSetupBase/ic_3d_age.webp';

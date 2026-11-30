@@ -340,28 +340,20 @@ class _OptionTile extends StatelessWidget {
                       ? CrossAxisAlignment.start
                       : CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      label,
-                      textAlign: checkbox ? TextAlign.start : TextAlign.center,
-                      style: msBody(
-                        big ? 14 : 11.5,
-                        color: selected ? kMsGreenDeep : kMsNavy,
-                        weight: big ? FontWeight.w500 : FontWeight.w600,
-                        height: 1.2,
-                      ),
-                    ),
-                    if (sub != null)
-                      Text(
-                        sub!,
+                    Center(
+                      child: Text(
+                        label,
                         textAlign: checkbox
                             ? TextAlign.start
                             : TextAlign.center,
                         style: msBody(
-                          9.5,
-                          color: selected ? kMsGreenDeep : kMsTextSecondary,
+                          big ? 14 : 11.5,
+                          color: selected ? kMsGreenDeep : kMsNavy,
+                          weight: big ? FontWeight.w500 : FontWeight.w600,
                           height: 1.2,
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),

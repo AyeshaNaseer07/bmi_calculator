@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../core/constants/app_assets.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/routes/app_routes.dart';
-
-const Color _kLangShadowTeal = Color(0xFF079F7B);
 
 class LanguageButton extends StatelessWidget {
   final double? size;
@@ -22,26 +18,19 @@ class LanguageButton extends StatelessWidget {
     Get.toNamed(AppRoutes.languagesSettings);
   }
 
-  Widget _lottie(BuildContext context, double s) {
-    return Lottie.asset(
-      AppAssets.languageLottie,
+  /// Globe with language bubbles, in the icon's own colours.
+  Widget _icon(double s) {
+    return SizedBox(
       width: s,
       height: s,
-      fit: BoxFit.contain,
-      animate: !MediaQuery.disableAnimationsOf(context),
-      delegates: LottieDelegates(
-        values: [
-          // Blue speech bubbles → theme teal.
-          for (final bubble in const ['bulle_01', 'bulle_03', 'bulle_04'])
-            ValueDelegate.color([bubble, '**'], value: AppColors.primaryTeal),
-          // Deep-blue glyph shadows → darker teal.
-          for (final shadow in const [
-            'symbole_01 shadow',
-            'symbole_03_shadow',
-            'symbole_04_shadow',
-          ])
-            ValueDelegate.color([shadow, '**'], value: _kLangShadowTeal),
-        ],
+      child: Center(
+        child: Image.asset(
+          AppAssets.languageIcon,
+          // The icon fills its canvas, so keep it a bit inside the tap area.
+          width: s * 0.7,
+          height: s * 0.7,
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }
@@ -55,7 +44,7 @@ class LanguageButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _open,
-        child: _lottie(context, s),
+        child: _icon(s),
       ),
     );
   }

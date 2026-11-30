@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../core/constants/app_colors.dart';
 
+import '../../data/services/meal_image_finder.dart';
 import '../../core/constants/app_assets.dart';
 import '../widgets/app_background.dart';
 import '../widgets/custom_app_bar.dart';
@@ -73,6 +74,8 @@ class AssetOrPlaceholder extends StatelessWidget {
         ? fallback
         : Image.network(
             url,
+            // Wikimedia serves photos only to clients that name themselves.
+            headers: MealImageFinder.headers,
             width: width,
             height: height,
             fit: fit,
@@ -91,31 +94,35 @@ class AssetOrPlaceholder extends StatelessWidget {
     );
   }
 
+  /// The asset, or the placeholder when there is none or it fails.
   Widget _asset() {
+    if (asset.isEmpty) return _placeholder();
     return Image.asset(
       asset,
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, _, _) => Container(
-        width: width,
-        height: height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [const Color(0xFFEAF9F3), const Color(0xFFCDEFE2)],
-          ),
-        ),
-        child: Icon(
-          icon,
-          color: kGreen.withValues(alpha: 0.55),
-          size: ((width ?? height ?? 60) * 0.38).clamp(18.0, 60.0),
-        ),
-      ),
+      errorBuilder: (_, _, _) => _placeholder(),
     );
   }
+
+  Widget _placeholder() => Container(
+    width: width,
+    height: height,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [const Color(0xFFEAF9F3), const Color(0xFFCDEFE2)],
+      ),
+    ),
+    child: Icon(
+      icon,
+      color: kGreen.withValues(alpha: 0.55),
+      size: ((width ?? height ?? 60) * 0.38).clamp(18.0, 60.0),
+    ),
+  );
 }
 
 /// Back button + centred title, used by all the tip screens.

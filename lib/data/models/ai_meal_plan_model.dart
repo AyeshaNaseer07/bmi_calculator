@@ -8,18 +8,16 @@ class AiMeal {
   final int fat;
   final String tag;
 
-  /// Each entry is `[item, amount]`, e.g. `['Rolled oats', '40g']`.
   final List<List<String>> ingredients;
-
-  /// File name (without extension) of a bundled meal photo, or empty.
-  /// Shown while [imageUrl] loads, or when it's empty or fails.
   final String photo;
-
-  /// Short English search words for a photo of this dish, e.g. "lentil soup".
   final String imageQuery;
-
-  /// Network URL of a real photo of this dish from a public site, or empty.
+  final String imageQueryGeneral;
   final String imageUrl;
+  final int photoVersion;
+  final List<String> extraTags;
+  final int prepMinutes;
+  final String englishName;
+  final List<String> englishItems;
 
   const AiMeal({
     required this.name,
@@ -32,22 +30,35 @@ class AiMeal {
     required this.ingredients,
     this.photo = '',
     this.imageQuery = '',
+    this.imageQueryGeneral = '',
     this.imageUrl = '',
+    this.photoVersion = 0,
+    this.extraTags = const [],
+    this.prepMinutes = 0,
+    this.englishName = '',
+    this.englishItems = const [],
   });
 
-  AiMeal withImageUrl(String url) => AiMeal(
-    name: name,
-    blurb: blurb,
-    kcal: kcal,
-    protein: protein,
-    carbs: carbs,
-    fat: fat,
-    tag: tag,
-    ingredients: ingredients,
-    photo: photo,
-    imageQuery: imageQuery,
-    imageUrl: url,
-  );
+  AiMeal copyWith({String? photo, String? imageUrl, int? photoVersion}) =>
+      AiMeal(
+        name: name,
+        blurb: blurb,
+        kcal: kcal,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        tag: tag,
+        ingredients: ingredients,
+        photo: photo ?? this.photo,
+        imageQuery: imageQuery,
+        imageQueryGeneral: imageQueryGeneral,
+        imageUrl: imageUrl ?? this.imageUrl,
+        photoVersion: photoVersion ?? this.photoVersion,
+        extraTags: extraTags,
+        prepMinutes: prepMinutes,
+        englishName: englishName,
+        englishItems: englishItems,
+      );
 
   Map<String, dynamic> toJson() => {
     'n': name,
@@ -60,7 +71,13 @@ class AiMeal {
     'i': ingredients,
     'ph': photo,
     if (imageQuery.isNotEmpty) 'iq': imageQuery,
+    if (imageQueryGeneral.isNotEmpty) 'iqg': imageQueryGeneral,
     if (imageUrl.isNotEmpty) 'iu': imageUrl,
+    if (photoVersion > 0) 'pv': photoVersion,
+    if (extraTags.isNotEmpty) 'xt': extraTags,
+    if (prepMinutes > 0) 'pm': prepMinutes,
+    if (englishName.isNotEmpty) 'ne': englishName,
+    if (englishItems.isNotEmpty) 'ie': englishItems,
   };
 
   factory AiMeal.fromJson(Map<String, dynamic> j) => AiMeal(
@@ -77,7 +94,13 @@ class AiMeal {
     ],
     photo: j['ph'] as String? ?? '',
     imageQuery: j['iq'] as String? ?? '',
+    imageQueryGeneral: j['iqg'] as String? ?? '',
     imageUrl: j['iu'] as String? ?? '',
+    photoVersion: (j['pv'] as num?)?.toInt() ?? 0,
+    extraTags: (j['xt'] as List?)?.whereType<String>().toList() ?? const [],
+    prepMinutes: (j['pm'] as num?)?.toInt() ?? 0,
+    englishName: j['ne'] as String? ?? '',
+    englishItems: (j['ie'] as List?)?.whereType<String>().toList() ?? const [],
   );
 }
 
@@ -87,9 +110,9 @@ class AiMealPlan {
   final DateTime createdAt;
   final int totalWeeks;
   final Map<int, List<List<AiMeal>>> weeks;
-
-  /// Meal slot keys of every day, in order (e.g. breakfast, lunch, dinner).
   final List<String> slots;
+  final int targetKcal;
+  final String language;
 
   static const List<String> standardSlots = ['breakfast', 'lunch', 'dinner'];
 
@@ -99,6 +122,8 @@ class AiMealPlan {
     required this.createdAt,
     required this.totalWeeks,
     this.slots = standardSlots,
+    this.targetKcal = 0,
+    this.language = '',
     Map<int, List<List<AiMeal>>>? weeks,
   }) : weeks = weeks ?? {};
 
@@ -115,11 +140,11 @@ class AiMealPlan {
     return i < w.length ? w[i] : null;
   }
 
-  /// Every dish name generated so far, used to avoid repeats.
-  List<String> get usedNames => [
-    for (final w in weeks.values)
-      for (final d in w)
-        for (final m in d) m.name,
+  List<String> usedNames({int? exceptWeek}) => [
+    for (final e in weeks.entries)
+      if (e.key != exceptWeek)
+        for (final d in e.value)
+          for (final m in d) m.name,
   ];
 
   Map<String, dynamic> toJson() => {
@@ -128,6 +153,8 @@ class AiMealPlan {
     'createdAt': createdAt.toIso8601String(),
     'totalWeeks': totalWeeks,
     'slots': slots,
+    'targetKcal': targetKcal,
+    if (language.isNotEmpty) 'language': language,
     'weeks': {
       for (final e in weeks.entries)
         '${e.key}': [
@@ -150,15 +177,26 @@ class AiMealPlan {
           ],
       ];
     }
+    final signature = j['signature'] as String? ?? '';
     return AiMealPlan(
       id: j['id'] as String? ?? '',
-      signature: j['signature'] as String? ?? '',
+      signature: signature,
       createdAt:
           DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
       totalWeeks: (j['totalWeeks'] as num?)?.toInt() ?? 1,
       // Plans saved before meals per day was used have three meals.
       slots:
           (j['slots'] as List?)?.whereType<String>().toList() ?? standardSlots,
+      // Older plans began their signature with the calorie target.
+      targetKcal:
+          (j['targetKcal'] as num?)?.toInt() ??
+          signature
+              .split('|')
+              .take(2)
+              .map(int.tryParse)
+              .firstWhere((n) => n != null, orElse: () => null) ??
+          0,
+      language: j['language'] as String? ?? '',
       weeks: weeks,
     );
   }

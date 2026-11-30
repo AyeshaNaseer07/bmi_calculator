@@ -186,6 +186,7 @@ abstract class MealSetupOptions {
 
   static const cuisines = [
     SetupOption('asian', 'ms_asian'),
+    SetupOption('south_asian', 'ms_south_asian'),
     SetupOption('mediterranean', 'ms_mediterranean'),
     SetupOption('other', 'other'),
   ];
@@ -202,8 +203,6 @@ abstract class MealSetupOptions {
     SetupOption('3', 'ms_meals_3'),
     SetupOption('4', 'ms_meals_4'),
     SetupOption('5_plus', 'ms_meals_5_plus'),
-    // No preference: the plan keeps the standard three meals.
-    SetupOption('none', 'ms_none'),
   ];
 
   static const cooking = [

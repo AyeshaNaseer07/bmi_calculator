@@ -4,51 +4,71 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// Finds a real food photo on a public website for a short English dish
-/// query such as "lentil soup". Nothing is generated.
-///
-/// Sources, in order:
-/// 1. TheMealDB (free, no key): good photos, but only for dishes it knows.
-/// 2. Openverse (free, no key): Creative Commons photos (mostly Flickr),
-///    limited to licences that allow commercial use.
+import '../models/ai_meal_plan_model.dart';
+
+typedef FoundPhoto = ({String title, String url});
+
 class MealImageFinder {
   final http.Client _client;
 
   MealImageFinder({http.Client? client}) : _client = client ?? http.Client();
 
+  static const int photoVersion = 2;
+  static bool needsPhoto(AiMeal m) =>
+      m.imageUrl.isEmpty ||
+      (m.photoVersion < photoVersion &&
+          !m.imageUrl.startsWith('https://www.themealdb.com/'));
+
   static const Duration _timeout = Duration(seconds: 6);
-  static const Map<String, String> _headers = {
+
+  /// Wikimedia asks API clients to name themselves.
+  static const Map<String, String> headers = {
     'User-Agent': 'MealPlanClient/1.0',
   };
 
-  /// Results for this app session, so repeated dishes cost one lookup.
-  final Map<String, Future<String>> _cache = {};
+  /// Thumbnail width: a standard Wikimedia size, sharp on the meal screen.
+  static const int _thumbWidth = 960;
+  final Map<String, Future<List<FoundPhoto>>> _cache = {};
 
-  /// Image URL for [query], or empty when nothing fitting was found.
-  Future<String> find(String query) {
+  Future<List<FoundPhoto>> find(String query) {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return Future.value('');
-    return _cache.putIfAbsent(q, () => _lookup(q));
+    if (q.isEmpty) return Future.value(const []);
+    return _cache.putIfAbsent(q, () async {
+      final (photos, failed) = await _lookup(q);
+      if (photos.isEmpty && failed) unawaited(Future(() => _cache.remove(q)));
+      return photos;
+    });
   }
 
-  /// Looks up [queries] a few at a time (the free APIs throttle bursts),
-  /// giving up on what's left after [budget]. Returns query → URL; a query
-  /// with no photo is missing or empty.
-  Future<Map<String, String>> findAll(
-    Iterable<String> queries, {
-    Duration budget = const Duration(seconds: 20),
-    int parallel = 4,
+  Future<List<String>> pickAll(
+    List<List<String>> meals, {
+    bool Function(String title)? accept,
+    Set<String>? used,
+    Duration budget = const Duration(seconds: 30),
+    int parallel = 6,
   }) async {
-    final found = <String, String>{};
-    final pending = queries
-        .map((q) => q.trim())
-        .where((q) => q.isNotEmpty)
-        .toSet()
-        .toList();
+    final urls = List.filled(meals.length, '');
+    final taken = {...?used};
+    final pending = [for (int i = meals.length - 1; i >= 0; i--) i];
+
     Future<void> worker() async {
       while (pending.isNotEmpty) {
-        final q = pending.removeLast();
-        found[q] = await find(q);
+        final i = pending.removeLast();
+        var repeat = '';
+        for (final q in meals[i]) {
+          final found = [
+            for (final p in await find(q))
+              if (accept == null || accept(p.title)) p.url,
+          ];
+          final fresh = found.where((u) => !taken.contains(u));
+          if (fresh.isNotEmpty) {
+            urls[i] = fresh.first;
+            taken.add(urls[i]);
+            break;
+          }
+          if (repeat.isEmpty && found.isNotEmpty) repeat = found.first;
+        }
+        if (urls[i].isEmpty) urls[i] = repeat;
       }
     }
 
@@ -57,35 +77,164 @@ class MealImageFinder {
           .timeout(budget);
     } on TimeoutException {
       pending.clear(); // stop the workers picking up more
-      debugPrint('[MealImage] lookup budget used; ${found.length} done');
+      debugPrint('[MealImage] lookup budget used');
     }
-    return found;
+    return List.of(urls);
   }
 
-  Future<String> _lookup(String q) async {
-    for (final source in [_mealDb, _openverse]) {
+  static List<String> queriesFor({
+    String query = '',
+    String general = '',
+    String name = '',
+    String slot = '',
+  }) {
+    final out = <String>[];
+    final tried = <String>{}; // folded, so "daal" isn't searched after "dal"
+    String clean(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z ]+'), ' ')
+        .replaceAll(RegExp(r' +'), ' ')
+        .trim();
+    void add(String q) {
+      final t = clean(q);
+      if (t.isEmpty) return;
+      // A lone ingredient ("chicken", "egg") finds the animal or the raw
+      // food, not a dish.
+      if (!t.contains(' ') && !_dishWords.contains(_fold(t))) return;
+      if (tried.add(t.split(' ').map(_fold).join(' '))) out.add(t);
+    }
+
+    final specific = [query, general, name].map(clean).toList();
+    add(specific[0]);
+    add(specific[1]);
+    for (final q in specific) {
+      final words = q.split(' ').where((w) => w.isNotEmpty).toList();
+      for (int i = 1; i < words.length - 1; i++) {
+        add(words.sublist(i).join(' '));
+      }
+      if (words.length > 2) add(words.sublist(0, 2).join(' '));
+    }
+    add(specific[2]);
+    for (final q in specific) {
+      for (final w in q.split(' ')) {
+        if (_dishWords.contains(_fold(w))) add(w);
+      }
+    }
+    // The kind of meal: always finds a food photo.
+    out.addAll(
+      switch (slot) {
+        'breakfast' => ['healthy breakfast', 'breakfast'],
+        _ when slot.endsWith('snack') => ['healthy snack', 'fruit bowl'],
+        _ => ['healthy meal', 'home cooked meal'],
+      }.where((q) => !out.contains(q)),
+    );
+    return out;
+  }
+
+  Future<(List<FoundPhoto>, bool)> _lookup(String q) async {
+    final out = <FoundPhoto>[];
+    var failed = false;
+    for (final source in [_wikipedia, _mealDb, _commons, _openverse]) {
+      if (out.length >= 2) break;
       try {
-        final url = await source(q);
-        if (url.isNotEmpty) return url;
+        for (final p in await source(q)) {
+          if (!out.any((o) => o.url == p.url)) out.add(p);
+        }
       } catch (e) {
+        failed = true;
         debugPrint('[MealImage] "$q": $e');
       }
     }
-    return '';
+    return (out, failed);
   }
 
-  Future<String> _mealDb(String q) async {
+  Future<List<FoundPhoto>> _wikipedia(String q) async {
+    final uri = Uri.https('en.wikipedia.org', '/w/api.php', {
+      'action': 'query',
+      'format': 'json',
+      'formatversion': '2',
+      'generator': 'search',
+      'gsrsearch': q,
+      'gsrlimit': '5',
+      'prop': 'pageimages|description',
+      'piprop': 'thumbnail',
+      'pithumbsize': '$_thumbWidth',
+      'redirects': '1',
+    });
+    final pages = _pages(await _getJson(uri));
+    // The short description says what the article is: "Pakistani dish",
+    // or "Lake in Srinagar" for Dal Lake.
+    return _matches(q, [
+      for (final p in pages)
+        (
+          p['title'] as String?,
+          (p['thumbnail'] as Map?)?['source'] as String?,
+          (p['description'] as String?) ?? '',
+        ),
+    ]);
+  }
+
+  Future<List<FoundPhoto>> _commons(String q) async {
+    final uri = Uri.https('commons.wikimedia.org', '/w/api.php', {
+      'action': 'query',
+      'format': 'json',
+      'formatversion': '2',
+      'generator': 'search',
+      'gsrsearch': '$q filetype:bitmap',
+      'gsrnamespace': '6',
+      'gsrlimit': '10',
+      'prop': 'imageinfo|categories',
+      'iiprop': 'url',
+      'iiurlwidth': '$_thumbWidth',
+      'clshow': '!hidden',
+      'cllimit': 'max',
+    });
+    final pages = _pages(await _getJson(uri));
+    return _matches(q, [
+      for (final p in pages)
+        (
+          p['title'] as String?,
+          ((p['imageinfo'] as List?)?.firstOrNull as Map?)?['thumburl']
+              as String?,
+          [
+            for (final c in (p['categories'] as List?) ?? const [])
+              if (c is Map) c['title'] ?? '',
+          ].join(' '),
+        ),
+    ]);
+  }
+
+  /// Search results of a MediaWiki query, best match first.
+  static List<Map> _pages(Map<String, dynamic> j) {
+    final pages = [...((j['query']?['pages'] as List?) ?? const [])]
+        .whereType<Map>()
+        .toList();
+    pages.sort(
+      (a, b) =>
+          ((a['index'] as num?) ?? 99).compareTo((b['index'] as num?) ?? 99),
+    );
+    return pages;
+  }
+
+  Future<List<FoundPhoto>> _mealDb(String q) async {
     final uri = Uri.https('www.themealdb.com', '/api/json/v1/1/search.php', {
       's': q,
     });
     final meals = (await _getJson(uri))['meals'] as List?;
-    return _best(q, [
-      for (final m in meals ?? const [])
-        if (m is Map) (m['strMeal'] as String?, m['strMealThumb'] as String?),
-    ], requireAllWords: false);
+    // TheMealDB lists only dishes.
+    return _matches(
+      q,
+      [
+        for (final m in meals ?? const [])
+          if (m is Map)
+            (m['strMeal'] as String?, m['strMealThumb'] as String?, ''),
+      ],
+      requireAllWords: false,
+      needFood: false,
+    );
   }
 
-  Future<String> _openverse(String q) async {
+  Future<List<FoundPhoto>> _openverse(String q) async {
     final uri = Uri.https('api.openverse.org', '/v1/images/', {
       'q': q,
       'category': 'photograph',
@@ -94,44 +243,275 @@ class MealImageFinder {
       'page_size': '10',
     });
     final results = (await _getJson(uri))['results'] as List?;
-    return _best(q, [
+    return _matches(q, [
       for (final r in results ?? const [])
-        if (r is Map) (r['title'] as String?, r['url'] as String?),
-    ], requireAllWords: true);
+        if (r is Map)
+          (
+            r['title'] as String?,
+            r['url'] as String?,
+            [
+              for (final t in (r['tags'] as List?) ?? const [])
+                if (t is Map) t['name'] ?? '',
+            ].join(' '),
+          ),
+    ]);
   }
 
   Future<Map<String, dynamic>> _getJson(Uri uri) async {
-    final res = await _client.get(uri, headers: _headers).timeout(_timeout);
+    final res = await _client.get(uri, headers: headers).timeout(_timeout);
     if (res.statusCode != 200) throw 'HTTP ${res.statusCode} from ${uri.host}';
     return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   }
 
-  /// First result whose title fits the query. Titles naming a meat or fish
-  /// the query doesn't mention are skipped, so a vegetarian dish never gets
-  /// a photo of, say, chorizo.
-  static String _best(
+  /// Each result is (title, url, what the site says about it: description,
+  /// categories or tags). Only food is kept: a result naming a place or
+  /// anything else (lake, beach, street, film) is skipped, and with
+  /// [needFood] so is one that nothing marks as food or a dish.
+  static List<FoundPhoto> _matches(
     String q,
-    List<(String?, String?)> results, {
-    required bool requireAllWords,
+    List<(String?, String?, String)> results, {
+    bool requireAllWords = true,
+    bool needFood = true,
   }) {
     final words = _words(q);
-    for (final (title, url) in results) {
+    final out = <FoundPhoto>[];
+    for (final (title, url, about) in results) {
       if (title == null || url == null || !url.startsWith('https://')) {
         continue;
       }
       final t = _words(title);
+      final all = {...t, ..._words(about)};
+      if (all.any(_notFood.contains)) continue;
+      if (needFood &&
+          !all.any((w) => _foodWords.contains(w) || _dishWords.contains(w))) {
+        continue;
+      }
       if (t.any((w) => _meat.contains(w) && !words.contains(w))) continue;
       if (requireAllWords && !words.every(t.contains)) continue;
-      return url;
+      out.add((title: title, url: url));
+      if (out.length == 5) break;
     }
-    return '';
+    return out;
   }
 
-  /// Lower-case words, with a trailing plural `s` dropped.
+  /// Lower-case words, folded with [_fold].
   static Set<String> _words(String s) => {
     for (final w in s.toLowerCase().split(RegExp(r'[^a-z]+')))
-      if (w.length > 1)
-        w.length > 3 && w.endsWith('s') ? w.substring(0, w.length - 1) : w,
+      if (w.length > 1) _fold(w),
+  };
+
+  static String _fold(String w) {
+    final s = w.length > 3 && w.endsWith('s') && !w.endsWith('ss')
+        ? w.substring(0, w.length - 1)
+        : w;
+    return _spellings[s] ?? s;
+  }
+
+  static const Map<String, String> _spellings = {
+    'daal': 'dal',
+    'dhal': 'dal',
+    'dahl': 'dal',
+    'kabab': 'kebab',
+    'kabob': 'kebab',
+    'qeema': 'keema',
+    'kheema': 'keema',
+    'kadai': 'karahi',
+    'kadhai': 'karahi',
+    'yoghurt': 'yogurt',
+    'omelet': 'omelette',
+    'chapatti': 'chapati',
+    'chole': 'chana',
+    'channa': 'chana',
+    'pulav': 'pulao',
+    'pilau': 'pulao',
+    'biriyani': 'biryani',
+    'cheela': 'chilla',
+    'chila': 'chilla',
+    'daliya': 'dalia',
+  };
+
+  static const Set<String> _dishWords = {
+    'soup',
+    'curry',
+    'salad',
+    'omelette',
+    'dal',
+    'raita',
+    'biryani',
+    'pulao',
+    'karahi',
+    'kebab',
+    'tikka',
+    'haleem',
+    'nihari',
+    'korma',
+    'keema',
+    'kofta',
+    'saag',
+    'bhurji',
+    'sabzi',
+    'khichdi',
+    'dalia',
+    'chilla',
+    'paratha',
+    'chapati',
+    'kheer',
+    'lassi',
+    'smoothie',
+    'oatmeal',
+    'porridge',
+    'granola',
+    'muesli',
+    'pancake',
+    'sandwich',
+    'wrap',
+    'stew',
+    'parfait',
+    'shakshuka',
+    'frittata',
+    'falafel',
+    'hummu',
+    'burrito',
+    'taco',
+    'quesadilla',
+    'risotto',
+    'pilaf',
+    'shawarma',
+    'noodle',
+    'casserole',
+    'tagine',
+    'yogurt',
+  };
+
+  static const Set<String> _foodWords = {
+    'food',
+    'cuisine',
+    'dish',
+    'dishe',
+    'meal',
+    'breakfast',
+    'lunch',
+    'dinner',
+    'supper',
+    'soup',
+    'stew',
+    'salad',
+    'sauce',
+    'condiment',
+    'dessert',
+    'pudding',
+    'cake',
+    'pastry',
+    'dumpling',
+    'drink',
+    'beverage',
+    'bread',
+    'flatbread',
+    'snack',
+    'recipe',
+    'porridge',
+    'pulse',
+    'lentil',
+    'legume',
+    'vegetable',
+    'fruit',
+    'diet',
+    'nutrition',
+    'cooked',
+    'fried',
+    'grilled',
+    'roasted',
+    'baked',
+    'curried',
+    'currie',
+    'platter',
+    'plate',
+    'bowl',
+    'yogurt',
+    'cheese',
+    'dairy',
+  };
+
+  static const Set<String> _notFood = {
+    'sea',
+    'ocean',
+    'beach',
+    'beache',
+    'lake',
+    'river',
+    'waterfall',
+    'mountain',
+    'hill',
+    'valley',
+    'desert',
+    'forest',
+    'island',
+    'bay',
+    'coast',
+    'harbour',
+    'harbor',
+    'port',
+    'field',
+    'sky',
+    'sunset',
+    'sunrise',
+    'landscape',
+    'panorama',
+    'aerial',
+    'skyline',
+    'cityscape',
+    'view',
+    'boat',
+    'ship',
+    'village',
+    'city',
+    'citie',
+    'town',
+    'district',
+    'province',
+    'neighbourhood',
+    'neighborhood',
+    'suburb',
+    'locality',
+    'street',
+    'road',
+    'bridge',
+    'station',
+    'railway',
+    'airport',
+    'temple',
+    'mosque',
+    'church',
+    'shrine',
+    'fort',
+    'palace',
+    'tower',
+    'building',
+    'park',
+    'market',
+    'bazaar',
+    'mandi',
+    'restaurant',
+    'hotel',
+    'shop',
+    'stall',
+    'film',
+    'movie',
+    'album',
+    'song',
+    'band',
+    'novel',
+    'footballer',
+    'cricketer',
+    'politician',
+    'actor',
+    'actress',
+    'people',
+    'tribe',
+    'caste',
+    'surname',
+    'language',
+    'company',
   };
 
   static const Set<String> _meat = {

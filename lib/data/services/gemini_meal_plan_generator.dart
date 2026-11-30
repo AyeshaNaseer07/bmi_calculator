@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../models/ai_meal_plan_model.dart';
 import 'meal_image_finder.dart';
 import 'meal_plan_generator.dart';
+import 'meal_plan_rules.dart';
 
 class GeminiMealPlanGenerator implements MealPlanGenerator {
   final String apiKey;
@@ -33,24 +34,116 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
 
   @override
   Future<List<List<AiMeal>>> generateWeek(MealPlanRequest request) async {
+    final rules = MealPlanRules(request);
+    final week = await _run(request, rules);
+    return _withImages(week, rules);
+  }
+
+  @override
+  Future<List<List<AiMeal>>> replaceUnsafeMeals(
+    MealPlanRequest request,
+    List<List<AiMeal>> week,
+  ) async {
+    final rules = MealPlanRules(request);
+    final english = _isEnglish(request);
+    final saved = [
+      for (final d in week)
+        [for (final m in d) CheckedMeal.of(m, english: english)],
+    ];
+    final unsafe = rules.unsafeProblems(saved);
+    if (unsafe.isEmpty) return week;
+    final replace = {for (final p in unsafe) (p.day!, p.slot!)};
+
+    final fixed = await _run(
+      request,
+      rules,
+      first: _Repair(_weekJson(week, request.slots, english: english), unsafe),
+      onlyListed: true,
+      relevant: (p) => p.unsafe || p.isAt(replace),
+      merge: (fresh) => [
+        for (int d = 0; d < saved.length; d++)
+          [
+            for (int s = 0; s < saved[d].length; s++)
+              replace.contains((d, s)) &&
+                      d < fresh.length &&
+                      s < fresh[d].length
+                  ? fresh[d][s]
+                  : saved[d][s],
+          ],
+      ],
+    );
+    return _withImages(fixed, rules, only: replace);
+  }
+
+  Future<List<List<CheckedMeal>>> _run(
+    MealPlanRequest request,
+    MealPlanRules rules, {
+    _Repair? first,
+    bool onlyListed = false,
+    bool Function(MealProblem)? relevant,
+    List<List<CheckedMeal>> Function(List<List<CheckedMeal>>)? merge,
+  }) async {
     if (apiKey.isEmpty || models.isEmpty) {
       throw const MealPlanException('Gemini not configured', retryable: false);
     }
     MealPlanException? last;
+    List<List<CheckedMeal>>? best;
+    int bestProblems = 1 << 30;
+
+    models:
     for (final model in models) {
       if (model != models.first) {
         debugPrint('[Gemini] trying fallback model "$model"');
       }
+      var repair = first;
       for (int attempt = 1; attempt <= _backoff.length + 1; attempt++) {
+        var wait = true;
         try {
-          return await _withImages(await _generateOnce(request, model));
+          final text = await _generateOnce(
+            request,
+            rules,
+            model,
+            repair,
+            onlyListed: onlyListed,
+          );
+          final parsed = _parseWeek(text, rules, request);
+          final week = merge == null ? parsed : merge(parsed);
+          final problems = [
+            for (final p in rules.check(week))
+              if (relevant == null || relevant(p)) p,
+          ];
+          if (problems.isEmpty) {
+            debugPrint(
+              '[Gemini] $model week ${request.week}: passed every check on '
+              'attempt #$attempt',
+            );
+            return week;
+          }
+
+          debugPrint(
+            '[Gemini] $model week ${request.week} #$attempt: '
+            '${problems.length} rule problems, e.g. ${problems.first}',
+          );
+          if (!problems.any((p) => p.unsafe) &&
+              problems.length < bestProblems) {
+            best = week;
+            bestProblems = problems.length;
+          }
+          repair = _Repair(text, problems);
+          last = MealPlanException(
+            'Week broke ${problems.length} rules: ${problems.first}',
+          );
+          wait = false; // a repair turn needs no backoff
         } on MealPlanException catch (e) {
           last = e;
           debugPrint('[Gemini] $model week ${request.week} #$attempt: $e');
           // Retired or misspelled model: go straight to the next one.
           if (e.statusCode == 404) break;
           // Bad key or bad request: another model won't fix it.
-          if (!e.retryable) rethrow;
+          if (!e.retryable) {
+            if (best != null) break models;
+            rethrow;
+          }
         } on TimeoutException {
           last = MealPlanException('$model timed out');
           debugPrint('[Gemini] $model week ${request.week} #$attempt: timeout');
@@ -58,20 +151,26 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
           // No connection: retry, but another model won't help.
           last = MealPlanException('Network error: $e');
           debugPrint('[Gemini] week ${request.week} #$attempt: $e');
-          if (attempt > _backoff.length) throw last;
+          if (attempt > _backoff.length) break models;
         }
-        if (attempt <= _backoff.length) {
+        if (wait && attempt <= _backoff.length) {
           await Future.delayed(_backoff[attempt - 1]);
         }
       }
+      // A safe week with small misses beats waiting on another model.
+      if (best != null) break;
     }
+    if (best != null) return best;
     throw last ?? const MealPlanException('Unknown error');
   }
 
-  Future<List<List<AiMeal>>> _generateOnce(
+  Future<String> _generateOnce(
     MealPlanRequest r,
+    MealPlanRules rules,
     String model,
-  ) async {
+    _Repair? repair, {
+    bool onlyListed = false,
+  }) async {
     final uri = Uri.https(
       'generativelanguage.googleapis.com',
       '/v1beta/models/$model:generateContent',
@@ -86,14 +185,32 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
         {
           'role': 'user',
           'parts': [
-            {'text': _userPrompt(r)},
+            {'text': _userPrompt(r, rules, withPlan: !onlyListed)},
           ],
         },
+        if (repair != null) ...[
+          {
+            'role': 'model',
+            'parts': [
+              {'text': repair.reply},
+            ],
+          },
+          {
+            'role': 'user',
+            'parts': [
+              {'text': _repairPrompt(repair.problems, onlyListed: onlyListed)},
+            ],
+          },
+        ],
       ],
       'generationConfig': {
-        'temperature': 0.9,
+        'temperature': 0.6,
         'responseMimeType': 'application/json',
-        'responseSchema': _schema(r.photoKeys, r.slots),
+        'responseSchema': _schema(
+          rules.photoKeys,
+          r.slots,
+          english: _isEnglish(r),
+        ),
       },
     });
 
@@ -141,25 +258,97 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
     if (text.trim().isEmpty) {
       throw const MealPlanException('Empty response');
     }
-    return _parseWeek(text, r.photoKeys.toSet(), r.slots);
+    return text;
   }
 
-  /// Adds a public photo URL to each meal. Meals without one keep their
-  /// bundled photo, so a slow or failed lookup never fails the week.
-  Future<List<List<AiMeal>>> _withImages(List<List<AiMeal>> week) async {
-    final urls = await _images.findAll([
-      for (final day in week)
-        for (final m in day) m.imageQuery,
-    ]);
+  @override
+  Future<List<List<AiMeal>>> fillMissingPhotos(
+    MealPlanRequest request,
+    List<List<AiMeal>> week,
+  ) async {
+    final english = _isEnglish(request);
+    final missing = {
+      for (int d = 0; d < week.length; d++)
+        for (int s = 0; s < week[d].length; s++)
+          if (MealImageFinder.needsPhoto(week[d][s])) (d, s),
+    };
+    if (missing.isEmpty) return week;
+    return _withImages(
+      [
+        for (final d in week)
+          [for (final m in d) CheckedMeal.of(m, english: english)],
+      ],
+      MealPlanRules(request),
+      only: missing,
+    );
+  }
+
+  Future<List<List<AiMeal>>> _withImages(
+    List<List<CheckedMeal>> week,
+    MealPlanRules rules, {
+    Set<(int, int)>? only,
+  }) async {
+    final slots = rules.r.slots;
+    final usedUrls = <String>{};
+    final usedPhotos = <String>{};
+    final fresh = <(int, int)>[];
+    for (int d = 0; d < week.length; d++) {
+      for (int s = 0; s < week[d].length; s++) {
+        final m = week[d][s].meal;
+        if (only == null || only.contains((d, s))) {
+          fresh.add((d, s));
+        } else {
+          if (m.imageUrl.isNotEmpty) usedUrls.add(m.imageUrl);
+          if (m.photo.isNotEmpty) usedPhotos.add(m.photo);
+        }
+      }
+    }
+    AiMeal meal((int, int) at) => week[at.$1][at.$2].meal;
+
+    final found = await _images.pickAll(
+      [
+        for (final at in fresh)
+          MealImageFinder.queriesFor(
+            query: meal(at).imageQuery,
+            general: meal(at).imageQueryGeneral,
+            name: week[at.$1][at.$2].englishName,
+            slot: at.$2 < slots.length ? slots[at.$2] : '',
+          ),
+      ],
+      accept: rules.allowsPhoto,
+      used: usedUrls,
+    );
+    final urls = {for (int i = 0; i < fresh.length; i++) fresh[i]: found[i]};
+
+    final photos = <(int, int), String>{};
+    for (final withoutUrl in [true, false]) {
+      for (final at in fresh) {
+        final p = meal(at).photo;
+        if (p.isEmpty || urls[at]!.isEmpty != withoutUrl) continue;
+        if (usedPhotos.add(p)) photos[at] = p;
+      }
+    }
+
     return [
-      for (final day in week)
+      for (int d = 0; d < week.length; d++)
         [
-          for (final m in day)
-            (urls[m.imageQuery] ?? '').isEmpty
-                ? m
-                : m.withImageUrl(urls[m.imageQuery]!),
+          for (int s = 0; s < week[d].length; s++)
+            urls.containsKey((d, s))
+                ? _withPhoto(meal((d, s)), urls[(d, s)]!, photos[(d, s)])
+                : meal((d, s)),
         ],
     ];
+  }
+
+  /// [m] with a newly picked photo. When no site answered, an older photo
+  /// is kept for now and picked again later.
+  static AiMeal _withPhoto(AiMeal m, String url, String? photo) {
+    if (url.isEmpty && m.imageUrl.isNotEmpty) return m;
+    return m.copyWith(
+      photo: photo ?? '',
+      imageUrl: url,
+      photoVersion: MealImageFinder.photoVersion,
+    );
   }
 
   static String _errorMessage(String body) {
@@ -170,12 +359,14 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
     }
   }
 
-  // ── Parsing + checks ──
+  static bool _isEnglish(MealPlanRequest r) => r.language == 'English';
 
-  static List<List<AiMeal>> _parseWeek(
+  // ── Parsing ──
+
+  static List<List<CheckedMeal>> _parseWeek(
     String text,
-    Set<String> photoKeys,
-    List<String> slots,
+    MealPlanRules rules,
+    MealPlanRequest r,
   ) {
     final Map<String, dynamic> j;
     try {
@@ -187,24 +378,47 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
     if (days == null || days.length < 7) {
       throw MealPlanException('Expected 7 days, got ${days?.length ?? 0}');
     }
+    final photoKeys = rules.photoKeys.toSet();
+    final english = _isEnglish(r);
     return [
       for (final d in days.take(7))
-        [for (final s in slots) _parseMeal((d as Map)[s], photoKeys)],
+        [
+          for (final s in r.slots)
+            _parseMeal((d as Map)[s], photoKeys, english: english),
+        ],
     ];
   }
 
-  static AiMeal _parseMeal(dynamic raw, Set<String> photoKeys) {
+  static CheckedMeal _parseMeal(
+    dynamic raw,
+    Set<String> photoKeys, {
+    required bool english,
+  }) {
     if (raw is! Map) throw const MealPlanException('Missing meal');
     String str(String k) => (raw[k] ?? '').toString().trim();
     int n(String k) => (raw[k] is num) ? (raw[k] as num).round() : 0;
 
-    final ingredients = <List<String>>[
-      for (final i in (raw['ingredients'] as List? ?? const []))
-        if (i is Map &&
-            (i['item'] ?? '').toString().trim().isNotEmpty &&
-            (i['amount'] ?? '').toString().trim().isNotEmpty)
-          [_clean(i['item'].toString()), _clean(i['amount'].toString())],
-    ];
+    final ingredients = <List<String>>[];
+    final itemsEn = <String>[];
+    for (final i in (raw['ingredients'] as List? ?? const [])) {
+      if (i is! Map) continue;
+      final item = _clean((i['item'] ?? '').toString());
+      final amount = _clean((i['amount'] ?? '').toString());
+      if (item.isEmpty || amount.isEmpty) continue;
+      ingredients.add([item, amount]);
+      final en = _clean((i['item_en'] ?? '').toString());
+      itemsEn.add(en.isEmpty ? item : en);
+    }
+    final tag = _clean(str('tag'));
+    final extraTags = <String>[];
+    for (final t in (raw['extra_tags'] as List? ?? const [])) {
+      final c = _clean(t.toString());
+      final dup = [
+        tag,
+        ...extraTags,
+      ].any((x) => x.toLowerCase() == c.toLowerCase());
+      if (c.isNotEmpty && !dup && extraTags.length < 2) extraTags.add(c);
+    }
     final meal = AiMeal(
       name: _clean(str('name')),
       blurb: _clean(str('description')),
@@ -212,10 +426,16 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       protein: n('protein_g'),
       carbs: n('carbs_g'),
       fat: n('fat_g'),
-      tag: _clean(str('tag')),
+      tag: tag,
       ingredients: ingredients,
       photo: photoKeys.contains(str('photo')) ? str('photo') : '',
       imageQuery: str('photo_query').toLowerCase(),
+      imageQueryGeneral: str('photo_query_general').toLowerCase(),
+      extraTags: extraTags,
+      prepMinutes: n('prep_min').clamp(0, 240),
+      // Kept so the saved plan can be re-checked in English later.
+      englishName: english ? '' : _clean(str('name_en')),
+      englishItems: english ? const [] : itemsEn,
     );
     if (meal.name.isEmpty ||
         meal.kcal < 80 ||
@@ -227,8 +447,55 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
         meal.ingredients.isEmpty) {
       throw MealPlanException('Invalid meal: ${meal.name}');
     }
-    return meal;
+    return CheckedMeal.of(meal, english: english);
   }
+
+  /// A saved [week] in the response format, for the model's turn of a
+  /// repair conversation.
+  static String _weekJson(
+    List<List<AiMeal>> week,
+    List<String> slots, {
+    required bool english,
+  }) => jsonEncode({
+    'days': [
+      for (int d = 0; d < week.length; d++)
+        {
+          'day': d + 1,
+          for (int s = 0; s < slots.length && s < week[d].length; s++)
+            slots[s]: _mealJson(week[d][s], english: english),
+        },
+    ],
+  });
+
+  static Map<String, dynamic> _mealJson(AiMeal m, {required bool english}) => {
+    'name': m.name,
+    if (!english)
+      'name_en': m.englishName.isNotEmpty ? m.englishName : m.imageQuery,
+    'description': m.blurb,
+    'ingredients': [
+      for (int k = 0; k < m.ingredients.length; k++)
+        {
+          'item': m.ingredients[k][0],
+          if (!english)
+            'item_en': k < m.englishItems.length
+                ? m.englishItems[k]
+                : m.ingredients[k][0],
+          'amount': m.ingredients[k][1],
+        },
+    ],
+    'tag': m.tag,
+    'extra_tags': m.extraTags,
+    'prep_min': m.prepMinutes,
+    'kcal': m.kcal,
+    'protein_g': m.protein,
+    'carbs_g': m.carbs,
+    'fat_g': m.fat,
+    'photo': m.photo.isEmpty ? 'none' : m.photo,
+    'photo_query': m.imageQuery,
+    'photo_query_general': m.imageQueryGeneral.isNotEmpty
+        ? m.imageQueryGeneral
+        : m.imageQuery,
+  };
 
   /// `|` and `;` separate ingredient fields in the app's meal format.
   static String _clean(String s) =>
@@ -238,24 +505,40 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
 
   static const String _systemPrompt =
       'You are a registered dietitian writing practical home meal plans for a '
-      'BMI and nutrition app. Meals must be safe, realistic, made from '
-      'everyday supermarket ingredients, and match the user\'s calorie '
-      'target. Never include an ingredient the user is allergic to, or any '
-      'food that commonly contains it. Respect diet type and dislikes '
-      'strictly. Adjust for medical conditions (for example low glycaemic '
-      'index for diabetes, low sodium for high blood pressure or heart '
-      'disease, gluten-free for celiac). Nutrition numbers must be '
-      'realistic for the listed ingredient amounts.';
+      'BMI and nutrition app. Follow every rule in the request, in this '
+      'order of priority: 1) allergies, diet type, religious food rules and '
+      'medical rules; 2) the calorie target and meal split; 3) the user\'s '
+      'cuisine, country, budget, cooking time, meal times and dislikes; '
+      '4) variety. Use dishes people really cook at home in the user\'s '
+      'country, from ingredients sold in its ordinary markets. Never use an '
+      'ingredient the user is allergic to or any food that commonly contains '
+      'it, and never name, describe or picture one, not even as a swap. Tags '
+      'must be true for the dish. Nutrition numbers must be realistic for '
+      'the listed ingredient amounts.';
 
-  static String _userPrompt(MealPlanRequest r) {
+  /// The request text sent for [r], for tests.
+  @visibleForTesting
+  static String promptFor(MealPlanRequest r) =>
+      _userPrompt(r, MealPlanRules(r));
+
+  static String _userPrompt(
+    MealPlanRequest r,
+    MealPlanRules rules, {
+    bool withPlan = true,
+  }) {
     String list(List<String> v, String none) =>
-        v.isEmpty ? none : v.map(_label).join(', ');
+        v.isEmpty ? none : v.map(MealPlanRules.label).join(', ');
     final phase = _phase(r.week, r.totalWeeks);
     final minor = r.age < 18;
     final notes = r.notes.trim();
-    final avoid = r.avoidNames.length > 120
-        ? r.avoidNames.sublist(r.avoidNames.length - 120)
+    final english = _isEnglish(r);
+    final avoid = r.avoidNames.length > 300
+        ? r.avoidNames.sublist(r.avoidNames.length - 300)
         : r.avoidNames;
+    final medical = rules.medicalGuidance;
+    final food = rules.foodRules;
+    final proteins = withPlan ? rules.proteinPlanLines : const <String>[];
+    final banned = rules.bannedWordLines;
 
     return '''
 Create week ${r.week} of a ${r.totalWeeks}-week meal plan: 7 days, each with exactly ${r.slots.length} meals: ${r.slots.map(_slotName).join(', ')}.
@@ -267,58 +550,62 @@ User profile:
 - Gender: ${r.gender}
 - Height: ${r.heightCm.toStringAsFixed(0)} cm, weight: ${r.weightKg.toStringAsFixed(1)} kg
 - BMI category: ${r.bmiCategory}
-- Health goal: ${_label(r.healthGoal)}
+- Health goal: ${MealPlanRules.label(r.healthGoal)}
 - Daily exercise / activity: ${_activity(r.activity)}. Scale portions, protein and carbohydrates to this activity.
+- Country: ${rules.countryLine}
 - Medical conditions: ${list(r.conditions, 'none')}
-- Food allergies (NEVER use): ${list(r.allergies, 'none')}
-- Diet type: ${_label(r.dietType)}
-- Preferred cuisine: ${_label(r.cuisine)}
-- Foods to avoid / dislikes: ${list(r.dislikes, 'none')}
-- Cooking preference: ${_label(r.cooking)}
-- Budget: ${_label(r.budget)}
-- Sleep: ${_label(r.sleep)}, water intake: ${_label(r.water)}
-- Meal timing: ${_label(r.mealTiming)}
-- Meals per day: ${r.slots.length}
-${notes.isEmpty ? '' : '- User notes: ${notes.length > 300 ? notes.substring(0, 300) : notes}\n'}
-Calories: each day must total ${r.targetKcal} kcal (within 5%). Split roughly ${_split(r.slots)}.
-${r.slots.any(MealSlots.isSnack) ? 'Snacks are small, quick and need little or no cooking.\n' : ''}
-
-Rules:
-- Write every name, description, tag and ingredient in ${r.language}.
+- Food allergies (NEVER use, in any form): ${rules.allergyLine}
+- Diet type: ${MealPlanRules.label(r.dietType)}
+- Preferred cuisine: ${rules.cuisineLine}
+- Foods the user does not eat (never use): ${list(r.dislikes, 'none')}
+- Cooking: ${rules.cookingLine}
+- Budget: ${rules.budgetLine}
+- Sleep: ${MealPlanRules.label(r.sleep)}, water intake: ${MealPlanRules.label(r.water)}
+- Meal times: ${rules.timingLine}
+${notes.isEmpty ? '' : '- User notes (follow them unless they break a safety rule): ${notes.length > 300 ? notes.substring(0, 300) : notes}\n'}
+Calories: each day must total ${r.targetKcal} kcal (within 5%), split as: ${rules.splitLine}.
+${r.slots.any(MealSlots.isSnack) ? 'Snacks are small, quick and need little or no cooking.\n' : ''}${medical.isEmpty ? '' : '\nMedical rules (follow strictly):\n${medical.map((m) => '- $m').join('\n')}\n'}
+Food rules:
+${food.map((f) => '- $f').join('\n')}
+${proteins.isEmpty ? '' : '\nMain protein of each meal (use exactly this; it already meets the red-meat, egg and variety limits):\n${proteins.map((p) => '- $p').join('\n')}\n${rules.riceMeals.isEmpty ? '' : 'No rice in any other meal.\n'}'}${banned.isEmpty ? '' : '\nBanned words: the app rejects a meal if any of these words appear in its name, description, tags, ingredients or photo_query (plurals too). Look-alikes such as coconut milk, eggplant, oyster mushroom, brown rice or rice flour are fine.\n${banned.map((b) => '- $b').join('\n')}\n'}
+Writing rules:
+- Write every name, description, tag and ingredient in ${r.language}.${english ? '' : '\n- "name_en" and each "item_en": the same dish name and ingredient in English, used for safety checks.'}
 - "name": a short dish name (max 4 words). "description": max 6 words.
-- "tag": a 1-3 word highlight such as "High Protein" or "High Fibre".
+- "tag": one true highlight of the dish (1-3 words), such as "High Protein", "High Fibre" or "Low GI", that fits the user's goal and conditions. "extra_tags": 1-2 more true highlights. Never claim what the ingredients don't support.
 - "amount": always start with a number, e.g. "150g", "1/2 cup", "2 slices".
 - 3 to 7 ingredients per meal.
-- "photo": the closest matching photo name from the allowed list, or "none".
-- "photo_query": ALWAYS in English, whatever the language above. The common English name of the dish in 1-3 words, used to search a photo website, e.g. "lentil soup", "avocado toast", "chicken curry", "yogurt parfait". Name the main food, not the cooking details.
-- Do not repeat a dish within this week. ${avoid.isEmpty ? '' : 'Avoid these dishes used in earlier weeks: ${avoid.join(', ')}.'}
+- "prep_min": realistic total minutes to prepare and cook the meal.
+- "photo": a photo name from the allowed list only if it shows this same dish; otherwise "none". Use each photo at most once this week.
+- "photo_query": ALWAYS in English, whatever the language above. The common English name of the dish in 1-3 words, used to search photo websites such as Wikipedia, e.g. "lentil soup", "chicken karahi", "vegetable omelette", "yogurt parfait". Name the main food, not the cooking details.
+- "photo_query_general": ALWAYS in English. A more common dish of the same kind in 1-2 words that surely has many photos online, used when the exact dish has none, e.g. "chicken curry", "dal", "omelette", "fruit salad".
+- Every dish is new: never repeat a dish within this week.${avoid.isEmpty ? '' : ' Never reuse these dishes from earlier weeks: ${avoid.join(', ')}.'}
+
+Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty ? 'its calories match the split' : 'its main protein and calories match the plan above'}; each day adds up to ${r.targetKcal} kcal; no dish is repeated.
 ''';
   }
 
-  static String _slotName(String slot) => slot.replaceAll('_', ' ');
-
-  /// Rough share of the day's calories for each meal.
-  static String _split(List<String> slots) {
-    const shares = {
-      2: {'breakfast': '40%', 'lunch': '40%', 'dinner': '60%'},
-      3: {'breakfast': '25-30%', 'lunch': '35%', 'dinner': '35-40%'},
-      4: {
-        'breakfast': '25%',
-        'lunch': '30-35%',
-        'snack': '10%',
-        'dinner': '30-35%',
-      },
-      5: {
-        'breakfast': '20-25%',
-        'morning_snack': '10%',
-        'lunch': '30%',
-        'afternoon_snack': '10%',
-        'dinner': '25-30%',
-      },
-    };
-    final s = shares[slots.length] ?? shares[3]!;
-    return slots.map((k) => '${_slotName(k)} ${s[k] ?? ''}'.trim()).join(', ');
+  static String _repairPrompt(
+    List<MealProblem> problems, {
+    bool onlyListed = false,
+  }) {
+    final shown = problems.take(30).map((p) => '- $p').join('\n');
+    final more = problems.length > 30
+        ? '\n- ...and ${problems.length - 30} more like these.'
+        : '';
+    final ask = onlyListed
+        ? 'Return the whole week again in the same JSON format. Replace ONLY '
+              'the meals named above, each with a new dish for the same meal '
+              'that follows every rule, has the same main protein and about '
+              'the same calories, and is not already in the week. Copy every '
+              'other meal exactly as it is.'
+        : 'Return the whole week again in the same JSON format. Replace every '
+              'meal named above with a different dish that follows all the '
+              'rules (keep each meal\'s share of the calories), fix the '
+              'week-level problems, and keep the other meals as they are.';
+    return 'That week breaks these rules:\n$shown$more\n\n$ask';
   }
+
+  static String _slotName(String slot) => slot.replaceAll('_', ' ');
 
   /// Activity level with how often the user exercises.
   static String _activity(String key) => switch (key) {
@@ -327,7 +614,7 @@ Rules:
     'moderatelyActive' => 'moderately active (exercise 3-5 days a week)',
     'veryActive' => 'very active (exercise 6-7 days a week)',
     'extraActive' => 'extra active (hard daily exercise or a physical job)',
-    _ => _label(key),
+    _ => MealPlanRules.label(key),
   };
 
   static String _phase(int week, int total) {
@@ -341,107 +628,73 @@ Rules:
     return 'Sustain - flexible meals the user can keep cooking after the plan.';
   }
 
-  /// Turns setup keys like `high_bp` or `lightlyActive` into plain words.
-  static String _label(String key) {
-    const labels = {
-      'high_bp': 'high blood pressure',
-      'heart': 'heart disease',
-      'kidney': 'kidney disease',
-      'liver': 'liver disease',
-      'celiac': 'celiac disease',
-      'gerd': 'acid reflux (GERD)',
-      'pcos': 'PCOS',
-      'tree_nuts': 'tree nuts',
-      'non_vegetarian': 'non-vegetarian (eats meat and fish)',
-      'other': 'any',
-      'quick': 'quick meals under 20 minutes',
-      'home_cooked': 'home-cooked meals',
-      'no_preference': 'no preference',
-      'lt5': 'under 5 hours',
-      '5_6': '5-6 hours',
-      '6_7': '6-7 hours',
-      '7_8': '7-8 hours',
-      '8_9': '8-9 hours',
-      'gt9': 'over 9 hours',
-      'lt1': 'under 1 litre',
-      '1_1_5': '1-1.5 litres',
-      '1_5_2': '1.5-2 litres',
-      'gt2': 'over 2 litres',
-      'early': 'early meals',
-      'regular': 'regular schedule',
-      'late': 'late meals',
-      'low': 'low',
-      'medium': 'medium',
-      'high': 'high',
-      'none': 'none',
-    };
-    final k = key.trim();
-    if (k.isEmpty) return 'not specified';
-    final known = labels[k];
-    if (known != null) return known;
-    // camelCase / snake_case → words.
-    return k
-        .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
-        .replaceAll('_', ' ')
-        .toLowerCase();
-  }
-
   // ── Response schema ──
 
   static Map<String, dynamic> _schema(
     List<String> photoKeys,
-    List<String> slots,
-  ) {
+    List<String> slots, {
+    required bool english,
+  }) {
     const str = {'type': 'STRING'};
     const integer = {'type': 'INTEGER'};
+    final ingredient = {
+      'type': 'OBJECT',
+      'properties': {'item': str, if (!english) 'item_en': str, 'amount': str},
+      'required': ['item', if (!english) 'item_en', 'amount'],
+      'propertyOrdering': ['item', if (!english) 'item_en', 'amount'],
+    };
     final meal = {
       'type': 'OBJECT',
       'properties': {
         'name': str,
+        if (!english) 'name_en': str,
         'description': str,
         'kcal': integer,
         'protein_g': integer,
         'carbs_g': integer,
         'fat_g': integer,
         'tag': str,
+        'extra_tags': {'type': 'ARRAY', 'items': str},
+        'prep_min': integer,
         'photo': {
           'type': 'STRING',
           'enum': [...photoKeys, 'none'],
         },
         'photo_query': str,
-        'ingredients': {
-          'type': 'ARRAY',
-          'items': {
-            'type': 'OBJECT',
-            'properties': {'item': str, 'amount': str},
-            'required': ['item', 'amount'],
-            'propertyOrdering': ['item', 'amount'],
-          },
-        },
+        'photo_query_general': str,
+        'ingredients': {'type': 'ARRAY', 'items': ingredient},
       },
       'required': [
         'name',
+        if (!english) 'name_en',
         'description',
         'kcal',
         'protein_g',
         'carbs_g',
         'fat_g',
         'tag',
+        'extra_tags',
+        'prep_min',
         'photo',
         'photo_query',
+        'photo_query_general',
         'ingredients',
       ],
       'propertyOrdering': [
         'name',
+        if (!english) 'name_en',
         'description',
-        'tag',
         'ingredients',
+        'tag',
+        'extra_tags',
+        'prep_min',
         'kcal',
         'protein_g',
         'carbs_g',
         'fat_g',
         'photo',
         'photo_query',
+        'photo_query_general',
       ],
     };
     return {
@@ -460,4 +713,11 @@ Rules:
       'required': ['days'],
     };
   }
+}
+
+/// A reply that broke rules, sent back with its problems.
+class _Repair {
+  final String reply;
+  final List<MealProblem> problems;
+  const _Repair(this.reply, this.problems);
 }

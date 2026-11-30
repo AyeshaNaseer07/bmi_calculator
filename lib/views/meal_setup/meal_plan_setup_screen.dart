@@ -107,7 +107,7 @@ class _SectionCard extends StatelessWidget {
             constraints: BoxConstraints(minHeight: 68.h),
             child: Row(
               children: [
-                SetupIconTile(image: image, size: 64),
+                _SectionIcon(image: image),
                 SizedBox(width: 14.w),
                 Expanded(
                   child: ExcludeSemantics(
@@ -148,6 +148,37 @@ class _SectionCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section's icon: the mint tile is drawn in code and the 3D artwork sits
+/// on it, so both stay sharp on every screen. (The old icons were 102 px
+/// images with the tile baked in, blurry when shown 64 pt wide.)
+class _SectionIcon extends StatelessWidget {
+  final String image;
+  const _SectionIcon({required this.image});
+
+  static const Color _tile = Color(0xFFE7FDF6);
+
+  @override
+  Widget build(BuildContext context) {
+    final w = 64.w;
+    return ExcludeSemantics(
+      child: Container(
+        width: w,
+        height: w * 0.9,
+        padding: EdgeInsets.symmetric(horizontal: w * 0.13, vertical: w * 0.1),
+        decoration: BoxDecoration(
+          color: _tile,
+          borderRadius: BorderRadius.circular(w * 0.2),
+        ),
+        child: Image.asset(
+          image,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
         ),
       ),
     );
