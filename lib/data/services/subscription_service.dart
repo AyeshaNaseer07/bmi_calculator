@@ -107,7 +107,7 @@ class SubscriptionService {
         case PremiumPurchaseResult.purchased:
           await _setPremium(true);
           unawaited(AnalyticsService.logPurchase(productId));
-          unawaited(PlatformCode.logTransactionToFirebase(txt: productId));
+          unawaited(PlatformCode.logTransactionToFirebase(productId));
         case PremiumPurchaseResult.pending:
           _awaitingApproval.add(productId);
         default:

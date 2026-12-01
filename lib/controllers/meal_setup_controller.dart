@@ -122,7 +122,6 @@ class MealSetupController extends GetxController {
   };
 
   // ── Mutations ──
-
   void toggleCondition(String key) {
     if (!conditions.remove(key)) conditions.add(key);
     if (conditions.isNotEmpty) noConditions.value = false;

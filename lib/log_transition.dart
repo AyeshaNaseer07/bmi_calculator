@@ -6,7 +6,6 @@ class PlatformCode {
   PlatformCode._();
 
   static const _channel = MethodChannel("bmi.calculator/log_transaction");
-  static final Set<String> _loggedTransactionIds = {};
   static Future<String> getSubscriptionStatus(List<String> productIds) async {
     try {
       final result = await _channel.invokeMethod<String>(
@@ -37,16 +36,11 @@ class PlatformCode {
     });
   }
 
-  static Future<void> logTransactionToFirebase({
-    required String txt,
-    String? transactionId,
-  }) async {
-    final dedupeKey = transactionId ?? txt;
-    if (_loggedTransactionIds.contains(dedupeKey)) return;
-    _loggedTransactionIds.add(dedupeKey);
+  /// Logs the purchase just made. The native side skips repeats, and logs
+  /// renewals and later approvals itself.
+  static Future<void> logTransactionToFirebase(String productId) async {
     try {
-      final result = await _channel.invokeMethod('logStoreKitTransaction', txt);
-      log("✅ StoreKit2 logged: $result");
+      await _channel.invokeMethod('logStoreKitTransaction', productId);
     } catch (e) {
       log("⚠️ Failed to log StoreKit2 transaction: $e");
     }

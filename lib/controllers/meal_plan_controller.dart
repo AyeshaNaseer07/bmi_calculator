@@ -33,7 +33,6 @@ class MealPlanController extends GetxController {
   double weightKg = 70;
 
   // ── AI (Gemini) plan ──
-
   final Rxn<AiMealPlan> aiPlan = Rxn<AiMealPlan>();
   final RxSet<String> _loading = <String>{}.obs;
   final RxSet<String> _failed = <String>{}.obs;
@@ -62,7 +61,6 @@ class MealPlanController extends GetxController {
     });
   }
 
-  /// [healthGoal] is the meal setup's goal, when there is one.
   void useRecord(BMIRecord r, {HealthGoal? healthGoal}) {
     category = r.category;
     activity = r.activity;
@@ -104,7 +102,6 @@ class MealPlanController extends GetxController {
       }
       _findUnsafeWeeks(current);
     } else {
-      // First plan, or the setup answers changed: start a new one.
       _request = request;
       aiPlan.value = AiMealPlan(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -237,8 +234,6 @@ class MealPlanController extends GetxController {
     return next;
   }
 
-  /// Translates a saved week after the app language changes. The old text
-  /// stays on screen until then, or until a later visit if this fails.
   Future<void> _ensureLanguage(
     AiMealPlan plan,
     int week,
@@ -276,7 +271,6 @@ class MealPlanController extends GetxController {
         from: from,
       );
       final latest = plan.weeks[week];
-      // Photos may have arrived meanwhile; replaced dishes may not.
       if (aiPlan.value?.id != plan.id ||
           latest == null ||
           !_sameDishes(latest, saved)) {
@@ -313,7 +307,7 @@ class MealPlanController extends GetxController {
     String tag,
   ) async {
     try {
-      if (aiPlan.value?.id != plan.id) return; // replaced while queued
+      if (aiPlan.value?.id != plan.id) return;
       final language = _languageName();
       final days = await generator.generateWeek(
         base.copyWith(
@@ -382,8 +376,6 @@ class MealPlanController extends GetxController {
     }
   }
 
-  /// Looks up the photos still missing in [weeks] (default: every saved
-  /// week). Those meals show a loader until the lookup answers.
   void _queuePhotoFill([Iterable<int>? weeks]) {
     final plan = aiPlan.value;
     if (plan == null || _generator == null) return;
@@ -403,8 +395,6 @@ class MealPlanController extends GetxController {
     if (!_fillingPhotos) _fillPhotos();
   }
 
-  /// Works through [_photoPending], the week on screen first. Runs beside
-  /// week generation, so a loader never waits for another week to be made.
   Future<void> _fillPhotos() async {
     _fillingPhotos = true;
     while (_photoPending.isNotEmpty) {
@@ -472,7 +462,6 @@ class MealPlanController extends GetxController {
   }
 
   // ── Progress ──
-
   final RxInt selectedDay = 1.obs;
 
   int get selectedWeek => AiMealPlan.weekOfDay(selectedDay.value);
