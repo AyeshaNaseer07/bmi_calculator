@@ -110,7 +110,10 @@ class AppStartup {
   static void _loadAds() {
     final inter = InterstitialAdManager.instance;
     inter.load(InterstitialPlacement.splash);
-    NativeAds.preload(NativeAdPlacement.language);
+    // The language screen only shows on the first launch.
+    if (!Get.find<StorageService>().hasSavedLanguage()) {
+      NativeAds.preload(NativeAdPlacement.language);
+    }
     inter
         .waitForLoad(InterstitialPlacement.splash, timeout: _splashAdHeadStart)
         .then((_) {

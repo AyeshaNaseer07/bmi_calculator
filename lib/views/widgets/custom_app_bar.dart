@@ -6,14 +6,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../core/theme/app_palette.dart';
-import 'language_button.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showBackButton;
   final VoidCallback? onBackPressed;
   final Widget? trailing;
-  final bool showLanguageButton;
 
   const CustomAppBar({
     super.key,
@@ -21,7 +19,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBackButton = true,
     this.onBackPressed,
     this.trailing,
-    this.showLanguageButton = true,
   });
 
   @override
@@ -30,8 +27,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final canShowBack = showBackButton && Navigator.of(context).canPop();
-    final trailingWidget =
-        trailing ?? (showLanguageButton ? const LanguageButton() : null);
 
     return SafeArea(
       bottom: false,
@@ -63,11 +58,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
               ),
             ),
-            if (trailingWidget != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: trailingWidget,
-              ),
+            if (trailing != null)
+              Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
           ],
         ),
       ),

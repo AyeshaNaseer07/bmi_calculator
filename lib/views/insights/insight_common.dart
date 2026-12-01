@@ -10,7 +10,6 @@ import '../../data/services/meal_image_finder.dart';
 import '../../core/constants/app_assets.dart';
 import '../widgets/app_background.dart';
 import '../widgets/custom_app_bar.dart';
-import '../widgets/language_button.dart';
 import '../../core/theme/app_palette.dart';
 
 Color get kInk => AppPalette.textPrimary;
@@ -52,12 +51,7 @@ class AssetOrPlaceholder extends StatelessWidget {
   final double radius;
   final bool circle;
   final IconData icon;
-
-  /// Network photo shown instead of [asset]. A loader shows while it loads;
-  /// the asset appears only if it fails.
   final String url;
-
-  /// [url] isn't known yet: show the loader.
   final bool loading;
 
   const AssetOrPlaceholder({
@@ -143,8 +137,6 @@ class AssetOrPlaceholder extends StatelessWidget {
   );
 }
 
-/// [loader] until the photo is decoded, [fallback] if it fails or takes too
-/// long. Whichever shows first stays, so the picture never swaps.
 class _NetworkPhoto extends StatefulWidget {
   final String url;
   final double? width;
@@ -167,7 +159,6 @@ class _NetworkPhoto extends StatefulWidget {
 }
 
 class _NetworkPhotoState extends State<_NetworkPhoto> {
-  /// A stalled download never reports an error, so stop waiting after this.
   static const Duration _patience = Duration(seconds: 20);
 
   Timer? _timer;
@@ -240,7 +231,6 @@ class InsightHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final trailingWidget = trailing ?? const LanguageButton();
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 10.h),
       child: SizedBox(
@@ -282,10 +272,8 @@ class InsightHeader extends StatelessWidget {
                 ),
               ),
             ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: trailingWidget,
-            ),
+            if (trailing != null)
+              Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
           ],
         ),
       ),
@@ -562,8 +550,6 @@ class GradientActionButton extends StatelessWidget {
   final String text;
   final IconData? leading;
   final IconData? trailing;
-
-  /// Null disables the button: faded, without its shadow.
   final VoidCallback? onTap;
 
   const GradientActionButton({

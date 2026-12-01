@@ -9,7 +9,9 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../data/services/app_startup.dart';
+import '../../data/services/storage_service.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/ads/native_ad_card.dart';
 import '../widgets/app_background.dart';
@@ -26,11 +28,7 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _progressController;
   static const Duration _barDuration = Duration(seconds: 6);
-
-  /// The ad is shown as the bar passes this point.
   static const double _adAt = 0.99;
-
-  /// How long the bar may hold at [_adAt] for a splash ad still loading.
   static const Duration _adMaxWait = Duration(seconds: 3);
 
   @override
@@ -101,11 +99,8 @@ class _SplashScreenState extends State<SplashScreen>
     _progressController.forward();
     await AppStartup.run();
     if (!mounted) return;
-    // Waits for the language native at most until the bar is done.
-    _languageAd = NativeAds.waitForLoad(
-      NativeAdPlacement.language,
-      timeout: _barTimeLeft,
-    );
+    // Waits for the next screen's native at most until the bar is done.
+    _nextScreenAd = _loadNextScreenAd();
     if (Get.isRegistered<AppController>()) {
       await Get.find<AppController>().subscriptionVerified.timeout(
         _barTimeLeft,
@@ -127,33 +122,42 @@ class _SplashScreenState extends State<SplashScreen>
     // Still loading: hold at 99% a little longer for it.
     await ads.waitForLoad(InterstitialPlacement.splash, timeout: _adMaxWait);
     if (!mounted) return;
-    // Load failed or too slow: no ad, so let the bar fill completely
-    // first, then open the language screen without a jump.
     if (!await ads.isReady(InterstitialPlacement.splash)) {
       debugPrint('[SplashAd] skipped: not ready after the bar and the wait');
-      await _openLanguage();
+      await _openNextScreen();
       return;
     }
     // Ready: shows now, as the bar passes 99%.
-    await ads.show(
-      InterstitialPlacement.splash,
-      onDone: _openLanguage,
-    );
+    await ads.show(InterstitialPlacement.splash, onDone: _openNextScreen);
   }
 
-  Future<void>? _languageAd;
+  late final bool _firstLaunch = !Get.find<StorageService>().hasSavedLanguage();
+
+  Future<void>? _nextScreenAd;
+  Future<void>? _loadNextScreenAd() {
+    if (!_firstLaunch) {
+      if (!LaunchFlow.isOnboardingEnabled) return null;
+      NativeAds.preload(NativeAdPlacement.fullScreen);
+    }
+    return NativeAds.waitForLoad(
+      _firstLaunch ? NativeAdPlacement.language : NativeAdPlacement.onboarding,
+      timeout: _barTimeLeft,
+    );
+  }
 
   bool _leaving = false;
 
   /// Also the ad's onDone: runs on close, on a failed show, or on timeout.
-  Future<void> _openLanguage() async {
+  Future<void> _openNextScreen() async {
     if (_leaving) return;
     _leaving = true;
-    // Behind a shown ad the bar is already full; after a failed show it
-    // finishes its last sliver first, so the screen never cuts away early.
-    await Future.wait([_barReaches(1), ?_languageAd]);
+    await Future.wait([_barReaches(1), ?_nextScreenAd]);
     if (!mounted) return;
-    Get.offAllNamed(AppRoutes.languageSelection);
+    if (_firstLaunch) {
+      Get.offAllNamed(AppRoutes.languageSelection);
+    } else {
+      LaunchFlow.openNext();
+    }
   }
 
   @override

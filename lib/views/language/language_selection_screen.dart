@@ -7,11 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
-import '../../core/routes/app_routes.dart';
-import '../../data/models/remote_model.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../data/services/localization_service.dart';
-import '../../data/services/remote_config_service.dart';
-import '../../data/services/storage_service.dart';
 import '../../notifications/local_notification_scheduler.dart';
 import '../widgets/ads/native_ad_card.dart';
 import '../widgets/app_background.dart';
@@ -57,20 +54,10 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
   void initState() {
     super.initState();
     _selectedLang = _appController.selectedLanguage.value;
-    final hasSaved = Get.find<StorageService>().hasSavedLanguage();
-    _hasSelected = widget.fromProfile || hasSaved;
+    _hasSelected = widget.fromProfile;
     _selectedIndex = LocalizationService.supportedLanguages
         .indexWhere((l) => l.code == _selectedLang)
         .clamp(0, LocalizationService.supportedLanguages.length - 1);
-    if (hasSaved && !widget.fromProfile) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scrollController.hasClients) return;
-        final target = _selectedIndex * (60.h);
-        _scrollController.jumpTo(
-          target.clamp(0.0, _scrollController.position.maxScrollExtent),
-        );
-      });
-    }
     if (widget.fromProfile) _handPhase = _HandPhase.hidden;
 
     _handController = AnimationController(
@@ -92,7 +79,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
     );
 
     // Onboarding comes next: get its native ads loading now.
-    if (!widget.fromProfile && _isOnboardingEnabled) {
+    if (!widget.fromProfile && LaunchFlow.isOnboardingEnabled) {
       NativeAds.preload(NativeAdPlacement.onboarding);
       NativeAds.preload(NativeAdPlacement.fullScreen);
     }
@@ -183,29 +170,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
       return;
     }
 
-    if (_appController.onboardingSeen.value && _appController.isPremium.value) {
-      Get.offAllNamed(AppRoutes.home);
-      return;
-    }
-
-    if (_isOnboardingEnabled) {
-      Get.offNamed(AppRoutes.onboarding);
-    } else {
-      Get.offNamed(AppRoutes.paywall, arguments: {'fromOnboarding': true});
-    }
-  }
-
-  bool get _isOnboardingEnabled {
-    final seen = _appController.onboardingSeen.value;
-    if (Get.isRegistered<RemoteConfigService>()) {
-      final config = RemoteConfigService.to;
-      return seen
-          ? config.isSecondTimeOnboardingEnabled
-          : config.isFirstTimeOnboardingEnabled;
-    }
-    return seen
-        ? remoteModel.isSecondTimeOnboarding
-        : remoteModel.isFirstTimeOnboarding;
+    LaunchFlow.openNext();
   }
 
   static const Color _kMint = Color(0xFFC9F2E5);

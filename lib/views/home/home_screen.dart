@@ -24,7 +24,6 @@ import '../widgets/bmi_gauge_widget.dart';
 import '../widgets/custom_card.dart';
 import '../widgets/animated_cta_button.dart';
 import '../widgets/custom_gradient_button.dart';
-import '../widgets/language_button.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/rtl.dart';
 import '../../core/utils/responsive.dart';
@@ -270,14 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }),
           ),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildPremiumButton(size),
-            SizedBox(width: 10.w),
-            LanguageButton(size: 38.w),
-          ],
-        ),
+        _buildPremiumButton(size),
       ],
     );
   }
@@ -294,7 +286,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => Get.toNamed(AppRoutes.paywall),
-          // Same 40.w box as the language button, so both sit on one line.
           child: Lottie.asset(
             AppAssets.premiumLottie,
             width: 40.w,
