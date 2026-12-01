@@ -1,7 +1,8 @@
-  import Flutter
+import Flutter
 import UIKit
 import UserNotifications
 import StoreKit
+import FirebaseCore
 import FirebaseAnalytics
 
 @main
@@ -23,6 +24,9 @@ import FirebaseAnalytics
   }
   private var transactionChannel: FlutterMethodChannel?
   private var transactionUpdatesTask: Task<Void, Never>?
+  /// Purchases that arrived before Firebase was configured.
+  private var transactionsAwaitingFirebase: [Transaction] = []
+  private static let loggedTransactionsKey = "firebase_logged_transaction_ids"
 
   private func setupTransactionChannel(messenger: FlutterBinaryMessenger) {
     let transactionChannel = FlutterMethodChannel(
@@ -95,9 +99,12 @@ import FirebaseAnalytics
   /// product blocks buying it again ("storekit_duplicate_product_object").
   @available(iOS 15.0, *)
   func finishUnfinishedTransactions() async -> Int {
+    // Dart calls this once Firebase is ready.
+    logTransactionsAwaitingFirebase()
     var count = 0
     for await result in Transaction.unfinished {
       if case .verified(let transaction) = result {
+        logToFirebase(transaction)
         await transaction.finish()
         count += 1
         print("[IAP] finished unfinished transaction \(transaction.id) (\(transaction.productID))")
@@ -115,6 +122,7 @@ import FirebaseAnalytics
       for await result in Transaction.updates {
         if case .verified(let transaction) = result {
           print("[IAP] transaction update \(transaction.productID) revoked=\(transaction.revocationDate != nil)")
+          self?.logToFirebase(transaction)
           await transaction.finish()
         }
         await MainActor.run {
@@ -151,43 +159,53 @@ import FirebaseAnalytics
     return "none"
   }
 
+  /// Logs the purchase of [productId] that has just completed: a first
+  /// purchase, a resubscription or a change of plan.
   @available(iOS 15.0, *)
   func fetchActiveSubscription(productId: String) async {
-    do {
-      for await result in Transaction.currentEntitlements {
-        switch result {
-
-        case .verified(let transaction):
-          if transaction.productID == productId {
-
-            let isFirstPurchase = transaction.originalPurchaseDate == transaction.purchaseDate
-
-            if isFirstPurchase {
-              logPurchase(transaction)
-              print("🆕 First Purchase: \(transaction.productID)")
-            } else {
-              print("🔄 Restored Purchase: \(transaction.productID)")
-            }
-
-            return
-          }
-
-        case .unverified(_, let error):
-          print("⚠️ Unverified transaction: \(error.localizedDescription)")
+    for await result in Transaction.currentEntitlements {
+      switch result {
+      case .verified(let transaction):
+        if transaction.productID == productId {
+          logToFirebase(transaction)
+          return
         }
+      case .unverified(_, let error):
+        print("⚠️ Unverified transaction: \(error.localizedDescription)")
       }
-
-      print("🚫 No entitlement found for product: \(productId)")
-
-    } catch {
-      print("🚫 Error: \(error.localizedDescription)")
     }
+    print("🚫 No entitlement found for product: \(productId)")
+  }
+
+  /// Sends a verified StoreKit 2 purchase or renewal to Firebase (and so to
+  /// Google Ads), once per transaction: Firebase doesn't remove repeats.
+  @available(iOS 15.0, *)
+  @MainActor
+  private func logToFirebase(_ transaction: Transaction) {
+    // Refunds, replaced plans and Family Sharing aren't purchases.
+    guard transaction.revocationDate == nil,
+          !transaction.isUpgraded,
+          transaction.ownershipType == .purchased else { return }
+    guard FirebaseApp.app() != nil else {
+      transactionsAwaitingFirebase.append(transaction)
+      return
+    }
+    let id = String(transaction.id)
+    var logged = UserDefaults.standard.stringArray(forKey: Self.loggedTransactionsKey) ?? []
+    guard !logged.contains(id) else { return }
+    Analytics.logTransaction(transaction)
+    logged.append(id)
+    UserDefaults.standard.set(Array(logged.suffix(500)), forKey: Self.loggedTransactionsKey)
+    print("[IAP] logged transaction \(id) (\(transaction.productID)) to Firebase")
   }
 
   @available(iOS 15.0, *)
-  private func logPurchase(_ transaction: Transaction) {
-    // StoreKit 2 transaction logging for Google Ads / Firebase conversion measurement.
-    Analytics.logTransaction(transaction)
+  @MainActor
+  private func logTransactionsAwaitingFirebase() {
+    guard FirebaseApp.app() != nil else { return }
+    let waiting = transactionsAwaitingFirebase
+    transactionsAwaitingFirebase = []
+    waiting.forEach { logToFirebase($0) }
   }
 
   override func application(
