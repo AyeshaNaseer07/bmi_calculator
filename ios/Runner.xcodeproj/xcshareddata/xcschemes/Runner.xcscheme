@@ -132,5 +132,23 @@
    <ArchiveAction
       buildConfiguration = "Release"
       revealArchiveInOrganizer = "YES">
+      <PostActions>
+         <ExecutionAction
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Generate Ad SDK dSYMs"
+               scriptText = "[ -d &quot;$ARCHIVE_PATH&quot; ] || exit 0&#10;exec &gt; &quot;$ARCHIVE_PATH/ad-sdk-dsyms.log&quot; 2&gt;&amp;1&#10;for name in AppLovinSDK FBAudienceNetwork InMobiSDK; do&#10;  binary=&quot;$ARCHIVE_PATH/Products/Applications/$FULL_PRODUCT_NAME/Frameworks/$name.framework/$name&quot;&#10;  dsym=&quot;$ARCHIVE_PATH/dSYMs/$name.framework.dSYM&quot;&#10;  if [ ! -f &quot;$binary&quot; ]; then&#10;    echo &quot;$name: binary not found, skipped&quot;&#10;  elif [ -e &quot;$dsym&quot; ]; then&#10;    echo &quot;$name: dSYM already exists, skipped&quot;&#10;  else&#10;    xcrun dsymutil &quot;$binary&quot; -o &quot;$dsym&quot; &amp;&amp; xcrun dwarfdump --uuid &quot;$dsym&quot;&#10;  fi&#10;done&#10;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "97C146ED1CF9000F007C117D"
+                     BuildableName = "Runner.app"
+                     BlueprintName = "Runner"
+                     ReferencedContainer = "container:Runner.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PostActions>
    </ArchiveAction>
 </Scheme>
