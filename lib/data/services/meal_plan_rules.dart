@@ -143,14 +143,6 @@ class MealPlanRules {
     _ => 'not specified: everyday local ingredients',
   };
 
-  String get cookingLine => switch (r.cooking) {
-    'quick' =>
-      'quick: every meal takes 20 minutes or less in total (prep_min 20 or '
-          'less)',
-    'home_cooked' => 'home-cooked meals made from scratch',
-    _ => 'no preference',
-  };
-
   String get timingLine {
     final times = r.slots
         .map((s) {
@@ -509,14 +501,6 @@ class MealPlanRules {
             );
           }
         }
-        if (r.cooking == 'quick' && m.meal.prepMinutes > 20) {
-          problems.add(
-            MealProblem(
-              '$where takes ${m.meal.prepMinutes} minutes; the user wants '
-              'meals ready in 20 minutes or less.',
-            ),
-          );
-        }
 
         final key = _key(m.meal.name);
         final first = seen[key];
@@ -712,9 +696,6 @@ class MealPlanRules {
       'tree_nuts': 'tree nuts',
       'non_vegetarian': 'non-vegetarian',
       'other': 'any',
-      'quick': 'quick meals under 20 minutes',
-      'home_cooked': 'home-cooked meals',
-      'no_preference': 'no preference',
       'lt5': 'under 5 hours',
       '5_6': '5-6 hours',
       '6_7': '6-7 hours',
