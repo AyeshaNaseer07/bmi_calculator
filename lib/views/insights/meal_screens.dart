@@ -26,7 +26,6 @@ class DailyMealPlanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = MealPlanController.to;
-    // Rebuilds the title when the AI plan loads or falls back.
     return Obx(() => _build(c.totalWeeks));
   }
 
@@ -122,7 +121,6 @@ class DailyMealPlanScreen extends StatelessWidget {
   }
 }
 
-/// Brief stats animation shown before the progress screen.
 class StatsLoadingScreen extends StatefulWidget {
   const StatsLoadingScreen({super.key});
 
@@ -150,7 +148,6 @@ class _StatsLoadingScreenState extends State<StatsLoadingScreen> {
   }
 }
 
-/// "Your daily target" line, shown when the user's profile is known.
 class _TargetBanner extends StatelessWidget {
   const _TargetBanner();
 
@@ -183,7 +180,6 @@ class _TargetBanner extends StatelessWidget {
   }
 }
 
-/// Shown when the Gemini plan couldn't be made and the 7-day plan is used.
 class _AiFallbackBanner extends StatelessWidget {
   const _AiFallbackBanner();
 
@@ -200,7 +196,6 @@ class _AiFallbackBanner extends StatelessWidget {
   }
 }
 
-/// Error / fallback card with a retry button.
 class _StatusCard extends StatelessWidget {
   final String text;
   final VoidCallback? onRetry;
@@ -269,10 +264,7 @@ class _WeekStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = MealPlanController.to;
-    // One widget tree for every state, so the loader keeps its animation
-    // when [done] flips and can fill from where it was.
     return Obx(() {
-      // Read both every time: Obx needs an observable even when [done].
       final weekFailed = c.isWeekFailed(week);
       final weekLoading = c.isWeekLoading(week);
       final failed = !done && weekFailed;
@@ -460,9 +452,6 @@ class _DayMeals extends StatelessWidget {
   }
 }
 
-/// The day's meal cards, or the cooking loader while the week is generated.
-/// When the meals arrive the loader first fills to 100%, then fades into
-/// the plan, instead of vanishing mid-way.
 class _WeekMeals extends StatefulWidget {
   final int week;
   final List<MealInfo>? meals;
@@ -511,7 +500,6 @@ class _WeekMealsState extends State<_WeekMeals> {
       duration: const Duration(milliseconds: 450),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeIn,
-      // Keep both children pinned to the top while they cross-fade.
       layoutBuilder: (current, previous) => Stack(
         alignment: Alignment.topCenter,
         children: [...previous, ?current],
@@ -786,7 +774,6 @@ class MealDetailScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(4.r),
         ),
         child: Stack(
-          // The highlight dot sits in the card's top padding — don't clip it.
           clipBehavior: Clip.none,
           children: [
             SizedBox(
@@ -860,7 +847,6 @@ class MealDetailScreen extends StatelessWidget {
       title: meal.day == 1
           ? 'todays_meal'.trParams({'meal': meal.slot})
           : 'day_meal'.trParams({'day': '${meal.day}', 'meal': meal.slot}),
-      // Once a meal is eaten it can't be marked again.
       bottom: Obx(() {
         final eaten = MealPlanController.to.isEaten(meal.key);
         return GradientActionButton(
@@ -977,67 +963,66 @@ class MealDetailScreen extends StatelessWidget {
                     left: 12.w,
                     right: 12.w,
                     bottom: 10.h,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                meal.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: headStyle(
-                                  18.5,
-                                  color: Colors.white,
-                                  weight: FontWeight.w700,
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
+                        // Full width; wraps so the whole name is shown.
+                        Text(
+                          meal.name,
+                          style: headStyle(
+                            18.5,
+                            color: Colors.white,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: Text(
                                 meal.heroLine,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: bodyStyle(
-                                  8.5,
+                                  9.sp,
                                   color: Colors.white,
                                   weight: FontWeight.w500,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 6.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(16.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.schedule_rounded,
-                                size: 14.sp,
-                                color: _kDeep,
+                            ),
+                            SizedBox(width: 8.w),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 6.h,
                               ),
-                              SizedBox(width: 4.w),
-                              Text(
-                                meal.prep,
-                                style: bodyStyle(
-                                  12,
-                                  color: kInk,
-                                  weight: FontWeight.w700,
-                                ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(16.r),
                               ),
-                            ],
-                          ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.schedule_rounded,
+                                    size: 14.sp,
+                                    color: _kDeep,
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Text(
+                                    meal.prep,
+                                    style: bodyStyle(
+                                      12,
+                                      color: kInk,
+                                      weight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

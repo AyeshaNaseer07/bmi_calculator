@@ -21,10 +21,7 @@ class LifestyleStep extends StatefulWidget {
 
 class _LifestyleStepState extends State<LifestyleStep> {
   final c = MealSetupController.to;
-  late final TextEditingController _notes;
   bool _finishing = false;
-
-  static const int _notesMax = 500;
 
   /// Daily exercise choices; shares the activity level from step 1.
   static const _exercise = [
@@ -33,18 +30,6 @@ class _LifestyleStepState extends State<LifestyleStep> {
     (ActivityLevel.moderatelyActive, 'moderately_active', 'ms_ex_moderate_sub'),
     (ActivityLevel.veryActive, 'very_active', 'ms_ex_very_sub'),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _notes = TextEditingController(text: c.notes.value);
-  }
-
-  @override
-  void dispose() {
-    _notes.dispose();
-    super.dispose();
-  }
 
   Future<void> _complete() async {
     if (_finishing) return;
@@ -145,12 +130,6 @@ class _LifestyleStepState extends State<LifestyleStep> {
               ]),
             ),
           ),
-          _section(
-            icon: MealSetupAssets.secNotes,
-            title: 'ms_additional_notes'.tr,
-            subtitle: 'ms_additional_notes_hint'.tr,
-            fullWidth: _notesBox(),
-          ),
         ],
       ),
       bottom: Obx(
@@ -192,50 +171,6 @@ class _LifestyleStepState extends State<LifestyleStep> {
       ],
     ),
   );
-
-  /// Notes field: grey-filled box with the counter inside, bottom end.
-  Widget _notesBox() {
-    return Container(
-      constraints: BoxConstraints(minHeight: 72.h),
-      padding: EdgeInsetsDirectional.fromSTEB(14.w, 4.h, 12.w, 8.h),
-      decoration: BoxDecoration(
-        color: _kInputFill,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: kMsChipBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _notes,
-            maxLength: _notesMax,
-            maxLines: 4,
-            minLines: 2,
-            keyboardType: TextInputType.multiline,
-            cursorColor: kMsGreen,
-            onChanged: (v) => c.notes.value = v,
-            style: msBody(14, color: kMsNavy),
-            decoration: InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              counterText: '',
-              hintText: 'ms_type_here'.tr,
-              hintStyle: msBody(14, color: kMsPlaceholder),
-              contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-            ),
-          ),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _notes,
-            builder: (_, v, _) => Text(
-              '${v.text.characters.length}/$_notesMax',
-              textAlign: TextAlign.end,
-              style: msBody(10, color: kMsTextSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _section({
     required String icon,
@@ -298,8 +233,6 @@ class _OptionTile extends StatelessWidget {
   final bool selected;
   final bool checkbox;
   final bool big;
-
-  /// One word per line, for narrow tiles with long labels.
   final bool wordPerLine;
   final VoidCallback onTap;
 
@@ -324,7 +257,6 @@ class _OptionTile extends StatelessWidget {
         height: 1.2,
       ),
     );
-    // Shrinks a long word to the tile width instead of splitting it.
     return wordPerLine ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
   }
 

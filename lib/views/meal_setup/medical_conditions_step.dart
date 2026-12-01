@@ -164,10 +164,16 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
           padding: EdgeInsetsDirectional.fromSTEB(8.w, 8.h, 8.w, 8.h),
           child: Row(
             children: [
-              SizedBox(
+              // The mint tile is drawn here; the SVG is only the artwork.
+              Container(
                 width: 44.w,
                 height: 38.w,
-                child: Image.asset(o.image!, fit: BoxFit.contain),
+                padding: EdgeInsets.all(1.5.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7FDF6),
+                  borderRadius: BorderRadius.circular(9.w),
+                ),
+                child: SvgPicture.asset(o.image!, fit: BoxFit.contain),
               ),
               SizedBox(width: 6.w),
               Expanded(child: _label(o.label.tr, o.sub?.tr)),

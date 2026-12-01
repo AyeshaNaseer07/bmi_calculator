@@ -232,7 +232,6 @@ class _BMIGaugeNeedlePainter extends CustomPainter {
 
     canvas.drawPath(path, needlePaint);
 
-    // Pivot: teal dot with a white ring and a soft drop shadow.
     final ringRadius = size.width * 0.044;
     final innerRadius = size.width * 0.032;
 

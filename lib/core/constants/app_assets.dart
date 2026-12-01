@@ -175,23 +175,22 @@ abstract class AppAssets {
       '$_mealSetupBase/ic_3d_activity_level.webp';
 
   // Medical conditions
-  static const String msCondDiabetes =
-      '$_mealSetupBase/ic_3d_cond_diabetes.webp';
-  static const String msCondHighBp = '$_mealSetupBase/ic_3d_cond_high_bp.webp';
+  static const String msCondDiabetes = '$_dashIcons/ic_3d_cond_diabetes.svg';
+  static const String msCondHighBp = '$_dashIcons/ic_3d_cond_high_bp.svg';
   static const String msCondCholesterol =
-      '$_mealSetupBase/ic_3d_cond_cholesterol.webp';
+      '$_dashIcons/ic_3d_cond_cholesterol.svg';
   static const String msCondHeartDisease =
-      '$_mealSetupBase/ic_3d_cond_heart_disease.webp';
+      '$_dashIcons/ic_3d_cond_heart_disease.svg';
   static const String msCondKidneyDisease =
-      '$_mealSetupBase/ic_3d_cond_kidney_disease.webp';
+      '$_dashIcons/ic_3d_cond_kidney_disease.svg';
   static const String msCondLiverDisease =
-      '$_mealSetupBase/ic_3d_cond_liver_disease.webp';
-  static const String msCondThyroid = '$_mealSetupBase/ic_3d_cond_thyroid.webp';
-  static const String msCondPcos = '$_mealSetupBase/ic_3d_cond_pcos.webp';
-  static const String msCondCeliac = '$_mealSetupBase/ic_3d_cond_celiac.webp';
-  static const String msCondGout = '$_mealSetupBase/ic_3d_cond_gout.webp';
-  static const String msCondGerd = '$_mealSetupBase/ic_3d_cond_gerd.webp';
-  static const String msCondAnemia = '$_mealSetupBase/ic_3d_cond_anemia.webp';
+      '$_dashIcons/ic_3d_cond_liver_disease.svg';
+  static const String msCondThyroid = '$_dashIcons/ic_3d_cond_thyroid.svg';
+  static const String msCondPcos = '$_dashIcons/ic_3d_cond_pcos.svg';
+  static const String msCondCeliac = '$_dashIcons/ic_3d_cond_celiac.svg';
+  static const String msCondGout = '$_dashIcons/ic_3d_cond_gout.svg';
+  static const String msCondGerd = '$_dashIcons/ic_3d_cond_gerd.svg';
+  static const String msCondAnemia = '$_dashIcons/ic_3d_cond_anemia.svg';
 
   // Food allergies
   static const String msAllergyPeanuts =

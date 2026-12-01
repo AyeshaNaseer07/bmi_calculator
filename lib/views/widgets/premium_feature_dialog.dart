@@ -166,7 +166,6 @@ class _LockBadgeState extends State<_LockBadge>
       animation: loop,
       builder: (context, _) {
         final t = loop.value;
-        // Damped shake over the first quarter, then still.
         final w = (t / 0.25).clamp(0.0, 1.0);
         final angle = math.sin(w * 4 * math.pi) * 0.18 * (1 - w);
         return Container(
@@ -236,7 +235,6 @@ class _UnlockButtonState extends State<_UnlockButton>
         animation: loop,
         builder: (context, _) {
           final pulse = this.pulse;
-          // Shine crosses during the first half, then rests.
           final shine = (loop.value / 0.5).clamp(0.0, 1.0);
           return Transform.scale(
             scale: 1 + 0.03 * pulse,
