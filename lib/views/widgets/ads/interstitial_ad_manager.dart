@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../../controllers/app_controller.dart';
 import '../../../data/models/remote_model.dart';
+import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
 import '../../../data/services/storage_service.dart';
 import '../../../main.dart';
@@ -140,7 +141,10 @@ class InterstitialAdManager {
           _finish();
         },
         // Leaving for the advertiser shouldn't trigger an app open ad on return.
-        onAdClickedCallback: (_) => AppOpenAdManager.instance.skipNextResume(),
+        onAdClickedCallback: (ad) {
+          AppOpenAdManager.instance.skipNextResume();
+          AnalyticsService.logAdClick('interstitial', ad.adUnitId);
+        },
         onAdHiddenCallback: (_) => _finish(),
         onAdRevenuePaidCallback: (ad) =>
             logMaxAdRevenue(ad, adType: 'InterstitialAd'),

@@ -10,6 +10,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart'
 import '../../../controllers/app_controller.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../data/models/remote_model.dart';
+import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
 import '../../../main.dart';
 import 'applovin_sdk.dart';
@@ -114,7 +115,10 @@ class AppOpenAdManager with WidgetsBindingObserver {
           }
           _load(fresh: true);
         },
-        onAdClickedCallback: (_) => skipNextResume(),
+        onAdClickedCallback: (ad) {
+          skipNextResume();
+          AnalyticsService.logAdClick('app_open', ad.adUnitId);
+        },
         onAdHiddenCallback: (_) {
           debugPrint('[AppOpenAd] hidden, loading the next one');
           _showTimer?.cancel();

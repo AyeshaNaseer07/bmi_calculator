@@ -92,6 +92,9 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
 
   Future<void> _subscribe() async {
     if (_loading) return;
+    AnalyticsService.log(AnalyticsService.paywallContinueClick, {
+      'type': 'week',
+    });
     if (!_offer(_plan).isAvailable) {
       // The splash fetch may still be running; give it a moment, then retry.
       await _loadPrices().timeout(const Duration(seconds: 3), onTimeout: () {});
@@ -146,6 +149,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
   void _close() {
     // Can't leave while a purchase or restore is in progress.
     if (_loading) return;
+    AnalyticsService.log(AnalyticsService.paywallCrossClick, {'type': 'week'});
     InterstitialAdManager.instance.show(
       InterstitialPlacement.weekPaywallCross,
       onDone: () {

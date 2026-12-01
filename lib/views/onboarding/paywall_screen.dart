@@ -13,6 +13,7 @@ import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/open_url.dart';
 import '../../data/services/remote_config_service.dart';
@@ -39,6 +40,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _showCloseButton = false;
   Timer? _crossDelayTimer;
   bool _fromOnboarding = false;
+  bool _beforeOnboarding = false;
   Worker? _premiumWatch;
   bool _purchaseHandled = false;
 
@@ -59,6 +61,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final args = Get.arguments;
     if (args is Map && args['fromOnboarding'] == true) {
       _fromOnboarding = true;
+      _beforeOnboarding = args['beforeOnboarding'] == true;
     }
     _selectedPlan = _appController.remoteConfigService.defaultPlan(
       PaywallType.onboarding,
@@ -106,7 +109,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
   void _onClose() {
     // Can't leave while a purchase or restore is in progress.
     if (_isLoading) return;
-    AnalyticsService.log(AnalyticsService.paywallClose, {'type': 'onboarding'});
+    AnalyticsService.log(AnalyticsService.paywallCrossClick, {
+      'type': 'onboarding',
+    });
     InterstitialAdManager.instance.show(
       _crossAdPlacement,
       onDone: _leavePaywall,
@@ -115,8 +120,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   void _leavePaywall() {
     if (_fromOnboarding) {
-      _appController.completeOnboarding();
-      Get.offAllNamed(AppRoutes.home);
+      LaunchFlow.afterPaywall(beforeOnboarding: _beforeOnboarding);
     } else {
       Get.back();
     }
@@ -124,6 +128,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Future<void> _onSubscribe() async {
     if (_isLoading) return;
+    AnalyticsService.log(AnalyticsService.paywallContinueClick, {
+      'type': 'onboarding',
+    });
     if (!_offer(_selectedPlan).isAvailable) {
       // The splash fetch may still be running; give it a moment, then retry.
       await _loadPrices().timeout(const Duration(seconds: 3), onTimeout: () {});
@@ -180,6 +187,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
   Future<void> _onPurchased() async {
     if (_purchaseHandled) return;
     _purchaseHandled = true;
+    // Bought before onboarding: it still follows.
+    if (_beforeOnboarding) {
+      await PremiumCongratsDialog.show();
+      LaunchFlow.afterPaywall(beforeOnboarding: true);
+      return;
+    }
     _appController.completeOnboarding();
     await PremiumCongratsDialog.show();
     Get.offAllNamed(AppRoutes.home);

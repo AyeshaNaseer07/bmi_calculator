@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
+import '../../core/routes/app_routes.dart';
+import '../../data/services/remote_config_service.dart';
 import '../../core/utils/responsive.dart';
 import '../onboarding/soft_paywall_screen.dart';
 import '../meal_setup/meal_setup_flow.dart';
@@ -20,6 +22,16 @@ class EatBalancedMealsScreen extends StatelessWidget {
   static void _openMealPlan() {
     if (Get.find<AppController>().isPremium.value) {
       MealSetupFlow.openPlanOrSetup();
+      return;
+    }
+    final config = RemoteConfigService.to;
+    if (!config.current.isWeekPaywallScreenEnabled) {
+      // Off: as if it had been closed, or else the main paywall.
+      if (config.isSoftPaywallAccessEnabled) {
+        MealSetupFlow.openPlanOrSetup();
+      } else {
+        Get.toNamed(AppRoutes.paywall);
+      }
       return;
     }
     Get.to(

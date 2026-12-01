@@ -29,6 +29,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     curve: Curves.easeOut,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.log(AnalyticsService.dashboardView);
+  }
+
   static const _tabs = [
     HomeScreen(),
     ProfileScreen(showBackButton: false),

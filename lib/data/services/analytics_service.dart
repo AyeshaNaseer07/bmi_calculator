@@ -1,13 +1,20 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/constants/app_contants.dart';
+
 class AnalyticsService {
   AnalyticsService._();
 
   // Event names.
   static const onboardingComplete = 'onboarding_complete';
+  static const firstScreenView = 'ob1_view';
   static const paywallView = 'paywall_view';
-  static const paywallClose = 'paywall_close';
+  static const paywallContinueClick = 'paywall_continue_click';
+  static const paywallCrossClick = 'paywall_cross_click';
+  static const dashboardView = 'dashboard_view';
+  static const adClick = 'Custom_Ad_IMP';
+  static const iap = 'Custom_IAP';
   static const purchaseStart = 'purchase_start';
   static const bmiCalculated = 'bmi_calculated';
   static const weightLogged = 'weight_logged';
@@ -18,10 +25,7 @@ class AnalyticsService {
 
   static Future<void> log(String name, [Map<String, Object?>? params]) async {
     try {
-      final clean = <String, Object>{
-        for (final e in (params ?? const <String, Object?>{}).entries)
-          if (e.value != null) e.key: e.value!,
-      };
+      final clean = _clean(params);
       await FirebaseAnalytics.instance.logEvent(
         name: name,
         parameters: clean.isEmpty ? null : clean,
@@ -30,6 +34,33 @@ class AnalyticsService {
       debugPrint('Analytics "$name" skipped: $e');
     }
   }
+
+  /// A tap on any ad. [adType]: `app_open`, `interstitial` or `native`.
+  static Future<void> logAdClick(String adType, String? adUnitId) =>
+      _logWithAppsFlyer(adClick, {'ad_type': adType, 'ad_unit_id': adUnitId});
+
+  /// A completed purchase. Revenue isn't sent: AppsFlyer's purchase connector
+  /// already reports it.
+  static Future<void> logPurchase(String productId) =>
+      _logWithAppsFlyer(iap, {'product_id': productId});
+
+  /// Logs to both Firebase and AppsFlyer.
+  static Future<void> _logWithAppsFlyer(
+    String name,
+    Map<String, Object?> params,
+  ) async {
+    await log(name, params);
+    try {
+      await appsflyerSdk?.logEvent(name, _clean(params));
+    } catch (e) {
+      debugPrint('AppsFlyer "$name" skipped: $e');
+    }
+  }
+
+  static Map<String, Object> _clean(Map<String, Object?>? params) => {
+    for (final e in (params ?? const <String, Object?>{}).entries)
+      if (e.value != null) e.key: e.value!,
+  };
 
   static Future<void> setUserProperty(String name, String? value) async {
     try {

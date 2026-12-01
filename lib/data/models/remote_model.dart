@@ -34,6 +34,9 @@ class RemoteModel {
   String? _showAdsDebugger;
   String? _onbPaywallDefaultPlan;
   String? _weekPaywallDefaultPlan;
+  String? _onbPaywallScreen;
+  String? _weekPaywallScreen;
+  String? _onbPaywallPosition;
   String? _geminiApiKey;
   String? _geminiModel;
   String? _geminiFallbackModel;
@@ -173,6 +176,20 @@ class RemoteModel {
   String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'yearly';
   set weekPaywallDefaultPlan(String value) => _weekPaywallDefaultPlan = value;
 
+  /// Turns the main paywall in the launch flow on or off
+  /// (`onb_paywall_screen`).
+  String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
+  set onbPaywallScreen(String value) => _onbPaywallScreen = value;
+
+  /// Turns the meal plan paywall on or off (`week_paywall_screen`).
+  String get weekPaywallScreen => _weekPaywallScreen ?? 'on';
+  set weekPaywallScreen(String value) => _weekPaywallScreen = value;
+
+  /// Where the main paywall comes in the launch flow
+  /// (`onb_paywall_position`): `before` or `after` onboarding.
+  String get onbPaywallPosition => _onbPaywallPosition ?? 'after';
+  set onbPaywallPosition(String value) => _onbPaywallPosition = value;
+
   /// Gemini Developer API key (`gemini_api_key`). Empty turns AI plans off.
   String get geminiApiKey => (_geminiApiKey ?? '').trim();
   set geminiApiKey(String value) => _geminiApiKey = value;
@@ -236,6 +253,9 @@ class RemoteModel {
     this._showAdsDebugger,
     this._onbPaywallDefaultPlan,
     this._weekPaywallDefaultPlan,
+    this._onbPaywallScreen,
+    this._weekPaywallScreen,
+    this._onbPaywallPosition,
     this._geminiApiKey,
     this._geminiModel,
     this._geminiFallbackModel,
@@ -263,6 +283,10 @@ class RemoteModel {
   bool get isLocalNotificationEnabled => _isOn(localNotification);
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
   bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
+  bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
+  bool get isWeekPaywallScreenEnabled => _isOn(weekPaywallScreen);
+  bool get isPaywallBeforeOnboarding =>
+      onbPaywallPosition.trim().toLowerCase() == 'before';
 
   // Compatibility aliases
 
@@ -486,6 +510,18 @@ class RemoteModel {
           remoteConfig['week_paywall_default_plan'],
           'yearly',
         ),
+        onbPaywallScreen: _parseString(
+          remoteConfig['onb_paywall_screen'],
+          'on',
+        ),
+        weekPaywallScreen: _parseString(
+          remoteConfig['week_paywall_screen'],
+          'on',
+        ),
+        onbPaywallPosition: _parseString(
+          remoteConfig['onb_paywall_position'],
+          'after',
+        ),
         geminiApiKey: _parseString(
           remoteConfig['gemini_api_key'] ?? remoteConfig['geminiApiKey'],
           '',
@@ -548,6 +584,9 @@ class RemoteModel {
       showAdsDebugger: 'off',
       onbPaywallDefaultPlan: 'yearly',
       weekPaywallDefaultPlan: 'yearly',
+      onbPaywallScreen: 'on',
+      weekPaywallScreen: 'on',
+      onbPaywallPosition: 'after',
       geminiApiKey: '',
       geminiModel: defaultGeminiModel,
       geminiFallbackModel: defaultGeminiFallbackModel,
@@ -590,6 +629,9 @@ class RemoteModel {
       'show_ads_debugger': showAdsDebugger,
       'onb_paywall_default_plan': onbPaywallDefaultPlan,
       'week_paywall_default_plan': weekPaywallDefaultPlan,
+      'onb_paywall_screen': onbPaywallScreen,
+      'week_paywall_screen': weekPaywallScreen,
+      'onb_paywall_position': onbPaywallPosition,
       'gemini_api_key': geminiApiKey,
       'gemini_model': geminiModel,
       'gemini_fallback_model': geminiFallbackModel,

@@ -7,6 +7,7 @@ import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 
 import '../../log_transition.dart';
 import '../models/remote_model.dart';
+import 'analytics_service.dart';
 import 'price_service.dart';
 import 'remote_config_service.dart';
 import 'storage_service.dart';
@@ -105,6 +106,7 @@ class SubscriptionService {
       switch (result) {
         case PremiumPurchaseResult.purchased:
           await _setPremium(true);
+          unawaited(AnalyticsService.logPurchase(productId));
           unawaited(PlatformCode.logTransactionToFirebase(txt: productId));
         case PremiumPurchaseResult.pending:
           _awaitingApproval.add(productId);
@@ -208,6 +210,7 @@ class SubscriptionService {
           } else if (_awaitingApproval.remove(p.productID)) {
             // Ask to Buy approved later in this session.
             await _setPremium(true);
+            unawaited(AnalyticsService.logPurchase(p.productID));
           } else if (!_busy) {
             // Renewal, refund or revocation: re-check (can only turn OFF).
             unawaited(checkExpiry());
