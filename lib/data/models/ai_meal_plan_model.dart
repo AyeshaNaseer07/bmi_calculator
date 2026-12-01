@@ -59,6 +59,28 @@ class AiMeal {
         englishItems: englishItems,
       );
 
+  /// This meal with the text the user reads, and the English copy of it used
+  /// for safety checks, taken from [t].
+  AiMeal withTextOf(AiMeal t) => AiMeal(
+    name: t.name,
+    blurb: t.blurb,
+    kcal: kcal,
+    protein: protein,
+    carbs: carbs,
+    fat: fat,
+    tag: t.tag,
+    ingredients: t.ingredients,
+    photo: photo,
+    imageQuery: imageQuery,
+    imageQueryGeneral: imageQueryGeneral,
+    imageUrl: imageUrl,
+    photoVersion: photoVersion,
+    extraTags: t.extraTags,
+    prepMinutes: prepMinutes,
+    englishName: t.englishName,
+    englishItems: t.englishItems,
+  );
+
   Map<String, dynamic> toJson() => {
     'n': name,
     'b': blurb,
@@ -113,6 +135,9 @@ class AiMealPlan {
   final int targetKcal;
   final String language;
 
+  /// Language each saved week is written in.
+  final Map<int, String> weekLanguages;
+
   static const List<String> standardSlots = ['breakfast', 'lunch', 'dinner'];
 
   AiMealPlan({
@@ -124,7 +149,21 @@ class AiMealPlan {
     this.targetKcal = 0,
     this.language = '',
     Map<int, List<List<AiMeal>>>? weeks,
-  }) : weeks = weeks ?? {};
+    Map<int, String>? weekLanguages,
+  }) : weeks = weeks ?? {},
+       weekLanguages = weekLanguages ?? {};
+
+  /// Language of [week], or empty when it can't be told.
+  String languageOf(int week) {
+    final saved = weekLanguages[week];
+    if (saved != null) return saved;
+    // Older saved weeks: only non-English meals carry an English name too.
+    final translated =
+        weeks[week]?.any((d) => d.any((m) => m.englishName.isNotEmpty)) ??
+        false;
+    if (!translated) return 'English';
+    return language == 'English' ? '' : language;
+  }
 
   int get totalDays => totalWeeks * 7;
 
@@ -154,6 +193,10 @@ class AiMealPlan {
     'slots': slots,
     'targetKcal': targetKcal,
     if (language.isNotEmpty) 'language': language,
+    if (weekLanguages.isNotEmpty)
+      'weekLanguages': {
+        for (final e in weekLanguages.entries) '${e.key}': e.value,
+      },
     'weeks': {
       for (final e in weeks.entries)
         '${e.key}': [
@@ -195,6 +238,12 @@ class AiMealPlan {
           0,
       language: j['language'] as String? ?? '',
       weeks: weeks,
+      weekLanguages: {
+        for (final e
+            in (j['weekLanguages'] as Map<String, dynamic>? ?? const {})
+                .entries)
+          if (int.tryParse(e.key) != null) int.parse(e.key): '${e.value}',
+      },
     );
   }
 }

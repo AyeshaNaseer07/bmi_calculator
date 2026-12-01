@@ -169,14 +169,10 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
     _Repair? repair, {
     bool onlyListed = false,
   }) async {
-    final uri = Uri.https(
-      'generativelanguage.googleapis.com',
-      '/v1beta/models/$model:generateContent',
-    );
-    final body = jsonEncode({
+    return _post(model, {
       'systemInstruction': {
         'parts': [
-          {'text': _systemPrompt},
+          {'text': _systemPrompt(r.language)},
         ],
       },
       'contents': [
@@ -196,7 +192,13 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
           {
             'role': 'user',
             'parts': [
-              {'text': _repairPrompt(repair.problems, onlyListed: onlyListed)},
+              {
+                'text': _repairPrompt(
+                  repair.problems,
+                  r.language,
+                  onlyListed: onlyListed,
+                ),
+              },
             ],
           },
         ],
@@ -204,14 +206,17 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       'generationConfig': {
         'temperature': 0.6,
         'responseMimeType': 'application/json',
-        'responseSchema': _schema(
-          rules.photoKeys,
-          r.slots,
-          english: _isEnglish(r),
-        ),
+        'responseSchema': _schema(rules.photoKeys, r.slots, r.language),
       },
     });
+  }
 
+  /// Sends one request to [model] and returns the reply's text.
+  Future<String> _post(String model, Map<String, dynamic> body) async {
+    final uri = Uri.https(
+      'generativelanguage.googleapis.com',
+      '/v1beta/models/$model:generateContent',
+    );
     final res = await _client
         .post(
           uri,
@@ -219,7 +224,7 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
             'Content-Type': 'application/json',
             'x-goog-api-key': apiKey,
           },
-          body: body,
+          body: jsonEncode(body),
         )
         .timeout(_timeout);
 
@@ -276,6 +281,187 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       ],
       MealPlanRules(request),
       only: missing,
+    );
+  }
+
+  @override
+  Future<List<List<AiMeal>>> translateWeek(
+    MealPlanRequest request,
+    List<List<AiMeal>> week, {
+    required String from,
+  }) async {
+    final meals = [for (final d in week) ...d];
+    final english = from == 'English';
+    final translated = await _withRetries((model) async {
+      final text = await _post(model, _translation(meals, request.language));
+      return _parseTranslation(text, meals, english: english);
+    });
+    var next = 0;
+    return [
+      for (final d in week)
+        [for (int s = 0; s < d.length; s++) translated[next++]],
+    ];
+  }
+
+  /// Runs [send] on each model in turn, retrying passing failures.
+  Future<T> _withRetries<T>(Future<T> Function(String model) send) async {
+    if (apiKey.isEmpty || models.isEmpty) {
+      throw const MealPlanException('Gemini not configured', retryable: false);
+    }
+    MealPlanException? last;
+    for (final model in models) {
+      for (int attempt = 0; attempt <= _backoff.length; attempt++) {
+        try {
+          return await send(model);
+        } on MealPlanException catch (e) {
+          last = e;
+          if (e.statusCode == 404) break;
+          if (!e.retryable) rethrow;
+        } on TimeoutException {
+          last = MealPlanException('$model timed out');
+        } catch (e) {
+          last = MealPlanException('Network error: $e');
+        }
+        debugPrint('[Gemini] $model #${attempt + 1}: $last');
+        if (attempt < _backoff.length) {
+          await Future.delayed(_backoff[attempt]);
+        }
+      }
+    }
+    throw last ?? const MealPlanException('Unknown error');
+  }
+
+  static Map<String, dynamic> _translation(
+    List<AiMeal> meals,
+    String language,
+  ) {
+    const str = {'type': 'STRING'};
+    const list = {'type': 'ARRAY', 'items': str};
+    const fields = ['name', 'description', 'tag', 'extra_tags', 'items'];
+    final source = jsonEncode({
+      'meals': [
+        for (final m in meals)
+          {
+            'name': m.name,
+            'description': m.blurb,
+            'tag': m.tag,
+            'extra_tags': m.extraTags,
+            'items': [for (final i in m.ingredients) i[0]],
+          },
+      ],
+    });
+    return {
+      'systemInstruction': {
+        'parts': [
+          {
+            'text':
+                'You translate the meals of a nutrition app. Translate '
+                'faithfully: never add, remove or swap a food.',
+          },
+        ],
+      },
+      'contents': [
+        {
+          'role': 'user',
+          'parts': [
+            {
+              'text':
+                  'Translate every text below into $language, in its native '
+                  'script. Return the same meals in the same order, each with '
+                  'the same number of "extra_tags" and "items" in the same '
+                  'order. Keep "name" and "description" short.\n\n$source',
+            },
+          ],
+        },
+      ],
+      'generationConfig': {
+        'temperature': 0.2,
+        'responseMimeType': 'application/json',
+        'responseSchema': {
+          'type': 'OBJECT',
+          'properties': {
+            'meals': {
+              'type': 'ARRAY',
+              'items': {
+                'type': 'OBJECT',
+                'properties': {
+                  'name': str,
+                  'description': str,
+                  'tag': str,
+                  'extra_tags': list,
+                  'items': list,
+                },
+                'required': fields,
+                'propertyOrdering': fields,
+              },
+            },
+          },
+          'required': ['meals'],
+        },
+      },
+    };
+  }
+
+  static List<AiMeal> _parseTranslation(
+    String text,
+    List<AiMeal> source, {
+    required bool english,
+  }) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } catch (e) {
+      throw MealPlanException('Invalid JSON: $e');
+    }
+    final meals = decoded is Map ? decoded['meals'] : null;
+    if (meals is! List || meals.length != source.length) {
+      throw const MealPlanException('Translation lost meals');
+    }
+    return [
+      for (int i = 0; i < source.length; i++)
+        _translatedMeal(meals[i], source[i], english: english),
+    ];
+  }
+
+  static AiMeal _translatedMeal(
+    dynamic raw,
+    AiMeal source, {
+    required bool english,
+  }) {
+    if (raw is! Map) throw const MealPlanException('Missing meal');
+    String str(Object? v) => _clean((v ?? '').toString());
+    List<String> strings(Object? v) => [
+      if (v is List)
+        for (final e in v) str(e),
+    ];
+    final name = str(raw['name']);
+    final items = strings(raw['items']);
+    if (name.isEmpty ||
+        items.length != source.ingredients.length ||
+        items.any((i) => i.isEmpty)) {
+      throw MealPlanException('Invalid translation: ${source.name}');
+    }
+    // The English wording stays the source's, so safety checks don't change.
+    final checked = CheckedMeal.of(source, english: english);
+    return source.withTextOf(
+      AiMeal(
+        name: name,
+        blurb: str(raw['description']),
+        kcal: source.kcal,
+        protein: source.protein,
+        carbs: source.carbs,
+        fat: source.fat,
+        tag: str(raw['tag']),
+        ingredients: [
+          for (int k = 0; k < items.length; k++)
+            [items[k], source.ingredients[k][1]],
+        ],
+        extraTags: strings(raw['extra_tags'])
+            .where((t) => t.isNotEmpty)
+            .toList(),
+        englishName: checked.englishName,
+        englishItems: checked.englishItems,
+      ),
     );
   }
 
@@ -514,7 +700,7 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       s.replaceAll(RegExp(r'[|;]'), ',').replaceAll(RegExp(r'\s+'), ' ').trim();
 
   // ── Prompt ──
-  static const String _systemPrompt =
+  static String _systemPrompt(String language) =>
       'You are a registered dietitian writing practical home meal plans for a '
       'BMI and nutrition app. Follow every rule in the request, in this '
       'order of priority: 1) allergies, diet type, religious food rules and '
@@ -525,7 +711,23 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       'ingredient the user is allergic to or any food that commonly contains '
       'it, and never name, describe or picture one, not even as a swap. Tags '
       'must be true for the dish. Nutrition numbers must be realistic for '
-      'the listed ingredient amounts.';
+      'the listed ingredient amounts. Write all text the user reads in '
+      '$language, in its own native script, even though this request is in '
+      'English. Only the fields the request marks as English stay in English.';
+
+  /// Units the app can translate and scale; see `meal_plan_data.dart`.
+  static const String _units =
+      'g, ml, cup, cups, tbsp, tsp, slice, slices, small, medium, large, '
+      'pieces, pinch, handful, clove';
+
+  static String _languageRule(String language) => language == 'English'
+      ? 'Response language: English.'
+      : 'Response language: $language. Every "name", "description", "tag", '
+            '"extra_tags" entry and ingredient "item" MUST be written in '
+            '$language, in its native script, never in English or romanised. '
+            'The English examples below show meaning only: translate them. '
+            'Only "name_en", "item_en", "photo", "photo_query", '
+            '"photo_query_general" and "amount" stay in English.';
 
   static String _userPrompt(
     MealPlanRequest r,
@@ -548,6 +750,8 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
 
     return '''
 Create week ${r.week} of a ${r.totalWeeks}-week meal plan: 7 days, each with exactly ${r.slots.length} meals: ${r.slots.map(_slotName).join(', ')}.
+
+${_languageRule(r.language)}
 
 Phase for this week: $phase
 
@@ -578,7 +782,7 @@ Writing rules:
 - Write every name, description, tag and ingredient in ${r.language}.${english ? '' : '\n- "name_en" and each "item_en": the same dish name and ingredient in English, used for safety checks.'}
 - "name": a short dish name (max 4 words). "description": max 6 words.
 - "tag": one true highlight of the dish (1-3 words), such as "High Protein", "High Fibre" or "Low GI", that fits the user's goal and conditions. "extra_tags": 1-2 more true highlights. Never claim what the ingredients don't support.
-- "amount": always start with a number, e.g. "150g", "1/2 cup", "2 slices".
+- "amount": ALWAYS in English: a number in digits 0-9, then one of these units and nothing else: $_units. For example "150g", "1/2 cup", "2 slices". The app translates the unit itself.
 - 3 to 7 ingredients per meal.
 - "prep_min": realistic total minutes to prepare and cook the meal.
 - "photo": a photo name from the allowed list only if it shows this same dish; otherwise "none". Use each photo at most once this week.
@@ -586,12 +790,13 @@ Writing rules:
 - "photo_query_general": ALWAYS in English. A more common dish of the same kind in 1-2 words that surely has many photos online, used when the exact dish has none, e.g. "chicken curry", "dal", "omelette", "fruit salad".
 - Every dish is new: never repeat a dish within this week.${avoid.isEmpty ? '' : ' Never reuse these dishes from earlier weeks: ${avoid.join(', ')}.'}
 
-Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty ? 'its calories match the split' : 'its main protein and calories match the plan above'}; each day adds up to ${r.targetKcal} kcal; no dish is repeated.
+Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty ? 'its calories match the split' : 'its main protein and calories match the plan above'}; each day adds up to ${r.targetKcal} kcal; no dish is repeated${english ? '' : '; every name, description, tag and ingredient item is in ${r.language}'}.
 ''';
   }
 
   static String _repairPrompt(
-    List<MealProblem> problems, {
+    List<MealProblem> problems,
+    String language, {
     bool onlyListed = false,
   }) {
     final shown = problems.take(30).map((p) => '- $p').join('\n');
@@ -608,7 +813,8 @@ Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty
               'meal named above with a different dish that follows all the '
               'rules (keep each meal\'s share of the calories), fix the '
               'week-level problems, and keep the other meals as they are.';
-    return 'That week breaks these rules:\n$shown$more\n\n$ask';
+    return 'That week breaks these rules:\n$shown$more\n\n$ask\n\n'
+        '${_languageRule(language)}';
   }
 
   static String _slotName(String slot) => slot.replaceAll('_', ' ');
@@ -637,29 +843,36 @@ Before you answer, check every meal: no banned word anywhere; ${proteins.isEmpty
   // ── Response schema ──
   static Map<String, dynamic> _schema(
     List<String> photoKeys,
-    List<String> slots, {
-    required bool english,
-  }) {
+    List<String> slots,
+    String language,
+  ) {
+    final english = language == 'English';
     const str = {'type': 'STRING'};
+    // Text the user reads.
+    final shown = {'type': 'STRING', 'description': 'Written in $language'};
     const integer = {'type': 'INTEGER'};
     final ingredient = {
       'type': 'OBJECT',
-      'properties': {'item': str, if (!english) 'item_en': str, 'amount': str},
+      'properties': {
+        'item': shown,
+        if (!english) 'item_en': str,
+        'amount': str,
+      },
       'required': ['item', if (!english) 'item_en', 'amount'],
       'propertyOrdering': ['item', if (!english) 'item_en', 'amount'],
     };
     final meal = {
       'type': 'OBJECT',
       'properties': {
-        'name': str,
+        'name': shown,
         if (!english) 'name_en': str,
-        'description': str,
+        'description': shown,
         'kcal': integer,
         'protein_g': integer,
         'carbs_g': integer,
         'fat_g': integer,
-        'tag': str,
-        'extra_tags': {'type': 'ARRAY', 'items': str},
+        'tag': shown,
+        'extra_tags': {'type': 'ARRAY', 'items': shown},
         'prep_min': integer,
         'photo': {
           'type': 'STRING',

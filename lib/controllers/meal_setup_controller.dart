@@ -107,7 +107,6 @@ class MealSetupController extends GetxController {
       cuisine.value != null &&
       dislikesValid &&
       mealsPerDay.value != null &&
-      cooking.value != null &&
       budget.value != null;
 
   bool get lifestyleValid =>

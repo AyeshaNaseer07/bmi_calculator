@@ -474,11 +474,16 @@ class MealPlanData {
       n = n / double.parse(denom);
     }
     final rest = m.group(3)!;
+    // Weights and volumes: grams, millilitres, or any large number, whatever
+    // language its unit is in.
+    final isMeasure =
+        RegExp(r'^\s*(g|ml)\b').hasMatch(rest) ||
+        rest.startsWith('g') ||
+        n >= 20;
     n *= scale;
-    final isGrams = RegExp(r'^\s*g\b').hasMatch(rest) || rest.startsWith('g');
-    if (isGrams) {
-      final g = (n / 5).round() * 5;
-      return '${g < 5 ? 5 : g}$rest';
+    if (isMeasure) {
+      final rounded = (n / 5).round() * 5;
+      return '${rounded < 5 ? 5 : rounded}$rest';
     }
     n = ((n * 4).round() / 4).clamp(0.25, 100.0).toDouble();
     final whole = n.floor();

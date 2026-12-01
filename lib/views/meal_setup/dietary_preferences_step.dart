@@ -116,12 +116,6 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
             child: _single(MealSetupOptions.mealsPerDay, c.mealsPerDay),
           ),
           _section(
-            image: AppAssets.msDietCookingPreference,
-            title: 'ms_cooking_preference'.tr,
-            subtitle: 'ms_preferred_cooking_style'.tr,
-            child: _single(MealSetupOptions.cooking, c.cooking),
-          ),
-          _section(
             image: AppAssets.msDietBudget,
             title: 'ms_budget'.tr,
             subtitle: 'ms_select_budget'.tr,
@@ -146,9 +140,6 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
     );
   }
 
-  /// All chips on one line, scaled down when they don't fit the card.
-  /// An invisible copy (with room for one check mark) sets the size, so
-  /// the row doesn't rescale when a chip is selected.
   Widget _chipLine(
     List<SetupOption> options, {
     required bool Function(String key) isOn,

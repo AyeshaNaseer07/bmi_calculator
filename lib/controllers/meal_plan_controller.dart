@@ -46,6 +46,9 @@ class MealPlanController extends GetxController {
   MealPlanRequest? _request;
   GeminiMealPlanGenerator? _generator;
   Future<void> _queue = Future.value();
+
+  /// Saved weeks queued for translation (`planId_week`).
+  final Set<String> _translating = {};
   bool _fillingPhotos = false;
 
   @override
@@ -121,10 +124,10 @@ class MealPlanController extends GetxController {
   void _findUnsafeWeeks(AiMealPlan plan) {
     final base = _request;
     if (base == null) return;
-    final language = _planLanguage(plan);
-    final rules = MealPlanRules(base.copyWith(language: language));
-    final english = language == 'English';
     for (final e in plan.weeks.entries) {
+      final language = _weekLanguage(plan, e.key);
+      final rules = MealPlanRules(base.copyWith(language: language));
+      final english = language == 'English';
       final week = [
         for (final d in e.value)
           [for (final m in d) CheckedMeal.of(m, english: english)],
@@ -140,8 +143,10 @@ class MealPlanController extends GetxController {
     }
   }
 
-  String _planLanguage(AiMealPlan plan) =>
-      plan.language.isNotEmpty ? plan.language : _languageName();
+  String _weekLanguage(AiMealPlan plan, int week) {
+    final language = plan.languageOf(week);
+    return language.isNotEmpty ? language : _languageName();
+  }
 
   /// Answers the current AI plan is being made with (for the loading copy).
   MealPlanRequest? get planRequest => _request;
@@ -215,11 +220,11 @@ class MealPlanController extends GetxController {
     }
     final tag = '${plan.id}_$week';
     final fix = _unsafe.contains(tag);
-    if (week < 1 ||
-        week > plan.totalWeeks ||
-        (plan.hasWeek(week) && !fix) ||
-        _loading.contains(tag)) {
+    if (week < 1 || week > plan.totalWeeks || _loading.contains(tag)) {
       return Future.value();
+    }
+    if (plan.hasWeek(week) && !fix) {
+      return _ensureLanguage(plan, week, base, generator, tag);
     }
     _loading.add(tag);
     _failed.remove(tag);
@@ -232,6 +237,74 @@ class MealPlanController extends GetxController {
     return next;
   }
 
+  /// Translates a saved week after the app language changes. The old text
+  /// stays on screen until then, or until a later visit if this fails.
+  Future<void> _ensureLanguage(
+    AiMealPlan plan,
+    int week,
+    MealPlanRequest base,
+    MealPlanGenerator generator,
+    String tag,
+  ) {
+    if (plan.languageOf(week) == _languageName() || !_translating.add(tag)) {
+      return Future.value();
+    }
+    final next = _queue.then(
+      (_) => _translate(plan, week, base, generator, tag),
+    );
+    _queue = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _translate(
+    AiMealPlan plan,
+    int week,
+    MealPlanRequest base,
+    MealPlanGenerator generator,
+    String tag,
+  ) async {
+    try {
+      final saved = plan.weeks[week];
+      final from = plan.languageOf(week);
+      final language = _languageName();
+      if (aiPlan.value?.id != plan.id || saved == null || from == language) {
+        return;
+      }
+      final translated = await generator.translateWeek(
+        base.copyWith(week: week, language: language),
+        saved,
+        from: from,
+      );
+      final latest = plan.weeks[week];
+      // Photos may have arrived meanwhile; replaced dishes may not.
+      if (aiPlan.value?.id != plan.id ||
+          latest == null ||
+          !_sameDishes(latest, saved)) {
+        return;
+      }
+      plan.weeks[week] = [
+        for (int d = 0; d < latest.length; d++)
+          [
+            for (int s = 0; s < latest[d].length; s++)
+              latest[d][s].withTextOf(translated[d][s]),
+          ],
+      ];
+      plan.weekLanguages[week] = language;
+      await _storage.saveAiMealPlan(plan);
+      aiPlan.refresh();
+    } catch (e) {
+      debugPrint('[MealPlan] translating week $week failed: $e');
+    } finally {
+      _translating.remove(tag);
+    }
+  }
+
+  static bool _sameDishes(List<List<AiMeal>> a, List<List<AiMeal>> b) =>
+      listEquals(
+        [for (final d in a) ...d.map((m) => m.name)],
+        [for (final d in b) ...d.map((m) => m.name)],
+      );
+
   Future<void> _generate(
     AiMealPlan plan,
     int week,
@@ -241,17 +314,19 @@ class MealPlanController extends GetxController {
   ) async {
     try {
       if (aiPlan.value?.id != plan.id) return; // replaced while queued
+      final language = _languageName();
       final days = await generator.generateWeek(
         base.copyWith(
           week: week,
           totalWeeks: plan.totalWeeks,
           avoidNames: plan.usedNames(),
-          language: _languageName(),
+          language: language,
         ),
       );
       // A new plan may have started while this week was generating.
       if (aiPlan.value?.id != plan.id) return;
       plan.weeks[week] = days;
+      plan.weekLanguages[week] = language;
       _queuePhotoFill([week]);
       await _storage.saveAiMealPlan(plan);
       aiPlan.refresh();
@@ -280,21 +355,24 @@ class MealPlanController extends GetxController {
     try {
       final saved = plan.weeks[week];
       if (aiPlan.value?.id != plan.id || saved == null) return;
+      final language = _weekLanguage(plan, week);
       final fixed = await generator.replaceUnsafeMeals(
         base.copyWith(
           week: week,
           totalWeeks: plan.totalWeeks,
           avoidNames: plan.usedNames(exceptWeek: week),
-          language: _planLanguage(plan),
+          language: language,
         ),
         saved,
       );
       if (aiPlan.value?.id != plan.id) return;
       plan.weeks[week] = fixed;
+      plan.weekLanguages[week] = language;
       _unsafe.remove(tag);
       _queuePhotoFill([week]);
       await _storage.saveAiMealPlan(plan);
       aiPlan.refresh();
+      _ensureLanguage(plan, week, base, generator, tag);
     } catch (e) {
       debugPrint('[MealPlan] fixing week $week failed: $e');
       // Still hidden; the week shows a retry card.
@@ -334,37 +412,38 @@ class MealPlanController extends GetxController {
       final tag = _photoPending.contains(onScreen)
           ? onScreen
           : _photoPending.first;
+      var done = true;
       try {
-        await _fillWeek(tag);
+        done = await _fillWeek(tag);
       } catch (e) {
         debugPrint('[MealPlan] photo fill failed: $e');
-      } finally {
-        _photoPending.remove(tag);
       }
+      if (done) _photoPending.remove(tag);
     }
     _fillingPhotos = false;
   }
 
-  Future<void> _fillWeek(String tag) async {
+  /// False when the week changed during the lookup, so it must run again.
+  Future<bool> _fillWeek(String tag) async {
     final plan = aiPlan.value;
     final base = _request;
     final generator = _generator;
-    if (plan == null || base == null || generator == null) return;
+    if (plan == null || base == null || generator == null) return true;
     final week = int.parse(tag.split('_').last);
     final saved = plan.weeks[week];
     // [tag] may belong to a plan that has since been replaced.
-    if (tag != '${plan.id}_$week' || saved == null) return;
+    if (tag != '${plan.id}_$week' || saved == null) return true;
     final filled = await generator.fillMissingPhotos(
-      base.copyWith(week: week, language: _planLanguage(plan)),
+      base.copyWith(week: week, language: _weekLanguage(plan, week)),
       saved,
     );
     // Don't overwrite a week that changed during the lookup.
-    if (aiPlan.value?.id != plan.id || !identical(plan.weeks[week], saved)) {
-      return;
-    }
+    if (aiPlan.value?.id != plan.id) return true;
+    if (!identical(plan.weeks[week], saved)) return false;
     plan.weeks[week] = filled;
     await _storage.saveAiMealPlan(plan);
     aiPlan.refresh();
+    return true;
   }
 
   /// Retries after the first week failed and the built-in plan took over.
@@ -383,8 +462,9 @@ class MealPlanController extends GetxController {
     ensureWeek(week + 1);
   }
 
-  static String _languageName() {
-    final code = Get.locale?.languageCode ?? 'en';
+  /// The saved app language, as the English name the prompt uses.
+  String _languageName() {
+    final code = _storage.getLanguage();
     return LocalizationService.supportedLanguages
             .firstWhereOrNull((l) => l.code == code)
             ?.englishName ??

@@ -155,7 +155,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: 4.h),
-                          // Nudged up without moving the content below.
                           Transform.translate(
                             offset: Offset(0, -8.h),
                             child: _buildTopBar(),
@@ -322,7 +321,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final dashboard = hasData && category != null;
 
     return ConstrainedBox(
-      // Keeps long names and long translations clear of the avatar art.
       constraints: BoxConstraints(maxWidth: dashboard ? 215.w : 260.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,6 +438,11 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color _navy = Color(0xFF1D2B3A);
   static const Color _muted = Color(0xFF64748B);
 
+  /// iPad cards are much wider than their contents, so those are drawn larger.
+  static const double _tabletBoost = 1.12;
+
+  double _fit(double size) => isTablet(context) ? size * _tabletBoost : size;
+
   /// Gauge card, meal plan card and health profile card.
   Widget _buildDashboard(BMIRecord record, UserProfile profile) {
     return Column(
@@ -447,9 +450,9 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildBmiSummaryCard(record),
-        SizedBox(height: 14.h),
+        SizedBox(height: 12.h),
         _buildMealPlanCard(),
-        SizedBox(height: 14.h),
+        SizedBox(height: 12.h),
         _buildHealthProfileCard(record, profile),
       ],
     );
@@ -466,7 +469,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildBmiSummaryCard(BMIRecord record) {
     final color = record.category.color;
     return CustomCard(
-      padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 12.h),
+      padding: EdgeInsets.fromLTRB(17.w, 12.h, 17.w, 11.h),
       borderRadius: 24.r,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -477,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _navy,
-              fontSize: 22.sp,
+              fontSize: _fit(20.5).sp,
               fontFamily: 'Outfit',
               fontWeight: FontWeight.w700,
             ),
@@ -486,11 +489,11 @@ class _HomeScreenState extends State<HomeScreen> {
           Center(
             child: BMIGaugeWidget(
               bmiValue: record.bmiValue,
-              size: 160.w,
+              size: _fit(150).w,
               showLabels: true,
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 5.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -502,7 +505,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     record.bmiValue.toStringAsFixed(1),
                     style: TextStyle(
                       color: color,
-                      fontSize: 40.sp,
+                      fontSize: _fit(38).sp,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w800,
                       height: 1.0,
@@ -512,17 +515,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(16.r),
+                  borderRadius: BorderRadius.circular(15.r),
                 ),
                 child: Text(
                   record.category.label,
                   maxLines: 1,
                   style: TextStyle(
                     color: Color.lerp(color, Colors.black, 0.1),
-                    fontSize: 16.sp,
+                    fontSize: _fit(15).sp,
                     fontFamily: 'Outfit',
                     fontWeight: FontWeight.w700,
                   ),
@@ -530,11 +533,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 9.h),
           Semantics(
             container: true,
             label: 'categories'.tr,
-            // One line: shrinks uniformly if it doesn't fit, never wraps.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
@@ -557,8 +559,8 @@ class _HomeScreenState extends State<HomeScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 8.5.w,
-          height: 8.5.h,
+          width: _fit(8.5).w,
+          height: _fit(8.5).h,
           decoration: BoxDecoration(
             color: _gaugeColors[c],
             borderRadius: BorderRadius.circular(5.r),
@@ -570,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
           maxLines: 1,
           style: TextStyle(
             color: _muted,
-            fontSize: 12.sp,
+            fontSize: _fit(11.5).sp,
             fontFamily: 'Inter',
             fontWeight: FontWeight.w500,
           ),
@@ -581,19 +583,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildMealPlanCard() {
     return CustomCard(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 14.h),
+      padding: EdgeInsets.fromLTRB(15.w, 12.h, 15.w, 12.h),
       borderRadius: 24.r,
       // Clearly visible teal outline (the card default is transparent).
       borderColor: AppColors.primaryTealLight.withValues(alpha: 0.3),
-      // Only the CTA below opens the meal plan.
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SvgPicture.asset(AppAssets.dashMeal, width: 30.w, height: 30.w),
-              SizedBox(width: 12.w),
+              SvgPicture.asset(
+                AppAssets.dashMeal,
+                width: _fit(28).w,
+                height: _fit(28).w,
+              ),
+              SizedBox(width: 11.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -606,20 +611,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 1,
                         style: TextStyle(
                           color: _navy,
-                          fontSize: 17.sp,
+                          fontSize: _fit(16).sp,
                           fontFamily: 'Outfit',
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                    SizedBox(height: 3.h),
+                    SizedBox(height: 2.h),
                     Text(
                       'meal_plan_based_on_profile'.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _muted,
-                        fontSize: 11.sp,
+                        fontSize: _fit(11).sp,
                         fontFamily: 'Inter',
                         fontWeight: FontWeight.w400,
                         height: 1.3,
@@ -630,47 +635,40 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
-          // Same look as every other CTA in the app.
-          // Subscribers get no crown or "Unlock" wording.
+          SizedBox(height: 10.h),
           Obx(() {
             final isPremium = Get.find<AppController>().isPremium.value;
             return AnimatedCtaButton(
               text: isPremium
                   ? 'view_your_meal_plan'.tr
                   : 'unlock_personalized_meals'.tr,
-              height: 52.h,
+              height: _fit(48).h,
               width: double.infinity,
-              borderRadius: BorderRadius.circular(28.r),
+              borderRadius: BorderRadius.circular(26.r),
               gradient: AppColors.ctaGradient,
               textStyle: TextStyle(
                 color: Colors.white,
-                fontSize: 18.sp,
+                fontSize: _fit(17).sp,
                 fontFamily: 'Inter',
                 fontWeight: FontWeight.w800,
               ),
-              // Crown just before the text; text centred, arrow at the end.
-              // The crown fills only the middle ~55% of its 3:2 canvas (the
-              // rest is transparent glow), so draw it large and let the empty
-              // edges overflow a 24.w slot.
               leadingIcon: isPremium
                   ? null
                   : SizedBox(
-                      width: 24.w,
-                      height: 22.w,
+                      width: _fit(22.5).w,
+                      height: _fit(20.5).w,
                       child: OverflowBox(
-                        maxWidth: 42.w,
-                        maxHeight: 28.w,
+                        maxWidth: _fit(39).w,
+                        maxHeight: _fit(26).w,
                         child: Image.asset(
                           AppAssets.crownWhite,
-                          width: 42.w,
-                          height: 28.w,
+                          width: _fit(39).w,
+                          height: _fit(26).w,
                           fit: BoxFit.contain,
                         ),
                       ),
                     ),
-              trailingIcon: CtaArrowLottie(size: 28.w),
-              // Even gaps: crown + text centred in the space before the arrow.
+              trailingIcon: CtaArrowLottie(size: _fit(26).w),
               centerBesideTrailing: true,
               onPressed: EatBalancedMealsScreen.openMealPlan,
             );
@@ -694,7 +692,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return CustomCard(
-      padding: EdgeInsets.fromLTRB(14.w, 12.h, 12.w, 14.h),
+      padding: EdgeInsets.fromLTRB(13.w, 12.h, 11.w, 12.h),
       borderRadius: 24.r,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -709,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _navy,
-                    fontSize: 18.sp,
+                    fontSize: _fit(17).sp,
                     fontFamily: 'Outfit',
                     fontWeight: FontWeight.w700,
                   ),
@@ -718,7 +716,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(width: 8.w),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 10.h),
           IntrinsicHeight(
             child: Row(
               children: [
@@ -746,8 +744,8 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.symmetric(horizontal: 3.w),
       child: Column(
         children: [
-          SvgPicture.asset(icon, width: 24.w, height: 24.w),
-          SizedBox(height: 6.h),
+          SvgPicture.asset(icon, width: _fit(22.5).w, height: _fit(22.5).w),
+          SizedBox(height: 5.h),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -755,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> {
               maxLines: 1,
               style: TextStyle(
                 color: _muted,
-                fontSize: 12.sp,
+                fontSize: _fit(11.5).sp,
                 fontFamily: 'Outfit',
                 fontWeight: FontWeight.w400,
               ),
@@ -769,7 +767,7 @@ class _HomeScreenState extends State<HomeScreen> {
               maxLines: 1,
               style: TextStyle(
                 color: _navy,
-                fontSize: 14.sp,
+                fontSize: _fit(13.5).sp,
                 fontFamily: 'Outfit',
                 fontWeight: FontWeight.w600,
               ),

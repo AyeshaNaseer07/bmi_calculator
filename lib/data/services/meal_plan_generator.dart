@@ -205,4 +205,12 @@ abstract class MealPlanGenerator {
     MealPlanRequest request,
     List<List<AiMeal>> week,
   );
+
+  /// [week], written in [from], rewritten in the request's language. Dishes,
+  /// amounts, nutrition and photos stay as they are.
+  Future<List<List<AiMeal>>> translateWeek(
+    MealPlanRequest request,
+    List<List<AiMeal>> week, {
+    required String from,
+  });
 }
