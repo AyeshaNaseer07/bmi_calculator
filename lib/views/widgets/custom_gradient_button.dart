@@ -25,10 +25,6 @@ class CustomGradientButton extends StatelessWidget {
   final bool alignTrailingToEnd;
   final bool alignLeadingToStart;
   final EdgeInsetsGeometry? contentPadding;
-
-  /// With [alignTrailingToEnd]: centre the icon + text in the space before
-  /// the trailing arrow rather than across the whole button, so the gaps on
-  /// either side of the text look even.
   final bool centerBesideTrailing;
 
   const CustomGradientButton({
@@ -76,11 +72,6 @@ class CustomGradientButton extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               softWrap: false,
-              // A touch larger than the base style. With an
-              // icon, the line box hugs the glyphs (even
-              // leading) so the text centres on the icon
-              // instead of sitting low from the font's extra
-              // descent space.
               style: effectiveTextStyle.copyWith(
                 fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 5.sp,
                 height: leadingIcon != null ? 1.0 : null,

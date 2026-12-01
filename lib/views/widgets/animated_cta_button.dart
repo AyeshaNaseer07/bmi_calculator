@@ -24,8 +24,6 @@ class AnimatedCtaButton extends StatefulWidget {
   final Gradient? gradient;
   final bool alignTrailingToEnd;
   final EdgeInsetsGeometry? contentPadding;
-
-  /// See [CustomGradientButton.centerBesideTrailing].
   final bool centerBesideTrailing;
 
   const AnimatedCtaButton({
@@ -112,9 +110,6 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
   @override
   void didUpdateWidget(covariant AnimatedCtaButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Re-sync whenever loading or the enable flags change, so a button that
-    // starts disabled (e.g. a setup step not filled in yet) begins animating
-    // as soon as it becomes enabled, and stops again if it is disabled.
     if (widget.isLoading != oldWidget.isLoading ||
         widget.enablePulse != oldWidget.enablePulse ||
         widget.enableShimmer != oldWidget.enableShimmer) {
@@ -154,7 +149,6 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
     final effectiveBorderRadius =
         widget.borderRadius ?? BorderRadius.circular(12.r);
 
-    // Build trailing icon with optional animated directional nudge
     Widget? effectiveTrailing = widget.trailingIcon;
     if (widget.enableArrowNudge &&
         widget.trailingIcon != null &&
@@ -226,7 +220,6 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
               ),
               child: Stack(
                 children: [
-                  // While loading, the loader replaces the text and taps are off.
                   CustomGradientButton(
                     text: widget.isLoading ? '' : widget.text,
                     onPressed: widget.isLoading ? null : widget.onPressed,

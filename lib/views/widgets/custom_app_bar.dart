@@ -13,8 +13,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBackButton;
   final VoidCallback? onBackPressed;
   final Widget? trailing;
-
-  /// Shows the language shortcut when no [trailing] widget is given.
   final bool showLanguageButton;
 
   const CustomAppBar({
@@ -77,7 +75,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Back button graphic: the round white button artwork.
 class AppBackIcon extends StatelessWidget {
   const AppBackIcon({super.key});
 

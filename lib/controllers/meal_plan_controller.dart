@@ -38,6 +38,9 @@ class MealPlanController extends GetxController {
   final RxSet<String> _loading = <String>{}.obs;
   final RxSet<String> _failed = <String>{}.obs;
   final RxSet<String> _unsafe = <String>{}.obs;
+
+  /// Saved weeks whose photos are still being looked up (`planId_week`).
+  final RxSet<String> _photoPending = <String>{}.obs;
   final RxBool aiFailed = false.obs;
 
   MealPlanRequest? _request;
@@ -171,6 +174,9 @@ class MealPlanController extends GetxController {
     }
     final meals = plan.mealsForDay(day);
     if (meals == null || meals.length < plan.slots.length) return null;
+    final lookingUp = _photoPending.contains(
+      '${plan.id}_${AiMealPlan.weekOfDay(day)}',
+    );
     return MealPlanData.aiMealsFor(
       category,
       keyPrefix,
@@ -179,6 +185,9 @@ class MealPlanController extends GetxController {
       slots: plan.slots,
       targetKcal: plan.targetKcal > 0 ? plan.targetKcal : targetKcal,
       mealTiming: _request?.mealTiming ?? '',
+      photoPending: [
+        for (final m in meals) lookingUp && MealImageFinder.needsPhoto(m),
+      ],
     );
   }
 
@@ -243,9 +252,9 @@ class MealPlanController extends GetxController {
       // A new plan may have started while this week was generating.
       if (aiPlan.value?.id != plan.id) return;
       plan.weeks[week] = days;
+      _queuePhotoFill([week]);
       await _storage.saveAiMealPlan(plan);
       aiPlan.refresh();
-      _queuePhotoFill();
     } catch (e) {
       debugPrint('[MealPlan] week $week failed: $e');
       if (aiPlan.value?.id != plan.id) return;
@@ -282,10 +291,10 @@ class MealPlanController extends GetxController {
       );
       if (aiPlan.value?.id != plan.id) return;
       plan.weeks[week] = fixed;
-      await _storage.saveAiMealPlan(plan);
       _unsafe.remove(tag);
+      _queuePhotoFill([week]);
+      await _storage.saveAiMealPlan(plan);
       aiPlan.refresh();
-      _queuePhotoFill();
     } catch (e) {
       debugPrint('[MealPlan] fixing week $week failed: $e');
       // Still hidden; the week shows a retry card.
@@ -295,47 +304,67 @@ class MealPlanController extends GetxController {
     }
   }
 
-  void _queuePhotoFill() {
+  /// Looks up the photos still missing in [weeks] (default: every saved
+  /// week). Those meals show a loader until the lookup answers.
+  void _queuePhotoFill([Iterable<int>? weeks]) {
     final plan = aiPlan.value;
-    final generator = _generator;
-    if (plan == null || generator == null || _fillingPhotos) return;
+    if (plan == null || _generator == null) return;
+    for (final week in weeks ?? plan.weeks.keys) {
+      final tag = '${plan.id}_$week';
+      final saved = plan.weeks[week];
+      // An unsafe week gets photos when its meals are replaced.
+      if (saved != null &&
+          !_unsafe.contains(tag) &&
+          saved.any(
+            (d) =>
+                d.any((m) => m.photo.isEmpty || MealImageFinder.needsPhoto(m)),
+          )) {
+        _photoPending.add(tag);
+      }
+    }
+    if (!_fillingPhotos) _fillPhotos();
+  }
+
+  /// Works through [_photoPending], the week on screen first. Runs beside
+  /// week generation, so a loader never waits for another week to be made.
+  Future<void> _fillPhotos() async {
     _fillingPhotos = true;
-    final next = _queue.then((_) async {
-      _fillingPhotos = false;
-      final base = _request;
-      if (aiPlan.value?.id != plan.id || base == null) return;
+    while (_photoPending.isNotEmpty) {
+      final onScreen = '${aiPlan.value?.id}_$selectedWeek';
+      final tag = _photoPending.contains(onScreen)
+          ? onScreen
+          : _photoPending.first;
       try {
-        var changed = false;
-        final weeks = plan.weeks.keys.toList()..sort();
-        for (final week in weeks) {
-          final saved = plan.weeks[week];
-          // An unsafe week gets photos when its meals are replaced.
-          if (saved == null ||
-              _unsafe.contains('${plan.id}_$week') ||
-              !saved.any(
-                (d) => d.any(
-                  (m) => m.photo.isEmpty || MealImageFinder.needsPhoto(m),
-                ),
-              )) {
-            continue;
-          }
-          final filled = await generator.fillMissingPhotos(
-            base.copyWith(week: week, language: _planLanguage(plan)),
-            saved,
-          );
-          if (aiPlan.value?.id != plan.id) return;
-          plan.weeks[week] = filled;
-          changed = true;
-        }
-        if (changed) {
-          await _storage.saveAiMealPlan(plan);
-          aiPlan.refresh();
-        }
+        await _fillWeek(tag);
       } catch (e) {
         debugPrint('[MealPlan] photo fill failed: $e');
+      } finally {
+        _photoPending.remove(tag);
       }
-    });
-    _queue = next.catchError((_) {});
+    }
+    _fillingPhotos = false;
+  }
+
+  Future<void> _fillWeek(String tag) async {
+    final plan = aiPlan.value;
+    final base = _request;
+    final generator = _generator;
+    if (plan == null || base == null || generator == null) return;
+    final week = int.parse(tag.split('_').last);
+    final saved = plan.weeks[week];
+    // [tag] may belong to a plan that has since been replaced.
+    if (tag != '${plan.id}_$week' || saved == null) return;
+    final filled = await generator.fillMissingPhotos(
+      base.copyWith(week: week, language: _planLanguage(plan)),
+      saved,
+    );
+    // Don't overwrite a week that changed during the lookup.
+    if (aiPlan.value?.id != plan.id || !identical(plan.weeks[week], saved)) {
+      return;
+    }
+    plan.weeks[week] = filled;
+    await _storage.saveAiMealPlan(plan);
+    aiPlan.refresh();
   }
 
   /// Retries after the first week failed and the built-in plan took over.

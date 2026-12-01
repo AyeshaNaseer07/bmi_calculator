@@ -71,13 +71,10 @@ class BorderedRoundSliderThumbShape extends SliderComponentShape {
       canvas.drawShadow(path, Colors.black, evaluatedElevation, true);
     }
 
-    // Inner Fill (White)
     final fillPaint = Paint()
       ..color = fillColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius, fillPaint);
-
-    // Border (Matching slider active track color)
     final effectiveBorderColor =
         borderColor ?? sliderTheme.activeTrackColor ?? const Color(0xFF2FD1A6);
     final borderPaint = Paint()

@@ -599,7 +599,7 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SvgPicture.asset(AppAssets.dashMeal, width: 30.w, height: 30.w),
               SizedBox(width: 12.w),
@@ -641,41 +641,49 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SizedBox(height: 12.h),
           // Same look as every other CTA in the app.
-          AnimatedCtaButton(
-            text: 'unlock_personalized_meals'.tr,
-            height: 52.h,
-            width: double.infinity,
-            borderRadius: BorderRadius.circular(28.r),
-            gradient: AppColors.ctaGradient,
-            textStyle: TextStyle(
-              color: Colors.white,
-              fontSize: 18.sp,
-              fontFamily: 'Inter',
-              fontWeight: FontWeight.w800,
-            ),
-            // Crown just before the text; text centred, arrow at the end.
-            // The crown fills only the middle ~55% of its 3:2 canvas (the
-            // rest is transparent glow), so draw it large and let the empty
-            // edges overflow a 24.w slot.
-            leadingIcon: SizedBox(
-              width: 24.w,
-              height: 22.w,
-              child: OverflowBox(
-                maxWidth: 42.w,
-                maxHeight: 28.w,
-                child: Image.asset(
-                  AppAssets.crownWhite,
-                  width: 42.w,
-                  height: 28.w,
-                  fit: BoxFit.contain,
-                ),
+          // Subscribers get no crown or "Unlock" wording.
+          Obx(() {
+            final isPremium = Get.find<AppController>().isPremium.value;
+            return AnimatedCtaButton(
+              text: isPremium
+                  ? 'view_your_meal_plan'.tr
+                  : 'unlock_personalized_meals'.tr,
+              height: 52.h,
+              width: double.infinity,
+              borderRadius: BorderRadius.circular(28.r),
+              gradient: AppColors.ctaGradient,
+              textStyle: TextStyle(
+                color: Colors.white,
+                fontSize: 18.sp,
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w800,
               ),
-            ),
-            trailingIcon: CtaArrowLottie(size: 28.w),
-            // Even gaps: crown + text centred in the space before the arrow.
-            centerBesideTrailing: true,
-            onPressed: EatBalancedMealsScreen.openMealPlan,
-          ),
+              // Crown just before the text; text centred, arrow at the end.
+              // The crown fills only the middle ~55% of its 3:2 canvas (the
+              // rest is transparent glow), so draw it large and let the empty
+              // edges overflow a 24.w slot.
+              leadingIcon: isPremium
+                  ? null
+                  : SizedBox(
+                      width: 24.w,
+                      height: 22.w,
+                      child: OverflowBox(
+                        maxWidth: 42.w,
+                        maxHeight: 28.w,
+                        child: Image.asset(
+                          AppAssets.crownWhite,
+                          width: 42.w,
+                          height: 28.w,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+              trailingIcon: CtaArrowLottie(size: 28.w),
+              // Even gaps: crown + text centred in the space before the arrow.
+              centerBesideTrailing: true,
+              onPressed: EatBalancedMealsScreen.openMealPlan,
+            );
+          }),
         ],
       ),
     );

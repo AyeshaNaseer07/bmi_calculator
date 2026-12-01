@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -51,14 +53,18 @@ class AssetOrPlaceholder extends StatelessWidget {
   final bool circle;
   final IconData icon;
 
-  /// Network photo shown over [asset]. While it loads, or if it fails, the
-  /// asset is shown instead.
+  /// Network photo shown instead of [asset]. A loader shows while it loads;
+  /// the asset appears only if it fails.
   final String url;
+
+  /// [url] isn't known yet: show the loader.
+  final bool loading;
 
   const AssetOrPlaceholder({
     super.key,
     required this.asset,
     this.url = '',
+    this.loading = false,
     this.width,
     this.height,
     this.fit = BoxFit.cover,
@@ -69,24 +75,21 @@ class AssetOrPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = _asset();
-    final image = url.isEmpty
-        ? fallback
-        : Image.network(
-            url,
-            // Wikimedia serves photos only to clients that name themselves.
-            headers: MealImageFinder.headers,
-            width: width,
-            height: height,
-            fit: fit,
-            // Decode at display size, not the photo's full 1024px.
-            cacheWidth: width == null
-                ? 640
-                : (width! * MediaQuery.devicePixelRatioOf(context)).round(),
-            frameBuilder: (_, child, frame, sync) =>
-                sync || frame != null ? child : fallback,
-            errorBuilder: (_, _, _) => fallback,
-          );
+    final Widget image;
+    if (loading) {
+      image = _loader();
+    } else if (url.isEmpty) {
+      image = _asset();
+    } else {
+      image = _NetworkPhoto(
+        url: url,
+        width: width,
+        height: height,
+        fit: fit,
+        loader: _loader(),
+        fallback: _asset(),
+      );
+    }
     if (circle) return ClipOval(child: image);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius.r),
@@ -106,23 +109,120 @@ class AssetOrPlaceholder extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() => Container(
-    width: width,
-    height: height,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [const Color(0xFFEAF9F3), const Color(0xFFCDEFE2)],
-      ),
-    ),
-    child: Icon(
+  Widget _placeholder() => _tile(
+    Icon(
       icon,
       color: kGreen.withValues(alpha: 0.55),
       size: ((width ?? height ?? 60) * 0.38).clamp(18.0, 60.0),
     ),
   );
+
+  Widget _loader() => _tile(
+    SizedBox(
+      width: 24.w,
+      height: 24.w,
+      child: const CircularProgressIndicator(
+        strokeWidth: 2.5,
+        color: AppColors.primaryTeal,
+      ),
+    ),
+  );
+
+  Widget _tile(Widget child) => Container(
+    width: width,
+    height: height,
+    alignment: Alignment.center,
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFEAF9F3), Color(0xFFCDEFE2)],
+      ),
+    ),
+    child: child,
+  );
+}
+
+/// [loader] until the photo is decoded, [fallback] if it fails or takes too
+/// long. Whichever shows first stays, so the picture never swaps.
+class _NetworkPhoto extends StatefulWidget {
+  final String url;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Widget loader;
+  final Widget fallback;
+
+  const _NetworkPhoto({
+    required this.url,
+    required this.width,
+    required this.height,
+    required this.fit,
+    required this.loader,
+    required this.fallback,
+  });
+
+  @override
+  State<_NetworkPhoto> createState() => _NetworkPhotoState();
+}
+
+class _NetworkPhotoState extends State<_NetworkPhoto> {
+  /// A stalled download never reports an error, so stop waiting after this.
+  static const Duration _patience = Duration(seconds: 20);
+
+  Timer? _timer;
+  bool _gaveUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NetworkPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url) _wait();
+  }
+
+  void _wait() {
+    _timer?.cancel();
+    _gaveUp = false;
+    _timer = Timer(_patience, () => setState(() => _gaveUp = true));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_gaveUp) return widget.fallback;
+    final width = widget.width;
+    return Image.network(
+      widget.url,
+      // Wikimedia serves photos only to clients that name themselves.
+      headers: MealImageFinder.headers,
+      width: width,
+      height: widget.height,
+      fit: widget.fit,
+      // Decode at display size, not the photo's full 1024px.
+      cacheWidth: width == null
+          ? 640
+          : (width * MediaQuery.devicePixelRatioOf(context)).round(),
+      frameBuilder: (_, child, frame, sync) {
+        if (!sync && frame == null) return widget.loader;
+        _timer?.cancel();
+        return child;
+      },
+      errorBuilder: (_, _, _) {
+        _timer?.cancel();
+        return widget.fallback;
+      },
+    );
+  }
 }
 
 /// Back button + centred title, used by all the tip screens.

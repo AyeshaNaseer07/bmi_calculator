@@ -566,6 +566,7 @@ class _MealCard extends StatelessWidget {
                     child: AssetOrPlaceholder(
                       asset: meal.photo,
                       url: meal.imageUrl,
+                      loading: meal.photoPending,
                       circle: true,
                     ),
                   ),
@@ -898,12 +899,21 @@ class MealDetailScreen extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  AssetOrPlaceholder(
-                    asset: meal.photo,
-                    url: meal.imageUrl,
-                    fit: BoxFit.cover,
-                    radius: 0,
-                  ),
+                  // Live: the photo may arrive while this screen is open.
+                  Obx(() {
+                    final live =
+                        MealPlanController.to
+                            .mealsFor(meal.day)
+                            ?.firstWhereOrNull((m) => m.key == meal.key) ??
+                        meal;
+                    return AssetOrPlaceholder(
+                      asset: live.photo,
+                      url: live.imageUrl,
+                      loading: live.photoPending,
+                      fit: BoxFit.cover,
+                      radius: 0,
+                    );
+                  }),
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(

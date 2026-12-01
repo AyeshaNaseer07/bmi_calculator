@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 import '../../core/theme/app_palette.dart';
 
-/// What the keypad types into: the field currently being edited.
 class NumberKeypadTarget {
   final bool allowDecimal;
   final ValueChanged<String> onKey;
@@ -20,7 +19,6 @@ class NumberKeypadTarget {
   });
 }
 
-/// Set by the focused field; [NumberKeypadHost] shows the keypad while set.
 final ValueNotifier<NumberKeypadTarget?> numberKeypadTarget = ValueNotifier(
   null,
 );
@@ -30,12 +28,7 @@ class NumberKeypadBinding {
   final FocusNode focus;
   final bool allowDecimal;
   final int? maxLength;
-
-  /// Keypad OK; defaults to ending editing.
   final VoidCallback? onOk;
-
-  /// Called after each keypad edit (keypad edits don't fire
-  /// `TextField.onChanged`).
   final ValueChanged<String>? onChanged;
 
   NumberKeypadBinding({
@@ -51,7 +44,6 @@ class NumberKeypadBinding {
 
   static bool get isEnabled => defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// For the field's `keyboardType`: none while the app keypad types instead.
   TextInputType get keyboardType => isEnabled
       ? TextInputType.none
       : TextInputType.numberWithOptions(decimal: allowDecimal);
@@ -74,7 +66,6 @@ class NumberKeypadBinding {
 
   void _show() {
     numberKeypadTarget.value = _target;
-    // Once the keypad has taken its space, bring the field into view.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = focus.context;
       if (context == null || !context.mounted || !focus.hasFocus) return;
@@ -98,7 +89,6 @@ class NumberKeypadBinding {
       ? value.selection
       : TextSelection.collapsed(offset: value.text.length);
 
-  /// Keypad key: types at the cursor (replacing any selection).
   void _insert(String key) {
     final value = controller.value;
     final sel = _selection(value);
@@ -126,7 +116,6 @@ class NumberKeypadBinding {
 
   void dispose() {
     focus.removeListener(_onFocusChange);
-    // Deferred: listeners can't rebuild while the tree is being torn down.
     WidgetsBinding.instance.addPostFrameCallback((_) => _hide());
   }
 }
@@ -229,7 +218,6 @@ class _NumberKeypad extends StatelessWidget {
                     children: [
                       Expanded(flex: 2, child: _digit('0')),
                       const SizedBox(width: _gap),
-                      // Whole-number fields reject it when typed.
                       Expanded(child: _digit('.')),
                     ],
                   ),

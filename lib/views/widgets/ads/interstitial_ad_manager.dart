@@ -54,9 +54,6 @@ class InterstitialAdManager {
   }
 
   static const Duration _navigateBehindAdDelay = Duration(milliseconds: 350);
-
-  /// If MAX reports neither "displayed" nor "failed" by then, move on anyway
-  /// rather than leave the screen stuck under an ad that never came.
   static const Duration _showTimeout = Duration(seconds: 4);
   Timer? _showWatchdog;
 
@@ -66,7 +63,6 @@ class InterstitialAdManager {
       ? RemoteConfigService.to.current
       : remoteModel;
 
-  // Before AppController exists (the early splash load), read the saved flags.
   StorageService? get _storage =>
       Get.isRegistered<StorageService>() ? Get.find<StorageService>() : null;
 
@@ -115,7 +111,6 @@ class InterstitialAdManager {
     return id.isNotEmpty ? id : fallback;
   }
 
-  /// Call once at startup, after [AppLovinSdk.initialize].
   void initialize() {
     if (_listening) return;
     _listening = true;
@@ -176,8 +171,6 @@ class InterstitialAdManager {
     }
   }
 
-  /// Completes when the load for [placement] reports back (loaded or failed),
-  /// or after [timeout]. Completes at once if nothing is loading.
   Future<void> waitForLoad(
     InterstitialPlacement placement, {
     required Duration timeout,

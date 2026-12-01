@@ -80,7 +80,6 @@ class MaxNativeAd {
         );
         ad.state.value = MaxNativeAdState.failed;
       case 'onAdExpired':
-        // Expired before it was shown: load a fresh one
         ad.state.value = MaxNativeAdState.idle;
         final adUnitId = ad._adUnitId;
         if (adUnitId != null) ad.preload(adUnitId);
@@ -109,7 +108,6 @@ class MaxNativeAdView extends StatelessWidget {
       builder: (context, state, _) {
         if (state != MaxNativeAdState.loaded) return const SizedBox.shrink();
         return UiKitView(
-          // A new key per ad, so a reloaded ad gets a fresh native view
           key: ObjectKey(ad),
           viewType: 'max_native_ad_view',
           creationParams: {'placement': ad.placement},

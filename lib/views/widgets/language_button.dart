@@ -18,7 +18,6 @@ class LanguageButton extends StatelessWidget {
     Get.toNamed(AppRoutes.languagesSettings);
   }
 
-  /// Globe with language bubbles, in the icon's own colours.
   Widget _icon(double s) {
     return SizedBox(
       width: s,
@@ -26,7 +25,6 @@ class LanguageButton extends StatelessWidget {
       child: Center(
         child: Image.asset(
           AppAssets.languageIcon,
-          // The icon fills its canvas, so keep it a bit inside the tap area.
           width: s * 0.7,
           height: s * 0.7,
           fit: BoxFit.contain,

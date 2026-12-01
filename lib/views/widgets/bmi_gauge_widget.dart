@@ -204,7 +204,6 @@ class _BMIGaugeNeedlePainter extends CustomPainter {
       center.dy - needleLength * math.sin(needleAngle),
     );
 
-    // Tapered black needle: wide rounded base at the pivot, sharp tip.
     final perpAngle = needleAngle + math.pi / 2;
     final halfBase = size.width * 0.03;
     final base1 = Offset(
@@ -220,7 +219,6 @@ class _BMIGaugeNeedlePainter extends CustomPainter {
       ..moveTo(base1.dx, base1.dy)
       ..lineTo(tip.dx, tip.dy)
       ..lineTo(base2.dx, base2.dy)
-      // Round the base off with a half circle behind the pivot.
       ..arcToPoint(base1, radius: Radius.circular(halfBase))
       ..close();
 

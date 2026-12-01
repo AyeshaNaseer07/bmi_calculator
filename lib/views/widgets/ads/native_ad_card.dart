@@ -157,17 +157,12 @@ class NativeAdCard extends StatefulWidget {
 class _NativeAdCardState extends State<NativeAdCard> {
   late final MaxNativeAd _ad = NativeAds.of(widget.placement);
   bool _isFailed = false;
-
-  /// Ads were off when the card was built: it never takes any space.
   bool _off = false;
   int _retries = 0;
   Timer? _retryTimer;
 
   static const int _maxRetries = 2;
   static const Duration _retryDelay = Duration(seconds: 3);
-
-  /// On a failed load the placeholder folds away over this long, instead of
-  /// vanishing in one frame and making the screen jump.
   static const Duration _collapseDuration = Duration(milliseconds: 320);
 
   @override
@@ -223,7 +218,6 @@ class _NativeAdCardState extends State<NativeAdCard> {
   void _fail() {
     if (_isFailed) return;
     setState(() => _isFailed = true);
-    // Tell the screen once the fold is done, so its own change comes after.
     Future.delayed(_collapseDuration, () {
       if (mounted) _notifyAvailability(false);
     });
@@ -245,7 +239,6 @@ class _NativeAdCardState extends State<NativeAdCard> {
 
   @override
   Widget build(BuildContext context) {
-    // Off from the start (premium, remote config): nothing to fold away.
     if (_off || !NativeAds.isEnabled(widget.placement)) {
       return const SizedBox.shrink();
     }

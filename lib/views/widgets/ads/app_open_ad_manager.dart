@@ -75,8 +75,6 @@ class AppOpenAdManager with WidgetsBindingObserver {
     return RemoteModel.defaultAppOpenAdId;
   }
 
-  /// Call once at startup, after Remote Config, AppController and
-  /// [AppLovinSdk.initialize].
   void start() {
     if (_started) return;
     _started = true;

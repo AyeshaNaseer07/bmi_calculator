@@ -84,6 +84,7 @@ class _LifestyleStepState extends State<LifestyleStep> {
                   _OptionTile(
                     label: label.tr,
                     sub: sub.tr,
+                    wordPerLine: true,
                     selected: current == level,
                     onTap: () => c.activity.value = level,
                   ),
@@ -297,6 +298,9 @@ class _OptionTile extends StatelessWidget {
   final bool selected;
   final bool checkbox;
   final bool big;
+
+  /// One word per line, for narrow tiles with long labels.
+  final bool wordPerLine;
   final VoidCallback onTap;
 
   const _OptionTile({
@@ -306,7 +310,23 @@ class _OptionTile extends StatelessWidget {
     this.sub,
     this.checkbox = false,
     this.big = false,
+    this.wordPerLine = false,
   });
+
+  Widget _label() {
+    final text = Text(
+      wordPerLine ? label.replaceAll(' ', '\n') : label,
+      textAlign: checkbox ? TextAlign.start : TextAlign.center,
+      style: msBody(
+        big ? 14 : 11.5,
+        color: selected ? kMsGreenDeep : kMsNavy,
+        weight: big ? FontWeight.w500 : FontWeight.w600,
+        height: 1.2,
+      ),
+    );
+    // Shrinks a long word to the tile width instead of splitting it.
+    return wordPerLine ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -339,22 +359,7 @@ class _OptionTile extends StatelessWidget {
                   crossAxisAlignment: checkbox
                       ? CrossAxisAlignment.start
                       : CrossAxisAlignment.center,
-                  children: [
-                    Center(
-                      child: Text(
-                        label,
-                        textAlign: checkbox
-                            ? TextAlign.start
-                            : TextAlign.center,
-                        style: msBody(
-                          big ? 14 : 11.5,
-                          color: selected ? kMsGreenDeep : kMsNavy,
-                          weight: big ? FontWeight.w500 : FontWeight.w600,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
+                  children: [Center(child: _label())],
                 ),
               ),
             ],

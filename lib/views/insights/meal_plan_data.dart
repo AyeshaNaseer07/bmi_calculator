@@ -259,6 +259,9 @@ class MealInfo {
   final int kcal;
   final String photo;
   final String imageUrl;
+
+  /// The network photo is still being looked up: show a loader meanwhile.
+  final bool photoPending;
   final String badge;
   final String tag;
   final IconData tagIcon;
@@ -283,6 +286,7 @@ class MealInfo {
     required this.kcal,
     required this.photo,
     this.imageUrl = '',
+    this.photoPending = false,
     required this.badge,
     required this.tag,
     required this.tagIcon,
@@ -380,6 +384,7 @@ class MealPlanData {
     List<String> slots = _slots,
     int targetKcal = 0,
     String mealTiming = '',
+    List<bool> photoPending = const [],
   }) {
     final info = _cats[cat]!;
     final raw = [
@@ -415,6 +420,7 @@ class MealPlanData {
           imageUrl: MealImageFinder.isTrusted(meals[i].imageUrl)
               ? meals[i].imageUrl
               : '',
+          photoPending: i < photoPending.length && photoPending[i],
           badge: _badgeFor([
             meals[i].imageQuery,
             meals[i].name,
@@ -493,6 +499,7 @@ class MealPlanData {
     String? keyPrefix,
     String? photo,
     String imageUrl = '',
+    bool photoPending = false,
     String? badge,
     List<String>? chips,
     int prepMinutes = 0,
@@ -512,6 +519,7 @@ class MealPlanData {
       kcal: _scaled(r.kcal, scale, step: 5),
       photo: photo,
       imageUrl: imageUrl,
+      photoPending: photoPending,
       badge: badge ?? _badgeFor([r.name, photo]),
       tag: r.tag.tr,
       tagIcon: info.tagIcon,

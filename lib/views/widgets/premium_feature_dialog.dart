@@ -42,7 +42,6 @@ class PremiumFeatureDialog extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          // Card starts halfway down the badge.
           Container(
             margin: EdgeInsets.only(top: badge / 2),
             padding: EdgeInsets.fromLTRB(22.w, badge / 2 + 16.h, 22.w, 10.h),
