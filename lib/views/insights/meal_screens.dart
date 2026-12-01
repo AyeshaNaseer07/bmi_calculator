@@ -574,17 +574,24 @@ class _MealCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        meal.slot.toUpperCase(),
-                        style: TextStyle(
-                          color: const Color(0xFF006948),
-                          fontSize: 11.sp,
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontWeight: FontWeight.w700,
-                          height: 1.27,
-                          letterSpacing: 0.55,
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            meal.slot.toUpperCase(),
+                            style: TextStyle(
+                              color: const Color(0xFF006948),
+                              fontSize: 11.sp,
+                              fontFamily: 'Plus Jakarta Sans',
+                              fontWeight: FontWeight.w700,
+                              height: 1.27,
+                              letterSpacing: 0.55,
+                            ),
+                          ),
                         ),
                       ),
+                      SizedBox(width: 6.w),
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 8.w,
@@ -638,9 +645,7 @@ class _MealCard extends StatelessWidget {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    meal.shortBlurb,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    meal.blurb,
                     style: TextStyle(
                       color: AppPalette.textBody,
                       fontSize: 13.sp,
@@ -662,8 +667,6 @@ class _MealCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           meal.tag,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppPalette.textBody,
                             fontSize: 11.sp,
@@ -674,6 +677,7 @@ class _MealCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      SizedBox(width: 8.w),
                       Obx(() {
                         final done = MealPlanController.to.isEaten(meal.key);
                         return GestureDetector(
@@ -764,6 +768,12 @@ class MealDetailScreen extends StatelessWidget {
   final MealInfo meal;
   const MealDetailScreen({super.key, required this.meal});
 
+  /// One line that shrinks to its column.
+  Widget _fitted(Text text) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 2.w),
+    child: FittedBox(fit: BoxFit.scaleDown, child: text),
+  );
+
   Widget _macro(String label, String value, String sub, {bool hi = false}) {
     return Expanded(
       child: Container(
@@ -780,23 +790,35 @@ class MealDetailScreen extends StatelessWidget {
               width: double.infinity,
               child: Column(
                 children: [
-                  Text(
-                    label,
-                    style: bodyStyle(
-                      11,
-                      color: hi ? _kDeep : AppPalette.textBody,
-                      weight: FontWeight.w600,
-                    ).copyWith(letterSpacing: 0.4),
+                  _fitted(
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: bodyStyle(
+                        11,
+                        color: hi ? _kDeep : AppPalette.textBody,
+                        weight: FontWeight.w600,
+                      ).copyWith(letterSpacing: 0.4),
+                    ),
                   ),
                   SizedBox(height: 4.h),
-                  Text(value, style: headStyle(20, weight: FontWeight.w700)),
+                  _fitted(
+                    Text(
+                      value,
+                      maxLines: 1,
+                      style: headStyle(20, weight: FontWeight.w700),
+                    ),
+                  ),
                   SizedBox(height: 2.h),
-                  Text(
-                    sub,
-                    style: bodyStyle(
-                      12,
-                      color: hi ? _kDeep : AppPalette.textSecondary,
-                      weight: FontWeight.w500,
+                  _fitted(
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      style: bodyStyle(
+                        12,
+                        color: hi ? _kDeep : AppPalette.textSecondary,
+                        weight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -866,13 +888,20 @@ class MealDetailScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _TealPill(
-                icon: Icons.wb_sunny_outlined,
-                text: 'day_dot_meal'.trParams({
-                  'day': '${meal.day}',
-                  'meal': meal.slot,
-                }),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _TealPill(
+                    icon: Icons.wb_sunny_outlined,
+                    text: 'day_dot_meal'.trParams({
+                      'day': '${meal.day}',
+                      'meal': meal.slot,
+                    }),
+                  ),
+                ),
               ),
+              SizedBox(width: 8.w),
               _TealPill(icon: Icons.schedule_rounded, text: meal.time),
             ],
           ),
@@ -919,43 +948,45 @@ class MealDetailScreen extends StatelessWidget {
                   PositionedDirectional(
                     top: 10.h,
                     start: 10.w,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 6.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(18.r),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8.w,
-                            height: 8.w,
-                            decoration: BoxDecoration(
-                              color: _kDeep,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          SizedBox(width: 6.w),
-                          Flexible(
-                            child: Text(
-                              'balanced_meal_kcal'.trParams({
-                                'meal': meal.slot.toUpperCase(),
-                                'kcal': '${meal.kcal}',
-                              }),
-                              style: bodyStyle(
-                                11.5,
+                    end: 10.w,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 8.w,
+                              height: 8.w,
+                              decoration: BoxDecoration(
                                 color: _kDeep,
-                                weight: FontWeight.w800,
+                                shape: BoxShape.circle,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 6.w),
+                            Flexible(
+                              child: Text(
+                                'balanced_meal_kcal'.trParams({
+                                  'meal': meal.slot.toUpperCase(),
+                                  'kcal': '${meal.kcal}',
+                                }),
+                                style: bodyStyle(
+                                  11.5,
+                                  color: _kDeep,
+                                  weight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -983,8 +1014,6 @@ class MealDetailScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 meal.heroLine,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
                                 style: bodyStyle(
                                   9.sp,
                                   color: Colors.white,
@@ -1032,9 +1061,11 @@ class MealDetailScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          Row(
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
             children: [
-              for (int i = 0; i < meal.chips.length; i++) ...[
+              for (int i = 0; i < meal.chips.length; i++)
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 12.w,
@@ -1044,21 +1075,15 @@ class MealDetailScreen extends StatelessWidget {
                     color: i == 0 ? const Color(0xFFC5F6E3) : _kLav,
                     borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: SizedBox(
-                    width: 79.5.w,
-                    child: Text(
-                      meal.chips[i],
-                      style: bodyStyle(
-                        12.5,
-                        color: _kDeep,
-                        weight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                  child: Text(
+                    meal.chips[i],
+                    style: bodyStyle(
+                      12.5,
+                      color: _kDeep,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ),
-                SizedBox(width: 8.w),
-              ],
             ],
           ),
           SizedBox(height: 14.h),
@@ -1091,8 +1116,6 @@ class MealDetailScreen extends StatelessWidget {
                       child: Text(
                         'nutrition_summary'.tr,
                         style: headStyle(16, weight: FontWeight.w600),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Expanded(
@@ -1100,8 +1123,6 @@ class MealDetailScreen extends StatelessWidget {
                         'target_pct_daily'.trParams({'pct': '${meal.target}'}),
                         textAlign: TextAlign.end,
                         style: bodyStyle(12, color: AppPalette.textBody),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -1152,8 +1173,10 @@ class MealDetailScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 8.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 10.w,
+                  runSpacing: 4.h,
                   children: [
                     _dot(_kDeep, 'protein'.tr),
                     _dot(const Color(0xFF3EE0A8), 'carbs'.tr),
@@ -1183,8 +1206,6 @@ class MealDetailScreen extends StatelessWidget {
                     child: Text(
                       'ingredients'.tr,
                       style: headStyle(18, weight: FontWeight.w600),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   SizedBox(width: 8.w),
@@ -1257,8 +1278,6 @@ class IngredientsScreen extends StatelessWidget {
                               height: 1.27,
                               letterSpacing: 0.44,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -1277,8 +1296,6 @@ class IngredientsScreen extends StatelessWidget {
                         fontSize: 11.sp,
                         fontFamily: 'Inter',
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 for (final ing in meal.ingredients)

@@ -309,9 +309,6 @@ class MealInfo {
 
   String get slot => slotKey.tr;
 
-  String get shortBlurb =>
-      blurb.length > 30 ? '${blurb.substring(0, 29)}…' : blurb;
-
   String get heroLine => 'hero_line'.trParams({'blurb': blurb, 'day': '$day'});
 
   double get _macroKcal => protein * 4.0 + carbs * 4.0 + fat * 9.0;
