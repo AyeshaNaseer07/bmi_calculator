@@ -156,7 +156,7 @@ class WeightTrackingScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'kg',
+                                    'unit_kg'.tr,
                                     style: TextStyle(
                                       color: AppPalette.textPrimary,
                                       fontSize: 11.sp,

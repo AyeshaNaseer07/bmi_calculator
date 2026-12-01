@@ -1109,7 +1109,7 @@ class MealDetailScreen extends StatelessWidget {
                 SizedBox(height: 10.h),
                 Row(
                   children: [
-                    _macro('energy_caps'.tr, '${meal.kcal}', 'kcal'),
+                    _macro('energy_caps'.tr, '${meal.kcal}', 'unit_kcal'.tr),
                     _macro(
                       'protein_caps'.tr,
                       '${meal.protein}${'unit_g'.tr}',
@@ -1121,7 +1121,11 @@ class MealDetailScreen extends StatelessWidget {
                       '${meal.carbs}${'unit_g'.tr}',
                       '${meal.carbsPct}%',
                     ),
-                    _macro('fat_caps'.tr, '${meal.fat}g', '${meal.fatPct}%'),
+                    _macro(
+                      'fat_caps'.tr,
+                      '${meal.fat}${'unit_g'.tr}',
+                      '${meal.fatPct}%',
+                    ),
                   ],
                 ),
                 SizedBox(height: 12.h),

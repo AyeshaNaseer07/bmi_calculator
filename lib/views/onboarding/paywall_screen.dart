@@ -23,6 +23,7 @@ import '../widgets/animated_cta_button.dart';
 import '../widgets/premium_congrats_dialog.dart';
 import '../../core/constants/app_colors.dart';
 import '../widgets/cta_arrow_lottie.dart';
+import '../widgets/matched_text.dart';
 
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
@@ -237,6 +238,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final left = _offer(SubscriptionPlan.monthly);
     final right = _offer(SubscriptionPlan.yearly);
     final leftIsBest = left.type.rank > right.type.rank;
+    // Both cards size their texts by the longer one.
+    final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
+    final periods = [_breakdown(left), _breakdown(right)];
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -354,6 +358,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           Flexible(
                             child: Text(
                               'premium_health_pass'.tr,
+                              textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: _badgeText,
                                 fontSize: 12.sp,
@@ -362,8 +367,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 height: 1.27,
                                 letterSpacing: 0.55,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -434,9 +437,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         Expanded(
                           child: _buildPlanCard(
                             plan: SubscriptionPlan.monthly,
-                            title: '${left.type.name}_plan'.tr,
+                            title: titles[0],
                             price: (left.price?.priceString ?? '--'),
-                            period: _breakdown(left),
+                            period: periods[0],
+                            titles: titles,
+                            periods: periods,
                             showBestValue: leftIsBest,
                             shadowColor: const Color(0x9189DED6),
                             shadowBlur: 13.1,
@@ -486,9 +491,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         Expanded(
                           child: _buildPlanCard(
                             plan: SubscriptionPlan.yearly,
-                            title: '${right.type.name}_plan'.tr,
+                            title: titles[1],
                             price: (right.price?.priceString ?? '--'),
-                            period: _breakdown(right),
+                            period: periods[1],
+                            titles: titles,
+                            periods: periods,
                             showBestValue: !leftIsBest,
                             shadowColor: const Color(0x2433D2AB),
                             shadowBlur: 12,
@@ -563,16 +570,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                   padding: EdgeInsets.symmetric(
                                     horizontal: 10.w,
                                   ),
-                                  child: Text(
-                                    'cancel_anytime'.tr,
-                                    style: TextStyle(
-                                      color: AppPalette.textSecondary,
-                                      fontSize: 12.sp,
-                                      fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w400,
+                                  child: _fitted(
+                                    Text(
+                                      'cancel_anytime'.tr,
+                                      style: TextStyle(
+                                        color: AppPalette.textSecondary,
+                                        fontSize: 12.sp,
+                                        fontFamily: 'Inter',
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      maxLines: 1,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -658,6 +666,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
     required String title,
     required String price,
     required String period,
+    required List<String> titles,
+    required List<String> periods,
     required Color shadowColor,
     required double shadowBlur,
     required Offset shadowOffset,
@@ -751,8 +761,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   SizedBox(height: 8.h),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: MatchedText(
                       title,
+                      group: titles,
                       style: TextStyle(
                         color: const Color(0xFF0F1F4B),
                         fontSize: 14.sp,
@@ -790,9 +801,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
-                    child: Text(
+                    child: MatchedText(
                       period,
-                      maxLines: 1,
+                      group: periods,
                       style: TextStyle(
                         color: const Color(0xFF9CA3AF),
                         fontSize: 12.sp,
@@ -870,24 +881,32 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ),
             SizedBox(width: 14.w),
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: const Color(0xFF0F1F2E),
-                  fontSize: 15.sp,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontWeight: FontWeight.w700,
+              child: _fitted(
+                Text(
+                  title,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: const Color(0xFF0F1F2E),
+                    fontSize: 15.sp,
+                    fontFamily: 'Plus Jakarta Sans',
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+                alignment: AlignmentDirectional.centerStart,
               ),
             ),
+            // Keeps a shrunken title clear of the check mark.
+            SizedBox(width: 8.w),
             Image.asset(AppAssets.preDown, width: 19.w, height: 19.w),
           ],
         ),
       ),
     );
   }
+
+  /// One line that shrinks to fit, so longer translations aren't cut off.
+  Widget _fitted(Text text, {AlignmentGeometry alignment = Alignment.center}) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: text);
 
   Widget _buildFooterLink(String title, VoidCallback onTap) {
     return GestureDetector(

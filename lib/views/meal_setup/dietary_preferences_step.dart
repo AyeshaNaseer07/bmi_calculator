@@ -71,7 +71,15 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
             image: AppAssets.msDietCuisine,
             title: 'ms_cuisine_preference'.tr,
             subtitle: 'ms_select_favorite_cuisine'.tr,
-            child: _single(MealSetupOptions.cuisines, c.cuisine),
+            child: Obx(
+              () => _single(
+                MealSetupOptions.cuisinesFor(
+                  Get.locale?.languageCode,
+                  c.cuisine.value,
+                ),
+                c.cuisine,
+              ),
+            ),
           ),
           _section(
             image: AppAssets.msDietFoodsDislike,
@@ -114,12 +122,6 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
             title: 'ms_meals_per_day'.tr,
             subtitle: 'ms_how_many_meals'.tr,
             child: _single(MealSetupOptions.mealsPerDay, c.mealsPerDay),
-          ),
-          _section(
-            image: AppAssets.msDietBudget,
-            title: 'ms_budget'.tr,
-            subtitle: 'ms_select_budget'.tr,
-            child: _single(MealSetupOptions.budget, c.budget),
           ),
         ],
       ),

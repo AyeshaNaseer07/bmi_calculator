@@ -20,6 +20,7 @@ import '../widgets/animated_cta_button.dart';
 import '../widgets/premium_congrats_dialog.dart';
 import '../../core/constants/app_colors.dart';
 import '../widgets/cta_arrow_lottie.dart';
+import '../widgets/matched_text.dart';
 
 class SoftPaywallScreen extends StatefulWidget {
   final VoidCallback? onUnlocked;
@@ -82,17 +83,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
   Color get _lineColor => const Color(0xFFD1D5DB);
 
   static List<(String, String)> get _features => [
-    (
-      'n_7_day_personalized_meal_plan'.tr,
-      'breakfast_lunch_dinner_planned_for_every'.tr,
-    ),
-    ('meal_benefits_nutrition'.tr, 'see_the_benefits_and_nutrition_of'.tr),
-    ('ingredients_for_every_meal'.tr, 'get_a_clear_ingredient_list_for'.tr),
-    ('mark_meals_as_eaten'.tr, 'track_each_breakfast_lunch_dinner_as'.tr),
-    (
-      'track_your_weekly_progress'.tr,
-      'see_your_progress_based_on_completed'.tr,
-    ),
+    ('soft_plan_title'.tr, 'soft_plan_sub'.tr),
+    ('soft_nutrition_title'.tr, 'soft_nutrition_sub'.tr),
+    ('soft_ingredients_title'.tr, 'soft_ingredients_sub'.tr),
+    ('soft_track_title'.tr, 'soft_track_sub'.tr),
+    ('soft_progress_title'.tr, 'soft_progress_sub'.tr),
   ];
 
   Future<void> _subscribe() async {
@@ -216,6 +211,9 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     final left = _offer(SubscriptionPlan.monthly);
     final right = _offer(SubscriptionPlan.yearly);
     final leftIsBest = left.type.rank > right.type.rank;
+    // Both cards size their texts by the longer one.
+    final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
+    final periods = [_period(left), _period(right)];
     return PopScope(
       canPop: !_loading,
       child: Scaffold(
@@ -279,8 +277,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                         fontSize: 11.sp,
                         fontFamily: 'Inter',
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                     ),
                     SizedBox(height: 12.h),
                     Expanded(flex: 9, child: _featureCard()),
@@ -290,9 +287,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                         Expanded(
                           child: _planCard(
                             SubscriptionPlan.monthly,
-                            '${left.type.name}_plan'.tr,
+                            titles[0],
                             (left.price?.priceString ?? '--'),
-                            _period(left),
+                            periods[0],
+                            titles: titles,
+                            periods: periods,
                             best: leftIsBest,
                           ),
                         ),
@@ -325,9 +324,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                         Expanded(
                           child: _planCard(
                             SubscriptionPlan.yearly,
-                            '${right.type.name}_plan'.tr,
+                            titles[1],
                             (right.price?.priceString ?? '--'),
-                            _period(right),
+                            periods[1],
+                            titles: titles,
+                            periods: periods,
                             best: !leftIsBest,
                           ),
                         ),
@@ -386,15 +387,16 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                         Flexible(
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 10.w),
-                            child: Text(
-                              'cancel_anytime'.tr,
-                              style: TextStyle(
-                                color: AppPalette.textSecondary,
-                                fontSize: 11.sp,
-                                fontFamily: 'Inter',
+                            child: _fitted(
+                              Text(
+                                'cancel_anytime'.tr,
+                                style: TextStyle(
+                                  color: AppPalette.textSecondary,
+                                  fontSize: 11.sp,
+                                  fontFamily: 'Inter',
+                                ),
+                                maxLines: 1,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
@@ -502,7 +504,8 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
           SizedBox(width: 6.w),
           Flexible(
             child: Text(
-              'n_7_day_healthy_meal_plan'.tr,
+              'weekly_meal_plan_caps'.tr,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF00714D),
                 fontSize: 11.sp,
@@ -510,8 +513,6 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -583,22 +584,22 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          f.$1,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: _navy,
-            fontSize: 13.sp,
-            fontFamily: 'Plus Jakarta Sans',
-            fontWeight: FontWeight.w700,
+        _fitted(
+          Text(
+            f.$1,
+            maxLines: 1,
+            style: TextStyle(
+              color: _navy,
+              fontSize: 13.sp,
+              fontFamily: 'Plus Jakarta Sans',
+              fontWeight: FontWeight.w700,
+            ),
           ),
+          alignment: AlignmentDirectional.centerStart,
         ),
         SizedBox(height: 2.h),
         Text(
           f.$2,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: AppPalette.textSecondary,
             fontSize: 10.sp,
@@ -615,6 +616,8 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     String title,
     String price,
     String period, {
+    required List<String> titles,
+    required List<String> periods,
     bool best = false,
   }) {
     final sel = _plan == plan;
@@ -699,15 +702,16 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
               ],
             ),
             SizedBox(height: 6.h),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: const Color(0xFF374151),
-                fontSize: 13.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w700,
+            _fitted(
+              MatchedText(
+                title,
+                group: titles,
+                style: TextStyle(
+                  color: const Color(0xFF374151),
+                  fontSize: 13.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             SizedBox(
@@ -738,14 +742,15 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                       ),
               ),
             ),
-            Text(
-              period.isEmpty ? ' ' : period,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: const Color(0xFF9CA3AF),
-                fontSize: 11.sp,
-                fontFamily: 'Inter',
+            _fitted(
+              MatchedText(
+                period.isEmpty ? ' ' : period,
+                group: periods,
+                style: TextStyle(
+                  color: const Color(0xFF9CA3AF),
+                  fontSize: 11.sp,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
           ],
@@ -753,6 +758,12 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       ),
     );
   }
+
+  /// One line that shrinks to fit, so longer translations aren't cut off.
+  Widget _fitted(
+    Widget text, {
+    AlignmentGeometry alignment = Alignment.center,
+  }) => FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: text);
 
   Widget _link(String t, VoidCallback onTap) => GestureDetector(
     onTap: onTap,

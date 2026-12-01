@@ -318,7 +318,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                 ? InlineValueField(
                                     key: const ValueKey('h_cm'),
                                     value: hasHeight ? heightCm : null,
-                                    unit: 'cm',
+                                    unit: 'unit_cm'.tr,
                                     min: 120,
                                     max: 220,
                                     showEdit: true,
@@ -333,7 +333,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                         value: hasHeight
                                             ? curFt.toDouble()
                                             : null,
-                                        unit: 'ft',
+                                        unit: 'unit_ft'.tr,
                                         min: 3,
                                         max: 7,
                                         width: 44,
@@ -352,7 +352,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                         value: hasHeight
                                             ? curIn.toDouble()
                                             : null,
-                                        unit: 'in',
+                                        unit: 'unit_in'.tr,
                                         min: 0,
                                         max: 11,
                                         width: 52,
@@ -452,8 +452,8 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                   ),
                                 ),
                                 _buildUnitToggle(
-                                  leftLabel: 'kg',
-                                  rightLabel: 'lb',
+                                  leftLabel: 'unit_kg'.tr,
+                                  rightLabel: 'unit_lb'.tr,
                                   isLeftSelected: isKg,
                                   onToggle: (val) =>
                                       controller.toggleWeightUnit(val),
@@ -465,7 +465,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                 ? InlineValueField(
                                     key: const ValueKey('w_kg'),
                                     value: hasWeight ? weightKg : null,
-                                    unit: 'kg',
+                                    unit: 'unit_kg'.tr,
                                     decimals: 1,
                                     min: 30,
                                     max: 130,
@@ -479,7 +479,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                     value: hasWeight
                                         ? BMIService.kgToLbs(weightKg)
                                         : null,
-                                    unit: 'lb',
+                                    unit: 'unit_lb'.tr,
                                     decimals: 1,
                                     min: BMIService.kgToLbs(30),
                                     max: BMIService.kgToLbs(130),

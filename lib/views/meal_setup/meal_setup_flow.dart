@@ -191,6 +191,21 @@ abstract class MealSetupOptions {
     SetupOption('other', 'other'),
   ];
 
+  /// Languages whose cuisine names are too long for four chips in one line.
+  static const _longCuisineNames = {
+    'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pt', 'ru', 'sv', //
+  };
+
+  /// [cuisines] to offer in [language]: long-named ones leave out
+  /// Mediterranean, unless it is already the [selected] one.
+  static List<SetupOption> cuisinesFor(String? language, String? selected) => [
+    for (final option in cuisines)
+      if (option.key != 'mediterranean' ||
+          selected == option.key ||
+          !_longCuisineNames.contains(language))
+        option,
+  ];
+
   static const dislikes = [
     SetupOption('meat', 'ms_meat'),
     SetupOption('seafood', 'ms_seafood'),
@@ -209,12 +224,6 @@ abstract class MealSetupOptions {
     SetupOption('quick', 'ms_quick_meals'),
     SetupOption('home_cooked', 'ms_home_cooked'),
     SetupOption('no_preference', 'ms_no_preference'),
-  ];
-
-  static const budget = [
-    SetupOption('low', 'ms_budget_low'),
-    SetupOption('medium', 'ms_budget_medium'),
-    SetupOption('high', 'ms_budget_high'),
   ];
 
   static const sleep = [

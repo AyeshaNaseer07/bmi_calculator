@@ -648,7 +648,7 @@ class _HomeScreenState extends State<HomeScreen> {
               gradient: AppColors.ctaGradient,
               textStyle: TextStyle(
                 color: Colors.white,
-                fontSize: _fit(17).sp,
+                fontSize: _fit(12).sp,
                 fontFamily: 'Inter',
                 fontWeight: FontWeight.w800,
               ),

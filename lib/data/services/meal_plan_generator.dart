@@ -74,7 +74,6 @@ class MealPlanRequest {
   final String cuisine;
   final List<String> dislikes;
   final String cooking;
-  final String budget;
   final String sleep;
   final String water;
   final String mealTiming;
@@ -102,7 +101,6 @@ class MealPlanRequest {
     required this.cuisine,
     required this.dislikes,
     required this.cooking,
-    required this.budget,
     required this.sleep,
     required this.water,
     required this.mealTiming,
@@ -137,7 +135,6 @@ class MealPlanRequest {
     cuisine: cuisine,
     dislikes: dislikes,
     cooking: cooking,
-    budget: budget,
     sleep: sleep,
     water: water,
     mealTiming: mealTiming,
@@ -164,7 +161,7 @@ class MealPlanRequest {
     cuisine,
     (List.of(dislikes)..sort()).join(','),
     cooking,
-    budget,
+    '', // [_retiredSlot]
     sleep,
     water,
     mealTiming,
@@ -172,12 +169,21 @@ class MealPlanRequest {
     if (slots.length != 3) 'meals=${slots.join(',')}',
   ].join('|');
 
+  /// Position in [signature] of the budget answer setup no longer asks for.
+  static const int _retiredSlot = 12;
+
   bool matches(String saved) {
-    if (saved == signature) return true;
     final parts = saved.split('|');
     final skip = parts.first == 'v2' ? 3 : 2;
-    return parts.length > skip && parts.skip(skip).join('|') == signature;
+    return _sameAnswers(parts) ||
+        (parts.length > skip && _sameAnswers(parts.sublist(skip)));
   }
+
+  /// Plans saved with a budget answer still count as the same answers.
+  bool _sameAnswers(List<String> saved) =>
+      [for (int i = 0; i < saved.length; i++) i == _retiredSlot ? '' : saved[i]]
+          .join('|') ==
+      signature;
 }
 
 class MealPlanException implements Exception {

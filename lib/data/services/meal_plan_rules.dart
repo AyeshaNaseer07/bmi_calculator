@@ -131,18 +131,6 @@ class MealPlanRules {
           'If the notes name a cuisine or country, follow them.',
   };
 
-  String get budgetLine => switch (r.budget) {
-    'low' =>
-      'low: cheap local staples (lentils, chickpeas, beans, eggs, seasonal '
-          'vegetables, flour, chicken); nothing imported or specialty',
-    'medium' =>
-      'medium: everyday ingredients from a normal local market in $_where; '
-          'avoid foods that are imported or costly there (for example tofu, '
-          'turkey, quinoa, salmon, avocado or berries in South Asia)',
-    'high' => 'high: any ingredients sold in $_where',
-    _ => 'not specified: everyday local ingredients',
-  };
-
   String get timingLine {
     final times = r.slots
         .map((s) {

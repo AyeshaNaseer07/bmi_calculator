@@ -705,7 +705,7 @@ class GeminiMealPlanGenerator implements MealPlanGenerator {
       'BMI and nutrition app. Follow every rule in the request, in this '
       'order of priority: 1) allergies, diet type, religious food rules and '
       'medical rules; 2) the calorie target and meal split; 3) the user\'s '
-      'cuisine, country, budget, meal times and dislikes; '
+      'cuisine, country, meal times and dislikes; '
       '4) variety. Use dishes people really cook at home in the user\'s '
       'country, from ingredients sold in its ordinary markets. Never use an '
       'ingredient the user is allergic to or any food that commonly contains '
@@ -768,7 +768,6 @@ User profile:
 - Diet type: ${MealPlanRules.label(r.dietType)}
 - Preferred cuisine: ${rules.cuisineLine}
 - Foods the user does not eat (never use): ${list(r.dislikes, 'none')}
-- Budget: ${rules.budgetLine}
 - Sleep: ${MealPlanRules.label(r.sleep)}, water intake: ${MealPlanRules.label(r.water)}
 - Meal times: ${rules.timingLine}
 ${notes.isEmpty ? '' : '- User notes (follow them unless they break a safety rule): ${notes.length > 300 ? notes.substring(0, 300) : notes}\n'}

@@ -216,6 +216,4 @@ abstract class AppAssets {
       '$_mealSetupBase/ic_3d_diet_meals_per_day.webp';
   static const String msDietCookingPreference =
       '$_mealSetupBase/ic_3d_diet_cooking_preference.webp';
-  static const String msDietBudget =
-      '$_mealSetupBase/ic_3d_diet_budget_wallet.webp';
 }

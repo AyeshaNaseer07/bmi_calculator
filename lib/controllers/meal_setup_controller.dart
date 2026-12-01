@@ -49,7 +49,6 @@ class MealSetupController extends GetxController {
   final RxString otherDislikes = ''.obs;
   final RxnString mealsPerDay = RxnString();
   final RxnString cooking = RxnString();
-  final RxnString budget = RxnString();
 
   // ── Step 5: lifestyle ──
   final RxnString sleep = RxnString();
@@ -106,8 +105,7 @@ class MealSetupController extends GetxController {
       dietType.value != null &&
       cuisine.value != null &&
       dislikesValid &&
-      mealsPerDay.value != null &&
-      budget.value != null;
+      mealsPerDay.value != null;
 
   bool get lifestyleValid =>
       activity.value != null &&
@@ -280,7 +278,6 @@ class MealSetupController extends GetxController {
         if (otherDis.isNotEmpty) otherDis,
       ],
       cooking: cooking.value ?? '',
-      budget: budget.value ?? '',
       sleep: sleep.value ?? '',
       water: water.value ?? '',
       mealTiming: mealTiming.value ?? '',
@@ -327,7 +324,6 @@ class MealSetupController extends GetxController {
     'otherDislikes': otherDislikes.value,
     'mealsPerDay': mealsPerDay.value,
     'cooking': cooking.value,
-    'budget': budget.value,
     'sleep': sleep.value,
     'water': water.value,
     'mealTiming': mealTiming.value,
@@ -366,7 +362,6 @@ class MealSetupController extends GetxController {
     // "None" was removed; it always meant the standard three meals.
     mealsPerDay.value = meals == 'none' ? '3' : meals;
     cooking.value = j['cooking'] as String?;
-    budget.value = j['budget'] as String?;
     sleep.value = j['sleep'] as String?;
     water.value = j['water'] as String?;
     mealTiming.value = j['mealTiming'] as String?;
