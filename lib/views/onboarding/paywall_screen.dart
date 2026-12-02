@@ -461,46 +461,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             shadowOffset: Offset.zero,
                           ),
                         ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
-                          child: Container(
-                            width: 28.w,
-                            height: 28.w,
-                            decoration: BoxDecoration(
-                              color: AppPalette.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _ringBorder,
-                                width: 1.2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0x1A33D2AB),
-                                  blurRadius: 6,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 3.w),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'or_caps'.tr,
-                                    style: TextStyle(
-                                      color: _green,
-                                      fontSize: 9.sp,
-                                      fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    maxLines: 1,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        SizedBox(width: 15.w),
                         Expanded(
                           child: _buildPlanCard(
                             plan: SubscriptionPlan.yearly,

@@ -299,32 +299,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                             best: leftIsBest,
                           ),
                         ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w),
-                          child: Container(
-                            width: 24.w,
-                            height: 24.w,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: AppPalette.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: _ringBorder, width: 1),
-                            ),
-                            padding: EdgeInsets.symmetric(horizontal: 3.w),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'or_caps'.tr,
-                                style: TextStyle(
-                                  color: AppPalette.textSecondary,
-                                  fontSize: 8.sp,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                        ),
+                        SizedBox(width: 15.w),
                         Expanded(
                           child: _planCard(
                             SubscriptionPlan.yearly,
