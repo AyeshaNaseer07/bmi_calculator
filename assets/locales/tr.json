@@ -983,5 +983,14 @@
   "purchase_pending_message": "Satın alma işleminiz onay bekliyor. Onaylandığında Premium açılacak.",
   "purchase_failed_title": "Satın alma başarısız",
   "purchase_failed_message": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-  "restore_failed_message": "App Store'a ulaşılamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin."
+  "restore_failed_message": "App Store'a ulaşılamadı. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+  "home_meal_plan_title": "VKİ'ni Koru",
+  "your_health_profile": "Sağlık Profilin",
+  "view_your_meal_plan": "Yemek Planını Gör",
+  "meal_plan_based_on_profile": "VKİ'ne, aktivitene ve hedeflerine göre.",
+  "bmi_in_normal_range": "VKİ'n normal aralıkta!",
+  "bmi_in_underweight_range": "VKİ'n zayıf aralıkta!",
+  "bmi_in_obese_range": "VKİ'n obez aralıkta!",
+  "bmi_in_overweight_range": "VKİ'n fazla kilolu aralıkta!",
+  "unlock_personalized_meals": "Kişisel Öğün"
 }

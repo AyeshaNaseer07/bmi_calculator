@@ -983,5 +983,14 @@
   "purchase_pending_message": "Tu compra está pendiente de aprobación. Premium se desbloqueará cuando se apruebe.",
   "purchase_failed_title": "La compra falló",
   "purchase_failed_message": "Algo salió mal. Inténtalo de nuevo.",
-  "restore_failed_message": "No se pudo conectar con la App Store. Revisa tu conexión e inténtalo de nuevo."
+  "restore_failed_message": "No se pudo conectar con la App Store. Revisa tu conexión e inténtalo de nuevo.",
+  "home_meal_plan_title": "Mantén tu IMC",
+  "your_health_profile": "Tu perfil de salud",
+  "view_your_meal_plan": "Ver tu plan de comidas",
+  "meal_plan_based_on_profile": "Según tu IMC, actividad y objetivos.",
+  "bmi_in_normal_range": "¡Tu IMC está en el rango normal!",
+  "bmi_in_underweight_range": "¡Tu IMC está en el rango de bajo peso!",
+  "bmi_in_obese_range": "¡Tu IMC está en el rango de obesidad!",
+  "bmi_in_overweight_range": "¡Tu IMC está en el rango de sobrepeso!",
+  "unlock_personalized_meals": "Comida personalizada"
 }

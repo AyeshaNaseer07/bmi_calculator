@@ -983,5 +983,14 @@
   "purchase_pending_message": "Ditt köp väntar på godkännande. Premium låses upp när det har godkänts.",
   "purchase_failed_title": "Köpet misslyckades",
   "purchase_failed_message": "Något gick fel. Försök igen.",
-  "restore_failed_message": "Kunde inte nå App Store. Kontrollera din anslutning och försök igen."
+  "restore_failed_message": "Kunde inte nå App Store. Kontrollera din anslutning och försök igen.",
+  "home_meal_plan_title": "Behåll ditt BMI",
+  "your_health_profile": "Din hälsoprofil",
+  "view_your_meal_plan": "Visa din måltidsplan",
+  "meal_plan_based_on_profile": "Baserat på ditt BMI, aktivitet och mål.",
+  "bmi_in_normal_range": "Ditt BMI ligger inom normalintervallet!",
+  "bmi_in_underweight_range": "Ditt BMI ligger inom undervikt!",
+  "bmi_in_obese_range": "Ditt BMI ligger inom fetma!",
+  "bmi_in_overweight_range": "Ditt BMI ligger inom övervikt!",
+  "unlock_personalized_meals": "Personlig måltid"
 }

@@ -130,10 +130,19 @@ class BMIApp extends StatelessWidget {
             );
 
             final mq = MediaQuery.of(context);
+            // Android lets users push the system font size far past what the
+            // layouts are built for; cap it so text doesn't overflow.
+            final scaled = mq.copyWith(
+              textScaler: mq.textScaler.clamp(
+                minScaleFactor: 0.9,
+                maxScaleFactor: 1.3,
+              ),
+            );
+            content = MediaQuery(data: scaled, child: content);
             if (_isTabletScreen(mq.size)) {
               final double contentWidth = _contentWidthFor(mq.size);
               content = MediaQuery(
-                data: mq.copyWith(size: Size(contentWidth, mq.size.height)),
+                data: scaled.copyWith(size: Size(contentWidth, mq.size.height)),
                 child: content,
               );
               content = ColoredBox(

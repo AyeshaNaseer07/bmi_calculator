@@ -983,5 +983,14 @@
   "purchase_pending_message": "Je aankoop wacht op goedkeuring. Premium wordt ontgrendeld zodra deze is goedgekeurd.",
   "purchase_failed_title": "Aankoop mislukt",
   "purchase_failed_message": "Er is iets misgegaan. Probeer het opnieuw.",
-  "restore_failed_message": "Kan de App Store niet bereiken. Controleer je verbinding en probeer het opnieuw."
+  "restore_failed_message": "Kan de App Store niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+  "home_meal_plan_title": "Behoud je BMI",
+  "your_health_profile": "Jouw gezondheidsprofiel",
+  "view_your_meal_plan": "Bekijk je maaltijdplan",
+  "meal_plan_based_on_profile": "Op basis van je BMI, activiteit en doelen.",
+  "bmi_in_normal_range": "Je BMI valt binnen het normale bereik!",
+  "bmi_in_underweight_range": "Je BMI valt in het ondergewichtbereik!",
+  "bmi_in_obese_range": "Je BMI valt in het obesitasbereik!",
+  "bmi_in_overweight_range": "Je BMI valt in het overgewichtbereik!",
+  "unlock_personalized_meals": "Persoonlijke maaltijd"
 }

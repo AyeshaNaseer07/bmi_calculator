@@ -983,5 +983,14 @@
   "purchase_pending_message": "Покупка ожидает одобрения. Premium откроется после одобрения.",
   "purchase_failed_title": "Ошибка покупки",
   "purchase_failed_message": "Что-то пошло не так. Попробуйте ещё раз.",
-  "restore_failed_message": "Не удалось подключиться к App Store. Проверьте соединение и попробуйте снова."
+  "restore_failed_message": "Не удалось подключиться к App Store. Проверьте соединение и попробуйте снова.",
+  "home_meal_plan_title": "Поддерживайте свой ИМТ",
+  "your_health_profile": "Ваш профиль здоровья",
+  "view_your_meal_plan": "Открыть план питания",
+  "meal_plan_based_on_profile": "С учётом вашего ИМТ, активности и целей.",
+  "bmi_in_normal_range": "Ваш ИМТ в пределах нормы!",
+  "bmi_in_underweight_range": "Ваш ИМТ в диапазоне недостаточного веса!",
+  "bmi_in_obese_range": "Ваш ИМТ в диапазоне ожирения!",
+  "bmi_in_overweight_range": "Ваш ИМТ в диапазоне избыточного веса!",
+  "unlock_personalized_meals": "Персональное блюдо"
 }

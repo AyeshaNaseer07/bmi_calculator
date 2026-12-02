@@ -7,11 +7,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/utils/responsive.dart';
 
-/// The same left-to-right teal-to-blue fill as [AppAssets.btnRectangle].
-const LinearGradient _kBtnRectangleGradient = LinearGradient(
-  colors: [Color(0xFF33D3AB), Color(0xFF128ADB)],
-);
-
 class CustomGradientButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -30,6 +25,7 @@ class CustomGradientButton extends StatelessWidget {
   final bool alignTrailingToEnd;
   final bool alignLeadingToStart;
   final EdgeInsetsGeometry? contentPadding;
+  final bool centerBesideTrailing;
 
   const CustomGradientButton({
     super.key,
@@ -50,6 +46,7 @@ class CustomGradientButton extends StatelessWidget {
     this.alignTrailingToEnd = true,
     this.alignLeadingToStart = false,
     this.contentPadding,
+    this.centerBesideTrailing = false,
   });
 
   Widget _buildButtonChild({required TextStyle effectiveTextStyle}) {
@@ -61,6 +58,46 @@ class CustomGradientButton extends StatelessWidget {
         contentPadding ??
         EdgeInsets.symmetric(horizontal: shouldAlignEnds ? 20.w : 16.w);
 
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (leadingIcon != null) ...[leadingIcon!, SizedBox(width: 8.w)],
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              softWrap: false,
+              style: effectiveTextStyle.copyWith(
+                fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 5.sp,
+                height: leadingIcon != null ? 1.0 : null,
+                leadingDistribution: leadingIcon != null
+                    ? TextLeadingDistribution.even
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (shouldAlignEnds && centerBesideTrailing && trailingIcon != null) {
+      return Padding(
+        padding: effectivePadding,
+        child: Row(
+          children: [
+            Expanded(child: Center(child: content)),
+            SizedBox(width: 8.w),
+            trailingIcon!,
+          ],
+        ),
+      );
+    }
+
     if (shouldAlignEnds) {
       return Padding(
         padding: effectivePadding,
@@ -70,28 +107,7 @@ class CustomGradientButton extends StatelessWidget {
             Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 36.w),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (leadingIcon != null) ...[
-                      leadingIcon!,
-                      SizedBox(width: 8.w),
-                    ],
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          text,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: effectiveTextStyle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: content,
               ),
             ),
             if (trailingIcon != null)
@@ -117,7 +133,9 @@ class CustomGradientButton extends StatelessWidget {
                 text,
                 maxLines: 1,
                 softWrap: false,
-                style: effectiveTextStyle,
+                style: effectiveTextStyle.copyWith(
+                  fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 3.sp,
+                ),
               ),
             ),
           ),
@@ -173,7 +191,7 @@ class CustomGradientButton extends StatelessWidget {
           image == AppAssets.btnRectangle &&
           isTablet(context);
       final effectiveGradient = useImageGradient
-          ? _kBtnRectangleGradient
+          ? AppColors.ctaGradient
           : gradient;
       buttonContent = Container(
         height: effectiveHeight,

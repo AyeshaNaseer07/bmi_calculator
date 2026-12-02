@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../core/constants/app_assets.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/responsive.dart';
 
 const Color _kActiveNavColor = Color(0xFF2EC4B6);
+const List<String> _addCircleLayers = ['oo', 'o11', 'o12', 'o13'];
 
 class MainBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -25,6 +27,8 @@ class MainBottomNavBar extends StatelessWidget {
     final tablet = isTablet(context);
     return Container(
       color: AppPalette.surface,
+      // Keep the bar clear of the Android 3-button / gesture navigation bar.
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       child: SizedBox(
         height: 74.h,
         child: Stack(
@@ -96,16 +100,32 @@ class MainBottomNavBar extends StatelessWidget {
 
             // Raised center "+" button
             Positioned(
-              top: -15,
+              top: -28,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onAddTap,
-                child: ClipOval(
-                  child: Image.asset(
-                    AppAssets.navAdd,
-                    fit: BoxFit.cover,
-                    width: 52.w,
-                    height: 52.h,
+                child: Lottie.asset(
+                  AppAssets.navAddLottie,
+                  width: 76.w,
+                  height: 76.w,
+                  fit: BoxFit.contain,
+                  repeat: true,
+                  delegates: LottieDelegates(
+                    values: [
+                      for (final layer in _addCircleLayers)
+                        ValueDelegate.color([
+                          layer,
+                          '**',
+                        ], value: _kActiveNavColor),
+                    ],
+                  ),
+                  errorBuilder: (_, _, _) => ClipOval(
+                    child: Image.asset(
+                      AppAssets.navAdd,
+                      fit: BoxFit.cover,
+                      width: 52.w,
+                      height: 52.w,
+                    ),
                   ),
                 ),
               ),

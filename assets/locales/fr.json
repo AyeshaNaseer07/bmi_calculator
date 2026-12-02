@@ -983,5 +983,14 @@
   "purchase_pending_message": "Votre achat est en attente d'approbation. Premium sera débloqué une fois approuvé.",
   "purchase_failed_title": "Échec de l'achat",
   "purchase_failed_message": "Une erreur s'est produite. Veuillez réessayer.",
-  "restore_failed_message": "Impossible de joindre l'App Store. Vérifiez votre connexion et réessayez."
+  "restore_failed_message": "Impossible de joindre l'App Store. Vérifiez votre connexion et réessayez.",
+  "home_meal_plan_title": "Maintenez votre IMC",
+  "your_health_profile": "Votre profil santé",
+  "view_your_meal_plan": "Voir votre plan de repas",
+  "meal_plan_based_on_profile": "Selon votre IMC, activité et objectifs.",
+  "bmi_in_normal_range": "Votre IMC se situe dans la plage normale !",
+  "bmi_in_underweight_range": "Votre IMC se situe dans la plage d'insuffisance pondérale !",
+  "bmi_in_obese_range": "Votre IMC se situe dans la plage d'obésité !",
+  "bmi_in_overweight_range": "Votre IMC se situe dans la plage de surpoids !",
+  "unlock_personalized_meals": "Repas personnalisé"
 }

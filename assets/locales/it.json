@@ -983,5 +983,14 @@
   "purchase_pending_message": "Il tuo acquisto è in attesa di approvazione. Premium verrà sbloccato una volta approvato.",
   "purchase_failed_title": "Acquisto non riuscito",
   "purchase_failed_message": "Qualcosa è andato storto. Riprova.",
-  "restore_failed_message": "Impossibile raggiungere l'App Store. Controlla la connessione e riprova."
+  "restore_failed_message": "Impossibile raggiungere l'App Store. Controlla la connessione e riprova.",
+  "home_meal_plan_title": "Mantieni il tuo BMI",
+  "your_health_profile": "Il tuo profilo salute",
+  "view_your_meal_plan": "Vedi il tuo piano pasti",
+  "meal_plan_based_on_profile": "In base a BMI, attività e obiettivi.",
+  "bmi_in_normal_range": "Il tuo BMI è nella norma!",
+  "bmi_in_underweight_range": "Il tuo BMI è nella fascia di sottopeso!",
+  "bmi_in_obese_range": "Il tuo BMI è nella fascia di obesità!",
+  "bmi_in_overweight_range": "Il tuo BMI è nella fascia di sovrappeso!",
+  "unlock_personalized_meals": "Pasto personalizzato"
 }

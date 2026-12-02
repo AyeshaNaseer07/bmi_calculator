@@ -983,5 +983,14 @@
   "purchase_pending_message": "購入は承認待ちです。承認されるとプレミアムが有効になります。",
   "purchase_failed_title": "購入に失敗しました",
   "purchase_failed_message": "問題が発生しました。もう一度お試しください。",
-  "restore_failed_message": "App Storeに接続できませんでした。接続を確認して、もう一度お試しください。"
+  "restore_failed_message": "App Storeに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "home_meal_plan_title": "BMIをキープ",
+  "your_health_profile": "あなたの健康プロフィール",
+  "view_your_meal_plan": "食事プランを見る",
+  "meal_plan_based_on_profile": "BMI・活動量・目標に基づいています。",
+  "bmi_in_normal_range": "BMIは標準の範囲です！",
+  "bmi_in_underweight_range": "BMIは低体重の範囲です！",
+  "bmi_in_obese_range": "BMIは肥満の範囲です！",
+  "bmi_in_overweight_range": "BMIは過体重の範囲です！",
+  "unlock_personalized_meals": "あなた専用の食事"
 }

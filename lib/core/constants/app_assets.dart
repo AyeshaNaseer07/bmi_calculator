@@ -8,6 +8,8 @@ abstract class AppAssets {
   static const String premiumLottie = '$_lottiesBase/premium_lottie.json';
   static const String foodCompleteLottie = '$_lottiesBase/food_complete.json';
   static const String statsLottie = '$_lottiesBase/stats.json';
+  static const String navAddLottie = '$_lottiesBase/bmi_home.json';
+  static const String forwardArrowLottie = '$_lottiesBase/forward_arrow.json';
   static const String weightTrackingLottie =
       '$_lottiesBase/weight_tracking.json';
 
@@ -20,6 +22,15 @@ abstract class AppAssets {
   static const String weekPro = '$_imagesBase/week_pro.webp';
   static const String wreathLeft = '$_imagesBase/wreath_left.webp';
   static const String wreathRight = '$_imagesBase/wreath_right.webp';
+  // ── Home dashboard (SVG icons) ──
+  static const String _dashIcons = 'assets/icons';
+  static const String dashMeal = '$_dashIcons/ic_meal_utensils.svg';
+  static const String dashProfile = '$_dashIcons/ic_profile_outline.svg';
+  static const String dashAge = '$_dashIcons/ic_stat_age.svg';
+  static const String dashGender = '$_dashIcons/ic_stat_gender.svg';
+  static const String dashWeight = '$_dashIcons/ic_stat_weight.svg';
+  static const String dashHeight = '$_dashIcons/ic_stat_height.svg';
+
   static const String homeAvatar = '$_imagesBase/home_img.webp';
   static const String homeAvatarDefault = '$_imagesBase/home_avatar.webp';
   static const String homeMale = '$_imagesBase/home_male.webp';
@@ -101,6 +112,7 @@ abstract class AppAssets {
   static const String up = '$_imagesBase/up.webp';
   static const String historyCalander = '$_imagesBase/calander_history.webp';
   static const String historyRestart = '$_imagesBase/history_restart.webp';
+  static const String crownWhite = '$_imagesBase/white_crown.webp';
   static const String premiumCrown = '$_imagesBase/premium_crown.webp';
   static const String mealProtein = '$_imagesBase/meal_protein.webp';
   static const String categoryCross = '$_imagesBase/category_cross.webp';

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/constants/app_assets.dart';
 import 'custom_gradient_button.dart';
 import '../../core/utils/rtl.dart';
+import 'cta_arrow_lottie.dart';
 
 class AnimatedCtaButton extends StatefulWidget {
   final String text;
@@ -23,6 +24,7 @@ class AnimatedCtaButton extends StatefulWidget {
   final Gradient? gradient;
   final bool alignTrailingToEnd;
   final EdgeInsetsGeometry? contentPadding;
+  final bool centerBesideTrailing;
 
   const AnimatedCtaButton({
     super.key,
@@ -42,6 +44,7 @@ class AnimatedCtaButton extends StatefulWidget {
     this.gradient,
     this.alignTrailingToEnd = true,
     this.contentPadding,
+    this.centerBesideTrailing = false,
   });
 
   @override
@@ -107,18 +110,30 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
   @override
   void didUpdateWidget(covariant AnimatedCtaButton oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isLoading != oldWidget.isLoading) {
-      if (widget.isLoading) {
-        _pulseController.stop();
-        _shimmerController.stop();
-      } else {
-        if (widget.enablePulse && !_pulseController.isAnimating) {
-          _pulseController.repeat(reverse: true);
-        }
-        if (widget.enableShimmer && !_shimmerController.isAnimating) {
-          _shimmerController.repeat();
-        }
-      }
+    if (widget.isLoading != oldWidget.isLoading ||
+        widget.enablePulse != oldWidget.enablePulse ||
+        widget.enableShimmer != oldWidget.enableShimmer) {
+      _syncAnimations();
+    }
+  }
+
+  void _syncAnimations() {
+    final pulse = widget.enablePulse && !widget.isLoading;
+    if (pulse && !_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    } else if (!pulse) {
+      _pulseController
+        ..stop()
+        ..value = 0;
+    }
+
+    final shimmer = widget.enableShimmer && !widget.isLoading;
+    if (shimmer && !_shimmerController.isAnimating) {
+      _shimmerController.repeat();
+    } else if (!shimmer) {
+      _shimmerController
+        ..stop()
+        ..value = 0;
     }
   }
 
@@ -134,10 +149,10 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
     final effectiveBorderRadius =
         widget.borderRadius ?? BorderRadius.circular(12.r);
 
-    // Build trailing icon with optional animated directional nudge
     Widget? effectiveTrailing = widget.trailingIcon;
     if (widget.enableArrowNudge &&
         widget.trailingIcon != null &&
+        widget.trailingIcon is! CtaArrowLottie &&
         !widget.isLoading) {
       effectiveTrailing = AnimatedBuilder(
         animation: _arrowOffsetAnimation,
@@ -205,7 +220,6 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
               ),
               child: Stack(
                 children: [
-                  // While loading, the loader replaces the text and taps are off.
                   CustomGradientButton(
                     text: widget.isLoading ? '' : widget.text,
                     onPressed: widget.isLoading ? null : widget.onPressed,
@@ -220,6 +234,7 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
                     textStyle: widget.textStyle,
                     alignTrailingToEnd: widget.alignTrailingToEnd,
                     contentPadding: widget.contentPadding,
+                    centerBesideTrailing: widget.centerBesideTrailing,
                   ),
                   if (widget.enableShimmer && !widget.isLoading)
                     Positioned.fill(

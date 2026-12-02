@@ -983,5 +983,14 @@
   "purchase_pending_message": "您的购买正在等待批准。批准后将解锁高级会员。",
   "purchase_failed_title": "购买失败",
   "purchase_failed_message": "出了点问题，请重试。",
-  "restore_failed_message": "无法连接 App Store。请检查网络连接后重试。"
+  "restore_failed_message": "无法连接 App Store。请检查网络连接后重试。",
+  "home_meal_plan_title": "保持你的 BMI",
+  "your_health_profile": "您的健康档案",
+  "view_your_meal_plan": "查看膳食计划",
+  "meal_plan_based_on_profile": "根据您的 BMI、活动量和目标制定。",
+  "bmi_in_normal_range": "您的 BMI 处于正常范围！",
+  "bmi_in_underweight_range": "您的 BMI 处于偏瘦范围！",
+  "bmi_in_obese_range": "您的 BMI 处于肥胖范围！",
+  "bmi_in_overweight_range": "您的 BMI 处于超重范围！",
+  "unlock_personalized_meals": "个性化餐食"
 }

@@ -16,6 +16,7 @@ export 'meal_screens.dart';
 class EatBalancedMealsScreen extends StatelessWidget {
   const EatBalancedMealsScreen({super.key});
 
+  static void openMealPlan() => _openMealPlan();
   static void _openMealPlan() {
     if (Get.find<AppController>().isPremium.value) {
       Get.to(() => const DailyMealPlanScreen());

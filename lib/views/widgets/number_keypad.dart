@@ -47,7 +47,6 @@ class NumberKeypadBinding {
       defaultTargetPlatform == TargetPlatform.iOS ||
       defaultTargetPlatform == TargetPlatform.android;
 
-  /// For the field's `keyboardType`: none while the app keypad types instead.
   TextInputType get keyboardType => isEnabled
       ? TextInputType.none
       : TextInputType.numberWithOptions(decimal: allowDecimal);
@@ -70,7 +69,6 @@ class NumberKeypadBinding {
 
   void _show() {
     numberKeypadTarget.value = _target;
-    // Once the keypad has taken its space, bring the field into view.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = focus.context;
       if (context == null || !context.mounted || !focus.hasFocus) return;
@@ -94,7 +92,6 @@ class NumberKeypadBinding {
       ? value.selection
       : TextSelection.collapsed(offset: value.text.length);
 
-  /// Keypad key: types at the cursor (replacing any selection).
   void _insert(String key) {
     final value = controller.value;
     final sel = _selection(value);
@@ -122,7 +119,6 @@ class NumberKeypadBinding {
 
   void dispose() {
     focus.removeListener(_onFocusChange);
-    // Deferred: listeners can't rebuild while the tree is being torn down.
     WidgetsBinding.instance.addPostFrameCallback((_) => _hide());
   }
 }
@@ -135,7 +131,9 @@ class NumberKeypadHost extends StatelessWidget {
     return ValueListenableBuilder<NumberKeypadTarget?>(
       valueListenable: numberKeypadTarget,
       builder: (context, target, _) {
-        if (target == null) return const SizedBox.shrink();
+        if (target == null) {
+          return SizedBox(height: MediaQuery.paddingOf(context).bottom);
+        }
         final keypad = TextFieldTapRegion(child: _NumberKeypad(target: target));
         if (defaultTargetPlatform != TargetPlatform.android) return keypad;
         return PopScope(

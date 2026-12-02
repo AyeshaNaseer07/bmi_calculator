@@ -983,5 +983,14 @@
   "purchase_pending_message": "구매가 승인 대기 중입니다. 승인되면 프리미엄이 잠금 해제됩니다.",
   "purchase_failed_title": "구매 실패",
   "purchase_failed_message": "문제가 발생했습니다. 다시 시도해 주세요.",
-  "restore_failed_message": "App Store에 연결할 수 없습니다. 연결을 확인한 후 다시 시도해 주세요."
+  "restore_failed_message": "App Store에 연결할 수 없습니다. 연결을 확인한 후 다시 시도해 주세요.",
+  "home_meal_plan_title": "BMI 유지하기",
+  "your_health_profile": "나의 건강 프로필",
+  "view_your_meal_plan": "식단 플랜 보기",
+  "meal_plan_based_on_profile": "BMI, 활동량, 목표를 바탕으로 해요.",
+  "bmi_in_normal_range": "BMI가 정상 범위예요!",
+  "bmi_in_underweight_range": "BMI가 저체중 범위예요!",
+  "bmi_in_obese_range": "BMI가 비만 범위예요!",
+  "bmi_in_overweight_range": "BMI가 과체중 범위예요!",
+  "unlock_personalized_meals": "맞춤 식단"
 }

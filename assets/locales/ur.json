@@ -983,5 +983,14 @@
   "purchase_pending_message": "آپ کی خریداری منظوری کی منتظر ہے۔ منظوری کے بعد پریمیم کھل جائے گا۔",
   "purchase_failed_title": "خریداری ناکام",
   "purchase_failed_message": "کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔",
-  "restore_failed_message": "ایپ اسٹور سے رابطہ نہیں ہو سکا۔ براہ کرم اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔"
+  "restore_failed_message": "ایپ اسٹور سے رابطہ نہیں ہو سکا۔ براہ کرم اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔",
+  "home_meal_plan_title": "اپنا BMI برقرار رکھیں",
+  "your_health_profile": "آپ کی صحت پروفائل",
+  "view_your_meal_plan": "اپنا کھانے کا منصوبہ دیکھیں",
+  "meal_plan_based_on_profile": "آپ کے BMI، سرگرمی اور اہداف کی بنیاد پر۔",
+  "bmi_in_normal_range": "آپ کا BMI نارمل رینج میں ہے!",
+  "bmi_in_underweight_range": "آپ کا BMI کم وزن کی رینج میں ہے!",
+  "bmi_in_obese_range": "آپ کا BMI موٹاپے کی رینج میں ہے!",
+  "bmi_in_overweight_range": "آپ کا BMI زیادہ وزن کی رینج میں ہے!",
+  "unlock_personalized_meals": "آپ کے لیے کھانا"
 }

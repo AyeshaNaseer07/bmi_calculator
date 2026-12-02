@@ -144,7 +144,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Positioned(
                   left: 24.w,
                   right: 24.w,
-                  bottom: 20.h,
+                  bottom: 10.h,
                   child: SafeArea(
                     top: false,
                     child: Column(
@@ -392,8 +392,6 @@ class _AnimatedGradientNextButtonState
     return AnimatedCtaButton(
       text: 'next'.tr,
       backgroundImage: AppAssets.btnRectangle,
-      // iPad: fully rounded like the other buttons in the app (a fixed .r
-      // radius looks square on the taller tablet button).
       borderRadius: BorderRadius.circular(isTablet(context) ? 999 : 12.r),
       trailingIcon: MirrorOnRtl(
         child: Image.asset(

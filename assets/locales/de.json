@@ -983,5 +983,14 @@
   "purchase_pending_message": "Dein Kauf wartet auf Genehmigung. Premium wird freigeschaltet, sobald er genehmigt ist.",
   "purchase_failed_title": "Kauf fehlgeschlagen",
   "purchase_failed_message": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-  "restore_failed_message": "Der App Store ist nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut."
+  "restore_failed_message": "Der App Store ist nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut.",
+  "home_meal_plan_title": "Halte deinen BMI",
+  "your_health_profile": "Dein Gesundheitsprofil",
+  "view_your_meal_plan": "Ernährungsplan ansehen",
+  "meal_plan_based_on_profile": "Basierend auf BMI, Aktivität und Zielen.",
+  "bmi_in_normal_range": "Dein BMI liegt im Normalbereich!",
+  "bmi_in_underweight_range": "Dein BMI liegt im Untergewichtsbereich!",
+  "bmi_in_obese_range": "Dein BMI liegt im Adipositasbereich!",
+  "bmi_in_overweight_range": "Dein BMI liegt im Übergewichtsbereich!",
+  "unlock_personalized_meals": "Persönliche Mahlzeit"
 }

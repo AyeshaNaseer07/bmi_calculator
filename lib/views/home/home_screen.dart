@@ -3,8 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../controllers/app_controller.dart';
@@ -19,13 +19,15 @@ import '../../data/services/quick_actions_service.dart';
 import '../../notifications/notification_service.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/app_background.dart';
-import '../insights/bmi_insight_screen.dart';
+import '../insights/nutrition_screens.dart';
 import '../widgets/bmi_gauge_widget.dart';
 import '../widgets/custom_card.dart';
+import '../widgets/animated_cta_button.dart';
 import '../widgets/custom_gradient_button.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/rtl.dart';
 import '../../core/utils/responsive.dart';
+import '../widgets/cta_arrow_lottie.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -57,12 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         body: Stack(
           children: [
-            Positioned(
-              top: isTablet(context)
-                  ? 10.h + MediaQuery.paddingOf(context).top - 44.h
-                  : 10.h,
-              left: 0,
-              right: 0,
+            Positioned.fill(
               child: IgnorePointer(
                 child: Obx(() {
                   final latestRecord = bmiController.latestRecord.value;
@@ -103,11 +100,45 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: art,
                     );
                   }
-                  return MirrorOnRtl(
+                  Widget artBox() => MirrorOnRtl(
                     child: Align(
                       alignment: Alignment.topRight,
                       child: SizedBox(width: 375.w, child: art),
                     ),
+                  );
+
+                  final artTop = isTablet(context)
+                      ? 10.h + MediaQuery.paddingOf(context).top - 44.h
+                      : MediaQuery.paddingOf(context).top;
+                  final gap = math.max(0.0, artTop);
+                  return Stack(
+                    children: [
+                      if (gap > 0)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: gap + 1,
+                          child: ClipRect(
+                            child: OverflowBox(
+                              alignment: Alignment.topCenter,
+                              maxHeight: double.infinity,
+                              child: Transform.scale(
+                                alignment: Alignment.topCenter,
+                                scaleX: 1,
+                                scaleY: (gap + 1) / 2,
+                                child: artBox(),
+                              ),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: artTop,
+                        child: artBox(),
+                      ),
+                    ],
                   );
                 }),
               ),
@@ -115,8 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // Main Screen Content
             SafeArea(
-              // Both the empty and the calculated state: normal phones keep
-              // the fill layout, short ones (iPhone SE) scroll.
               child: ScrollOnShortPhones(
                 child: Column(
                   children: [
@@ -126,13 +155,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: 4.h),
-                          _buildTopBar(),
+                          Transform.translate(
+                            offset: Offset(0, -8.h),
+                            child: _buildTopBar(),
+                          ),
                           SizedBox(height: 28.h),
                           Obx(() {
                             final hasData = bmiController.bmiHistory.isNotEmpty;
-                            return _buildGreeting(hasData, profileController);
+                            return _buildGreeting(
+                              hasData,
+                              profileController,
+                              bmiController.latestRecord.value?.category,
+                            );
                           }),
-                          SizedBox(height: 20.h),
                         ],
                       ),
                     ),
@@ -147,18 +182,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           final isPremium =
                               Get.find<AppController>().isPremium.value;
                           return Padding(
-                            // Bottom clears the nav bar's raised + button.
                             padding: EdgeInsets.fromLTRB(
                               18.w,
-                              2.h,
+                              24.h,
                               18.w,
-                              // Premium: extra room so the centred card sits
-                              // above the nav bar's overlap, not on it.
                               isPremium ? 145.h : 24.h,
                             ),
                             child: Column(
-                              // Premium users have no ads card below, so centre
-                              // the BMI card in the free space.
                               mainAxisAlignment: isPremium
                                   ? MainAxisAlignment.center
                                   : MainAxisAlignment.start,
@@ -169,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: SizedBox(
                                       width:
                                           MediaQuery.of(context).size.width -
-                                          36.w,
+                                          -100.w,
                                       child: _buildEmptyBmiCard(),
                                     ),
                                   ),
@@ -183,48 +213,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
                         }
 
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            left: 18.w,
-                            right: 18.w,
-                            top: 2.h,
-                            bottom: 6.h,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Main BMI Card
-                              _buildActiveBmiCard(latest),
-                              SizedBox(height: 8.h),
-
-                              // Quick Parameters Pills (Weight, Height, Age, Gender)
-                              _buildParameterPills(latest, bmiController),
-                              SizedBox(height: 8.h),
-
-                              // BMI Categories Row (scales down to fit if space is tight)
-                              // Heading sits outside the scaled-down block so it
-                              // stays on the page's left edge on iPad.
-                              _buildCategoriesHeading(),
-                              SizedBox(height: 10.h),
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.topCenter,
-                                    child: SizedBox(
-                                      width:
-                                          MediaQuery.of(context).size.width -
-                                          36.w,
-                                      child: _buildBmiCategories(
-                                        latest.category,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        final profile = profileController.userProfile.value;
+                        return SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(18.w, 2.h, 18.w, 14.h),
+                          child: _buildDashboard(latest, profile),
                         );
                       }),
                     ),
@@ -240,84 +233,101 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildTopBar() {
     final ProfileController profileController = Get.find<ProfileController>();
+    final size = 40.w;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Get.toNamed(AppRoutes.profile),
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            alignment: AlignmentDirectional.centerStart,
+        Semantics(
+          button: true,
+          label: 'profile'.tr,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Get.toNamed(AppRoutes.profile),
             child: Obx(() {
               final imgPath = profileController.profileImagePath.value;
-              if (imgPath != null) {
-                return ClipOval(
-                  child: Image.file(
-                    File(imgPath),
-                    width: 34.w,
-                    height: 34.w,
-                    fit: BoxFit.cover,
-                  ),
-                );
-              }
-              return Image.asset(
-                AppAssets.profileIcon,
-                width: 38.w,
-                height: 38.w,
-                fit: BoxFit.contain,
+              return Container(
+                width: size,
+                height: size,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFD9F5EC),
+                ),
+                child: imgPath != null
+                    ? ClipOval(
+                        child: Image.file(
+                          File(imgPath),
+                          width: size,
+                          height: size,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : _tintedSvg(AppAssets.dashProfile, 20.w, _navy),
               );
             }),
           ),
         ),
-        Obx(() {
-          final appController = Get.find<AppController>();
-          if (appController.isPremium.value) {
-            return SizedBox(width: 36.w, height: 36.w);
-          }
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Get.toNamed(AppRoutes.paywall),
-            child: Container(
-              width: 38.w,
-              height: 38.w,
-              alignment: AlignmentDirectional.centerEnd,
-              child: Transform.translate(
-                offset: Offset(0, -3.5.w),
-                child: Lottie.asset(
-                  AppAssets.premiumLottie,
-                  width: 38.w,
-                  height: 38.w,
-                  fit: BoxFit.contain,
-                  alignment: AlignmentDirectional.centerEnd,
-                ),
-              ),
-            ),
-          );
-        }),
+        _buildPremiumButton(size),
       ],
     );
   }
 
-  Widget _buildGreeting(bool hasData, ProfileController profileController) {
+  Widget _buildPremiumButton(double size) {
+    return Obx(() {
+      final appController = Get.find<AppController>();
+      if (appController.isPremium.value) {
+        return const SizedBox.shrink();
+      }
+      return Semantics(
+        button: true,
+        label: 'upgrade_to_premium'.tr,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Get.toNamed(AppRoutes.paywall),
+          child: Lottie.asset(
+            AppAssets.premiumLottie,
+            width: 40.w,
+            height: 40.w,
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    });
+  }
+
+  String _categoryHeadline(BMICategory category) {
+    switch (category) {
+      case BMICategory.underweight:
+        return 'bmi_in_underweight_range'.tr;
+      case BMICategory.normal:
+        return 'bmi_in_normal_range'.tr;
+      case BMICategory.overweight:
+        return 'bmi_in_overweight_range'.tr;
+      case BMICategory.obese:
+        return 'bmi_in_obese_range'.tr;
+    }
+  }
+
+  Widget _buildGreeting(
+    bool hasData,
+    ProfileController profileController,
+    BMICategory? category,
+  ) {
     final userName = profileController.userProfile.value.homeDisplayName;
     final greeting = userName.isNotEmpty
         ? 'hello_name'.trParams({'name': '\u2068$userName\u2069'})
         : 'hello_guest'.tr;
+    final dashboard = hasData && category != null;
 
     return ConstrainedBox(
-      // Keeps long names and long translations clear of the avatar art.
-      constraints: BoxConstraints(maxWidth: 260.w),
+      constraints: BoxConstraints(maxWidth: dashboard ? 215.w : 260.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Greeting Text Section
           Row(
             children: [
-              // Scales down rather than truncating, so long translations
-              // and names stay fully readable.
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -326,36 +336,43 @@ class _HomeScreenState extends State<HomeScreen> {
                     greeting,
                     maxLines: 1,
                     style: TextStyle(
-                      color: const Color(0xFF63C9B7),
-                      fontSize: 24.sp,
-                      fontFamily: 'Instrument Sans',
-
+                      color: dashboard ? _navy : const Color(0xFF63C9B7),
+                      fontSize: dashboard ? 28.sp : 24.sp,
+                      fontFamily: dashboard ? 'Outfit' : 'Instrument Sans',
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ),
               SizedBox(width: 8.w),
-              Text('👋', style: TextStyle(fontSize: 24.sp)),
+              Text('👋', style: TextStyle(fontSize: dashboard ? 26.sp : 24.sp)),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: dashboard ? 10.h : 8.h),
           SizedBox(
-            width: 240.w,
+            width: dashboard ? null : 240.w,
             child: Text(
-              hasData
-                  ? 'lets_track_your_health_today'.tr
+              dashboard
+                  ? _categoryHeadline(category)
                   : 'welcome_lets_begin_your_health_journey'.tr,
-              style: TextStyle(
-                color: AppPalette.textSecondary,
-                fontSize: 12.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w400,
-              ),
+              style: dashboard
+                  ? TextStyle(
+                      color: _navy.withValues(alpha: 0.7),
+                      fontSize: 15.sp,
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w500,
+                    )
+                  : TextStyle(
+                      color: AppPalette.textSecondary,
+                      fontSize: 12.sp,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w400,
+                    ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          SizedBox(height: 10.h),
         ],
       ),
     );
@@ -400,9 +417,9 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 18.w,
               height: 18.w,
             ),
-            solidColor: const Color(0xFF00BD8E),
-            borderRadius: BorderRadius.circular(26.r),
-            height: 48.h,
+            gradient: AppColors.ctaGradient,
+            borderRadius: BorderRadius.circular(32.r),
+            height: 58.h,
             textStyle: TextStyle(
               color: Colors.white,
               fontSize: 15.sp,
@@ -416,546 +433,357 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildActiveBmiCard(BMIRecord record) {
-    final isToday = DateUtils.isSameDay(record.date, DateTime.now());
-    final formattedTime = isToday
-        ? 'today_at'.trParams({
-            'time': DateFormat('h:mm a').format(record.date),
-          })
-        : DateFormat('MMM d, h:mm a').format(record.date);
-    // Tablets get a larger gauge and chip so the card isn't mostly empty.
-    final tablet = isTablet(context);
+  // ── Calculated state (BMI dashboard design) ──
 
+  static const Color _navy = Color(0xFF1D2B3A);
+  static const Color _muted = Color(0xFF64748B);
+
+  /// iPad cards are much wider than their contents, so those are drawn larger.
+  static const double _tabletBoost = 1.12;
+
+  double _fit(double size) => isTablet(context) ? size * _tabletBoost : size;
+
+  /// Gauge card, meal plan card and health profile card.
+  Widget _buildDashboard(BMIRecord record, UserProfile profile) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Main Gauge Card
-        CustomCard(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-          borderRadius: 22.r,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        _buildBmiSummaryCard(record),
+        SizedBox(height: 12.h),
+        _buildMealPlanCard(),
+        SizedBox(height: 12.h),
+        _buildHealthProfileCard(record, profile),
+      ],
+    );
+  }
+
+  /// Gauge segment colours (match the `guagae.webp` arc), by category.
+  static const Map<BMICategory, Color> _gaugeColors = {
+    BMICategory.underweight: Color(0xFF5EC2EA),
+    BMICategory.normal: Color(0xFF36D3AB),
+    BMICategory.overweight: Color(0xFFFF8C00),
+    BMICategory.obese: Color(0xFFFF2020),
+  };
+
+  Widget _buildBmiSummaryCard(BMIRecord record) {
+    final color = record.category.color;
+    return CustomCard(
+      padding: EdgeInsets.fromLTRB(17.w, 12.h, 17.w, 11.h),
+      borderRadius: 24.r,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'your_bmi'.tr,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: _navy,
+              fontSize: _fit(20.5).sp,
+              fontFamily: 'Outfit',
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          SizedBox(height: 2.h),
+          Center(
+            child: BMIGaugeWidget(
+              bmiValue: record.bmiValue,
+              size: _fit(150).w,
+              showLabels: true,
+            ),
+          ),
+          SizedBox(height: 5.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Header Row: "Your BMI" + Last Updated
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: Text(
-                      'your_bmi'.tr,
-                      style: TextStyle(
-                        color: AppPalette.textPrimary,
-                        fontSize: 18.sp,
-                        fontFamily: 'Outfit',
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'last_updated'.tr,
-                        style: TextStyle(
-                          color: const Color(0xFF96ADB0),
-                          fontSize: 10.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w400,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        formattedTime,
-                        style: TextStyle(
-                          color: AppPalette.textPrimary,
-                          fontSize: 10.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              // Gauge
-              Center(
-                child: BMIGaugeWidget(
-                  bmiValue: record.bmiValue,
-                  size: tablet ? 215.w : 170.w,
-                  showLabels: true,
-                ),
-              ),
-              SizedBox(height: 2.h),
-
-              // Value, Category badge & View History
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
                     record.bmiValue.toStringAsFixed(1),
                     style: TextStyle(
-                      color: record.category.color,
-                      fontSize: tablet ? 40.sp : 36.sp,
+                      color: color,
+                      fontSize: _fit(38).sp,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w800,
+                      height: 1.0,
                     ),
                   ),
-                  Flexible(
-                    child: Container(
-                      margin: EdgeInsets.symmetric(horizontal: 6.w),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: tablet ? 6.h : 4.h,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: record.category.color.withValues(alpha: 0.12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50.r),
-                        ),
-                      ),
+                ),
+              ),
+              Spacer(),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(15.r),
+                ),
+                child: Text(
+                  record.category.label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: Color.lerp(color, Colors.black, 0.1),
+                    fontSize: _fit(15).sp,
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 9.h),
+          Semantics(
+            container: true,
+            label: 'categories'.tr,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12.w,
+                children: [
+                  for (final c in BMICategory.values) _bmiLegendItem(c),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Chart-style legend entry: rounded colour swatch + category name.
+  Widget _bmiLegendItem(BMICategory c) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: _fit(8.5).w,
+          height: _fit(8.5).h,
+          decoration: BoxDecoration(
+            color: _gaugeColors[c],
+            borderRadius: BorderRadius.circular(5.r),
+          ),
+        ),
+        SizedBox(width: 5.w),
+        Text(
+          c.label,
+          maxLines: 1,
+          style: TextStyle(
+            color: _muted,
+            fontSize: _fit(11.5).sp,
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMealPlanCard() {
+    return CustomCard(
+      padding: EdgeInsets.fromLTRB(15.w, 12.h, 15.w, 12.h),
+      borderRadius: 24.r,
+      // Clearly visible teal outline (the card default is transparent).
+      borderColor: AppColors.primaryTealLight.withValues(alpha: 0.3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                AppAssets.dashMeal,
+                width: _fit(28).w,
+                height: _fit(28).w,
+              ),
+              SizedBox(width: 11.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        record.category.label,
+                        'home_meal_plan_title'.tr,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: record.category.color,
-                          fontSize: tablet ? 14.sp : 12.sp,
-                          fontFamily: 'Inter',
+                          color: _navy,
+                          fontSize: _fit(16).sp,
+                          fontFamily: 'Outfit',
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Get.toNamed(AppRoutes.history),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: tablet ? 12.w : 8.w,
-                        vertical: tablet ? 8.h : 6.h,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: AppPalette.surfaceMuted,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50.r),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Image.asset(
-                            AppAssets.viewHistory,
-                            width: tablet ? 13.w : 10.w,
-                            height: tablet ? 13.w : 10.w,
-                          ),
-                          SizedBox(width: 4.w),
-                          Flexible(
-                            child: Text(
-                              'view_history'.tr,
-                              style: TextStyle(
-                                color: AppPalette.textPrimary,
-                                fontSize: tablet ? 11.sp : 9.sp,
-                                fontFamily: 'Inter',
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                    SizedBox(height: 2.h),
+                    Text(
+                      'meal_plan_based_on_profile'.tr,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _muted,
+                        fontSize: _fit(11).sp,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w400,
+                        height: 1.3,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-        SizedBox(height: 12.h),
-
-        // Health Feedback Banner
-        _FeedbackBanner(record: record),
-      ],
-    );
-  }
-
-  Widget _buildParameterPills(BMIRecord record, BMIController controller) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 8.w),
-      decoration: BoxDecoration(
-        color: AppPalette.surface,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppPalette.surfaceMint),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildParamItem(
-            imageAsset: AppAssets.weighticon,
-            value: record.weightDisplay,
-            label: 'weight'.tr,
-            onTapUpdate: () => Get.toNamed(AppRoutes.addWeight),
-          ),
-          _buildDivider(),
-          _buildParamItem(
-            imageAsset: AppAssets.heighticon,
-            value: record.heightDisplay,
-            label: 'height'.tr,
-            onTapUpdate: () => Get.toNamed(AppRoutes.bmiCalculator),
-          ),
-          _buildDivider(),
-          _buildParamItem(
-            imageAsset: AppAssets.ageicon,
-            value: 'age_yrs'.trParams({'age': '${record.age}'}),
-            label: 'age'.tr,
-            onTapUpdate: () => Get.toNamed(AppRoutes.bmiCalculator),
-          ),
-          _buildDivider(),
-          _buildParamItem(
-            imageAsset: AppAssets.gendericon,
-            value: record.gender.trim().toLowerCase().tr,
-            label: 'gender'.tr,
-            onTapUpdate: () => Get.toNamed(AppRoutes.bmiCalculator),
-          ),
+          SizedBox(height: 10.h),
+          Obx(() {
+            final isPremium = Get.find<AppController>().isPremium.value;
+            return AnimatedCtaButton(
+              text: isPremium
+                  ? 'view_your_meal_plan'.tr
+                  : 'unlock_personalized_meals'.tr,
+              height: _fit(48).h,
+              width: double.infinity,
+              borderRadius: BorderRadius.circular(26.r),
+              gradient: AppColors.ctaGradient,
+              textStyle: TextStyle(
+                color: Colors.white,
+                fontSize: _fit(12).sp,
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w800,
+              ),
+              leadingIcon: isPremium
+                  ? null
+                  : SizedBox(
+                      width: _fit(22.5).w,
+                      height: _fit(20.5).w,
+                      child: OverflowBox(
+                        maxWidth: _fit(39).w,
+                        maxHeight: _fit(26).w,
+                        child: Image.asset(
+                          AppAssets.crownWhite,
+                          width: _fit(39).w,
+                          height: _fit(26).w,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+              trailingIcon: CtaArrowLottie(size: _fit(26).w),
+              centerBesideTrailing: true,
+              onPressed: EatBalancedMealsScreen.openMealPlan,
+            );
+          }),
         ],
       ),
     );
   }
 
-  Widget _buildParamItem({
-    required String imageAsset,
-    required String value,
-    required String label,
-    required VoidCallback onTapUpdate,
-  }) {
-    return Column(
-      children: [
-        Image.asset(imageAsset, width: 39.w, height: 39.w),
-        SizedBox(height: 6.h),
-        Text(
-          value,
-          style: TextStyle(
-            color: AppPalette.textPrimary,
-            fontSize: 12.sp,
-            fontFamily: 'Outfit',
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: TextStyle(
-            color: AppPalette.textSecondary,
-            fontSize: 11.sp,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        SizedBox(height: 4.h),
-      ],
-    );
-  }
+  Widget _buildHealthProfileCard(BMIRecord record, UserProfile profile) {
+    final weight = record.weightDisplay.replaceFirst(RegExp(r'\.0(?=\s)'), '');
+    final stats = <(String, String, String)>[
+      (AppAssets.dashAge, 'age'.tr, '${record.age}'),
+      (
+        AppAssets.dashGender,
+        'gender'.tr,
+        record.gender.trim().toLowerCase().tr,
+      ),
+      (AppAssets.dashWeight, 'weight'.tr, weight),
+      (AppAssets.dashHeight, 'height'.tr, record.heightDisplay),
+    ];
 
-  Widget _buildDivider() {
-    return Container(height: 44.h, width: 1.w, color: AppPalette.surfaceMuted);
-  }
-
-  Widget _buildCategoriesHeading() {
-    return Text.rich(
-      TextSpan(
+    return CustomCard(
+      padding: EdgeInsets.fromLTRB(13.w, 12.h, 11.w, 12.h),
+      borderRadius: 24.r,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextSpan(
-            text: 'bmi'.tr,
-            style: TextStyle(
-              color: AppPalette.textPrimary,
-              fontSize: 20.sp,
-              fontFamily: 'Outfit',
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          TextSpan(
-            text: 'categories'.tr,
-            style: TextStyle(
-              color: const Color(0xFF09B389),
-              fontSize: 20.sp,
-              fontFamily: 'Outfit',
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBmiCategories(BMICategory currentCategory) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildCategoryBadge(
-                'underweight_18_5'.tr,
-                currentCategory == BMICategory.underweight,
-                inactiveBg: const Color(0xFFCDEBF8),
-                activeBg: AppColors.underweight,
-              ),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _buildCategoryBadge(
-                'normal_18_5_24_9'.tr,
-                currentCategory == BMICategory.normal,
-                inactiveBg: const Color(0xFFC0ECE6),
-                activeBg: AppColors.normal,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 10.h),
-        Row(
-          children: [
-            Expanded(
-              child: _buildCategoryBadge(
-                'overweight_25_29_9'.tr,
-                currentCategory == BMICategory.overweight,
-                inactiveBg: const Color(0xFFFEDFC1),
-                activeBg: AppColors.overweight,
-              ),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: _buildCategoryBadge(
-                'obese_30_34_9'.tr,
-                currentCategory == BMICategory.obese,
-                inactiveBg: const Color(0xFFFFB1B2),
-                activeBg: AppColors.obese,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCategoryBadge(
-    String text,
-    bool isCurrent, {
-    required Color inactiveBg,
-    required Color activeBg,
-  }) {
-    return Container(
-      height: 40.h,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        // Pastel fills are light-only; dark mode tints with the category colour.
-        color: isCurrent ? activeBg : inactiveBg,
-        borderRadius: BorderRadius.circular(20.r),
-      ),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12.sp,
-          fontFamily: 'Outfit',
-          fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w600,
-          color: isCurrent ? Colors.white : AppPalette.textPrimary,
-        ),
-      ),
-    );
-  }
-}
-
-class _FeedbackBanner extends StatefulWidget {
-  final BMIRecord record;
-
-  const _FeedbackBanner({required this.record});
-
-  @override
-  State<_FeedbackBanner> createState() => _FeedbackBannerState();
-}
-
-class _FeedbackBannerState extends State<_FeedbackBanner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-  bool _pressed = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Honour the system "reduce motion" setting.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-      _controller.value = 0;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _setPressed(bool v) {
-    if (_pressed != v) setState(() => _pressed = v);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final category = widget.record.category;
-    final still = MediaQuery.disableAnimationsOf(context);
-    // Larger banner on tablets so the category message reads at a glance.
-    final tablet = isTablet(context);
-
-    final message = Text(
-      category.feedbackMessage,
-      style: TextStyle(
-        color: AppPalette.textPrimary,
-        fontSize: tablet ? 15.sp : 12.sp,
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w400,
-        height: 1.40,
-      ),
-    );
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: still ? 1 : 0, end: 1),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 10.h * (1 - t)),
-          child: child,
-        ),
-      ),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        onTap: () => Get.to(() => BmiInsightScreen(record: widget.record)),
-        child: AnimatedScale(
-          scale: _pressed ? 0.97 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final t = _controller.value;
-              // 0 → 1 → 0 once per cycle.
-              final pulse = 0.5 - 0.5 * math.cos(t * 2 * math.pi);
-              // Shine crosses during the first half, then rests.
-              final shine = (t / 0.5).clamp(0.0, 1.0);
-              final radius = BorderRadius.circular(16.r);
-
-              return Transform.scale(
-                scale: 1 + 0.015 * pulse,
-                child: Container(
-                  width: double.infinity,
-                  constraints: BoxConstraints(minHeight: tablet ? 64.h : 48.h),
-                  decoration: BoxDecoration(
-                    // Pastel fills are light-only; dark mode tints with the category colour.
-                    color: category.feedbackBackground,
-                    borderRadius: radius,
-                    border: Border.all(
-                      color: category.color.withValues(
-                        alpha: 0.15 + 0.45 * pulse,
-                      ),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      ...AppColors.cardShadow,
-                      BoxShadow(
-                        color: category.color.withValues(alpha: 0.45 * pulse),
-                        blurRadius: (8 + 14 * pulse).r,
-                        spreadRadius: 1.5 * pulse,
-                        offset: Offset(0, 3.h),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: radius,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final width = constraints.maxWidth;
-                        final bandWidth = width * 0.3;
-                        return Stack(
-                          children: [
-                            if (shine < 1)
-                              Positioned(
-                                top: 0,
-                                bottom: 0,
-                                width: bandWidth,
-                                left: -bandWidth + (width + bandWidth) * shine,
-                                child: IgnorePointer(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: const Alignment(-1, -0.4),
-                                        end: const Alignment(1, 0.4),
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0),
-                                          Colors.white.withValues(alpha: 0.7),
-                                          Colors.white.withValues(alpha: 0),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: tablet ? 18.w : 14.w,
-                                vertical: tablet ? 16.h : 10.h,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  category.buildFeedbackIcon(
-                                    size: tablet ? 32.w : 24.w,
-                                  ),
-                                  SizedBox(width: tablet ? 14.w : 10.w),
-                                  Expanded(child: message),
-                                  SizedBox(width: 6.w),
-                                  // Arrow nudges forward with the pulse.
-                                  Transform.translate(
-                                    offset: Offset(
-                                      7.w * pulse * dirSign(context),
-                                      0,
-                                    ),
-                                    child: MirrorOnRtl(
-                                      child: Image.asset(
-                                        AppAssets.ageForward,
-                                        height: tablet ? 20.h : 16.h,
-                                        width: tablet ? 20.w : 16.w,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+          Row(
+            children: [
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  'your_health_profile'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _navy,
+                    fontSize: _fit(17).sp,
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              );
-            },
+              ),
+              SizedBox(width: 8.w),
+            ],
           ),
-        ),
+          SizedBox(height: 10.h),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                for (var i = 0; i < stats.length; i++) ...[
+                  if (i > 0)
+                    Container(
+                      width: 1,
+                      margin: EdgeInsets.symmetric(vertical: 2.h),
+                      color: const Color(0xFFE2E8F0),
+                    ),
+                  Expanded(
+                    child: _buildStat(stats[i].$1, stats[i].$2, stats[i].$3),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildStat(String icon, String label, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 3.w),
+      child: Column(
+        children: [
+          SvgPicture.asset(icon, width: _fit(22.5).w, height: _fit(22.5).w),
+          SizedBox(height: 5.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                color: _muted,
+                fontSize: _fit(11.5).sp,
+                fontFamily: 'Outfit',
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          SizedBox(height: 2.h),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                color: _navy,
+                fontSize: _fit(13.5).sp,
+                fontFamily: 'Outfit',
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tintedSvg(String asset, double size, Color color) {
+    return SvgPicture.asset(
+      asset,
+      width: size,
+      height: size,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
     );
   }
 }
@@ -1079,8 +907,9 @@ class _RemoveAdsCard extends StatelessWidget {
                                     maxLines: 1,
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 19.sp,
+                                      fontFamily: 'Instrument Sans',
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -1096,7 +925,8 @@ class _RemoveAdsCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
-                          fontSize: 10.sp,
+                          fontSize: 12.sp,
+                          fontFamily: 'Instrument Sans',
                           height: 1.35,
                         ),
                       ),
@@ -1125,141 +955,65 @@ class _RemoveAdsCard extends StatelessWidget {
   }
 }
 
-/// Gold CTA that gently pulses and has a shine sweeping across it.
-class _UpgradeButton extends StatefulWidget {
+/// Gold CTA on the premium card. Static: no pulse or shine.
+class _UpgradeButton extends StatelessWidget {
   const _UpgradeButton();
 
-  @override
-  State<_UpgradeButton> createState() => _UpgradeButtonState();
-}
-
-class _UpgradeButtonState extends State<_UpgradeButton>
-    with SingleTickerProviderStateMixin {
   static const Color _gold = _RemoveAdsCard._gold;
   static const Color _goldDeep = _RemoveAdsCard._goldDeep;
   static const Color _onGold = _RemoveAdsCard._onGold;
 
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Honour the system "reduce motion" setting.
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-      _controller.value = 0;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(22.r);
-    final label = Text(
-      'upgrade_to_premium'.tr,
-      style: TextStyle(
-        color: _onGold,
-        fontSize: 14.sp,
-        fontFamily: 'Inter',
-        fontWeight: FontWeight.w800,
+    return Container(
+      width: double.infinity,
+      height: 46.h,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFE08A), _gold, _goldDeep],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _goldDeep.withValues(alpha: 0.3),
+            blurRadius: 8.r,
+            offset: Offset(0, 3.h),
+          ),
+        ],
       ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final t = _controller.value;
-        // 0 → 1 → 0 once per cycle.
-        final pulse = 0.5 - 0.5 * math.cos(t * 2 * math.pi);
-        // Shine crosses during the first half, then rests.
-        final shine = (t / 0.5).clamp(0.0, 1.0);
-
-        return Transform.scale(
-          scale: 1 + 0.03 * pulse,
-          child: Container(
-            width: double.infinity,
-            height: 46.h,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFE08A), _gold, _goldDeep],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _goldDeep.withValues(alpha: 0.3 + 0.3 * pulse),
-                  blurRadius: (8 + 8 * pulse).r,
-                  offset: Offset(0, 3.h),
+      child: Stack(
+        children: [
+          // Label centred; padded so it never runs under the arrow.
+          Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 44.w),
+              child: Text(
+                'upgrade_to_premium'.tr,
+                style: TextStyle(
+                  color: _onGold,
+                  fontSize: 16.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final bandWidth = width * 0.35;
-                  return Stack(
-                    children: [
-                      if (shine < 1)
-                        Positioned(
-                          top: 0,
-                          bottom: 0,
-                          width: bandWidth,
-                          left: -bandWidth + (width + bandWidth) * shine,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: const Alignment(-1, -0.4),
-                                end: const Alignment(1, 0.4),
-                                colors: [
-                                  Colors.white.withValues(alpha: 0),
-                                  Colors.white.withValues(alpha: 0.6),
-                                  Colors.white.withValues(alpha: 0),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            label,
-                            SizedBox(width: 2.w),
-                            // Arrow nudges forward with the pulse.
-                            Transform.translate(
-                              offset: Offset(3.w * pulse * dirSign(context), 0),
-                              child: Icon(
-                                Icons.chevron_right_rounded,
-                                color: _onGold,
-                                size: 20.sp,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
-        );
-      },
+          // Arrow pinned to the end corner (left in RTL).
+          PositionedDirectional(
+            end: 14.w,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: CtaArrowLottie(size: 26.w, color: _onGold),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

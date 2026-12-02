@@ -983,5 +983,14 @@
   "purchase_pending_message": "عملية الشراء بانتظار الموافقة. سيتم فتح الميزات المميزة بعد الموافقة.",
   "purchase_failed_title": "فشل الشراء",
   "purchase_failed_message": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
-  "restore_failed_message": "تعذّر الاتصال بمتجر App Store. يرجى التحقق من الاتصال والمحاولة مرة أخرى."
+  "restore_failed_message": "تعذّر الاتصال بمتجر App Store. يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
+  "home_meal_plan_title": "حافظ على مؤشر كتلة جسمك",
+  "your_health_profile": "ملفك الصحي",
+  "view_your_meal_plan": "عرض خطة وجباتك",
+  "meal_plan_based_on_profile": "بناءً على مؤشر كتلة جسمك ونشاطك وأهدافك.",
+  "bmi_in_normal_range": "مؤشر كتلة جسمك ضمن النطاق الطبيعي!",
+  "bmi_in_underweight_range": "مؤشر كتلة جسمك ضمن نطاق نقص الوزن!",
+  "bmi_in_obese_range": "مؤشر كتلة جسمك ضمن نطاق السمنة!",
+  "bmi_in_overweight_range": "مؤشر كتلة جسمك ضمن نطاق زيادة الوزن!",
+  "unlock_personalized_meals": "وجبة مخصصة لك"
 }

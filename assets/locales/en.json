@@ -216,7 +216,7 @@
   "lets_track_your_health_today": "Let's track your health today.",
   "welcome_lets_begin_your_health_journey": "Welcome! Let's begin your health journey.",
   "no_bmi_record_yet": "No BMI Record Yet",
-  "you_havent_calculated_your_bmi_yet": "You haven't calculated your BMI yet. Enter your\ndetails to discover your health status.",
+  "you_havent_calculated_your_bmi_yet": "You haven't calculated your BMI yet.",
   "calculate_your_bmi": "Calculate Your BMI",
   "view_history": "View History",
   "bmi": "BMI ",
@@ -983,5 +983,14 @@
   "purchase_pending_message": "Your purchase is waiting for approval. Premium will unlock once it's approved.",
   "purchase_failed_title": "Purchase Failed",
   "purchase_failed_message": "Something went wrong. Please try again.",
-  "restore_failed_message": "Couldn't reach the App Store. Please check your connection and try again."
+  "restore_failed_message": "Couldn't reach the App Store. Please check your connection and try again.",
+  "home_meal_plan_title": "Maintain Your BMI",
+  "your_health_profile": "Your Health Profile",
+  "view_your_meal_plan": "View Your Meal Plan",
+  "meal_plan_based_on_profile": "Based on your BMI, activity and goals.",
+  "bmi_in_normal_range": "Your BMI is in the normal range!",
+  "bmi_in_underweight_range": "Your BMI is in the underweight range!",
+  "bmi_in_obese_range": "Your BMI is in the obese range!",
+  "bmi_in_overweight_range": "Your BMI is in the overweight range!",
+  "unlock_personalized_meals": "Personalized Meal"
 }
