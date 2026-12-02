@@ -157,7 +157,8 @@ final class MaxNativeAdViewFactory: NSObject, FlutterPlatformViewFactory {
 /// The card does not clip its own bounds. Some networks (e.g. Google) put
 /// their AdChoices icon in the ad view's very corner, and a rounded-corner
 /// mask cuts it off. So the rounding comes from the background, and the
-/// media view clips itself.
+/// media view clips itself. A thin rounded outline is drawn above everything
+/// (it takes no touches), so the media can't cover the border.
 final class MaxNativeAdPlatformView: NSObject, FlutterPlatformView {
     private let adView: MANativeAdView
 
@@ -245,12 +246,27 @@ final class MaxNativeAdPlatformView: NSObject, FlutterPlatformView {
             adView.addSubview(view)
         }
 
+        // Rounded border, above the media and everything else
+        let outline = UIView()
+        outline.isUserInteractionEnabled = false
+        outline.backgroundColor = .clear
+        outline.layer.cornerRadius = cornerRadius
+        outline.layer.borderWidth = 1
+        outline.layer.borderColor = UIColor(white: 0.85, alpha: 1.0).cgColor
+        outline.translatesAutoresizingMaskIntoConstraints = false
+        adView.addSubview(outline)
+
         // 70% of the card when there is room; on short cards the media gives
         // way so the details below always fit
         let mediaHeight = mediaView.heightAnchor.constraint(equalTo: adView.heightAnchor, multiplier: 0.7)
         mediaHeight.priority = .defaultHigh
 
         NSLayoutConstraint.activate([
+            outline.topAnchor.constraint(equalTo: adView.topAnchor),
+            outline.bottomAnchor.constraint(equalTo: adView.bottomAnchor),
+            outline.leadingAnchor.constraint(equalTo: adView.leadingAnchor),
+            outline.trailingAnchor.constraint(equalTo: adView.trailingAnchor),
+
             mediaView.topAnchor.constraint(equalTo: adView.topAnchor),
             mediaView.leadingAnchor.constraint(equalTo: adView.leadingAnchor),
             mediaView.trailingAnchor.constraint(equalTo: adView.trailingAnchor),

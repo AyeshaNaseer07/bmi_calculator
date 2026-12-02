@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum MaxNativeAdState { idle, loading, loaded, failed }
 
@@ -107,11 +108,14 @@ class MaxNativeAdView extends StatelessWidget {
       valueListenable: ad.state,
       builder: (context, state, _) {
         if (state != MaxNativeAdState.loaded) return const SizedBox.shrink();
-        return UiKitView(
-          key: ObjectKey(ad),
-          viewType: 'max_native_ad_view',
-          creationParams: {'placement': ad.placement},
-          creationParamsCodec: const StandardMessageCodec(),
+        return ClipRRect(
+          borderRadius: BorderRadiusGeometry.circular(16.r),
+          child: UiKitView(
+            key: ObjectKey(ad),
+            viewType: 'max_native_ad_view',
+            creationParams: {'placement': ad.placement},
+            creationParamsCodec: const StandardMessageCodec(),
+          ),
         );
       },
     );

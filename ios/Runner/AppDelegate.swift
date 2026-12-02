@@ -14,12 +14,10 @@ import FirebaseAnalytics
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
-
     if let shortcutItem = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
       SceneDelegate.pendingShortcutType = shortcutItem.type
     }
     SceneDelegate.clearDynamicShortcuts()
-
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
   private var transactionChannel: FlutterMethodChannel?
