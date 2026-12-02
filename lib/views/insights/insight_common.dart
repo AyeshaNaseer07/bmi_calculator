@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -111,15 +112,9 @@ class AssetOrPlaceholder extends StatelessWidget {
     ),
   );
 
+  /// The iOS-style spinner, in the app's teal.
   Widget _loader() => _tile(
-    SizedBox(
-      width: 24.w,
-      height: 24.w,
-      child: const CircularProgressIndicator(
-        strokeWidth: 2.5,
-        color: AppColors.primaryTeal,
-      ),
-    ),
+    CupertinoActivityIndicator(radius: 11.w, color: AppColors.primaryTeal),
   );
 
   Widget _tile(Widget child) => Container(

@@ -128,9 +128,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   Future<void> _onSubscribe() async {
     if (_isLoading) return;
-    AnalyticsService.log(AnalyticsService.paywallContinueClick, {
-      'type': 'onboarding',
-    });
+    AnalyticsService.logPaywallContinueClick(
+      onboarding: _fromOnboarding,
+      legacyType: 'onboarding',
+      plan: _selectedPlan.name,
+    );
     if (!_offer(_selectedPlan).isAvailable) {
       // The splash fetch may still be running; give it a moment, then retry.
       await _loadPrices().timeout(const Duration(seconds: 3), onTimeout: () {});
@@ -154,6 +156,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       result = await _appController.upgradeToPremium(
         _selectedPlan,
         PaywallType.onboarding,
+        fromOnboarding: _fromOnboarding,
       );
     } catch (e) {
       debugPrint('Subscription error: $e');
@@ -162,11 +165,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
     // Bought from the onboarding flow, or from this paywall opened inside the
     // app. Logged before anything else can return early.
     if (result == PremiumPurchaseResult.purchased) {
-      AnalyticsService.log(
-        _fromOnboarding
-            ? AnalyticsService.obPurchase
-            : AnalyticsService.innerPaywallPurchase,
-        {'product_id': selectedProductId, 'plan': _selectedPlan.name},
+      AnalyticsService.logPaywallPurchase(
+        onboarding: _fromOnboarding,
+        productId: selectedProductId,
+        plan: _selectedPlan.name,
       );
     }
 

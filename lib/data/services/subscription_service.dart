@@ -35,7 +35,10 @@ class SubscriptionService {
   StreamSubscription<List<PurchaseDetails>>? _sub;
   String? _buyingId;
   Completer<PremiumPurchaseResult>? _buying;
-  final Set<String> _awaitingApproval = {};
+
+  /// Ask to Buy purchases waiting for approval, with what to log once they
+  /// are approved (the paywall purchase event).
+  final Map<String, VoidCallback?> _awaitingApproval = {};
   bool _busy = false;
   void Function(bool isPremium)? onChanged;
   bool get isPremium => _storage.getIsPremium();
@@ -69,7 +72,10 @@ class SubscriptionService {
   }
 
   // ───────────────────────── purchase ─────────────────────────
-  Future<PremiumPurchaseResult> purchase(String productId) async {
+  Future<PremiumPurchaseResult> purchase(
+    String productId, {
+    VoidCallback? onApprovedLater,
+  }) async {
     if (_busy) return PremiumPurchaseResult.failed;
     _busy = true;
     try {
@@ -109,7 +115,7 @@ class SubscriptionService {
           unawaited(AnalyticsService.logPurchase(productId));
           unawaited(PlatformCode.logTransactionToFirebase(productId));
         case PremiumPurchaseResult.pending:
-          _awaitingApproval.add(productId);
+          _awaitingApproval[productId] = onApprovedLater;
         default:
           break;
       }
@@ -207,10 +213,12 @@ class SubscriptionService {
         case PurchaseStatus.purchased:
           if (isCurrent) {
             _finish(PremiumPurchaseResult.purchased);
-          } else if (_awaitingApproval.remove(p.productID)) {
+          } else if (_awaitingApproval.containsKey(p.productID)) {
             // Ask to Buy approved later in this session.
+            final onApproved = _awaitingApproval.remove(p.productID);
             await _setPremium(true);
             unawaited(AnalyticsService.logPurchase(p.productID));
+            onApproved?.call();
           } else if (!_busy) {
             // Renewal, refund or revocation: re-check (can only turn OFF).
             unawaited(checkExpiry());

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +13,8 @@ class AnalyticsService {
   static const firstScreenView = 'ob1_view';
   static const paywallView = 'paywall_view';
   static const paywallContinueClick = 'paywall_continue_click';
+  static const obPaywallContinueClick = 'ob_paywall_continue_click';
+  static const innerPaywallContinueClick = 'inner_paywall_continue_click';
   static const paywallCrossClick = 'paywall_cross_click';
   static const dashboardView = 'dashboard_view';
   static const adClick = 'Custom_Ad_IMP';
@@ -40,6 +44,33 @@ class AnalyticsService {
   /// A tap on any ad. [adType]: `app_open`, `interstitial` or `native`.
   static Future<void> logAdClick(String adType, String? adUnitId) =>
       _logWithAppsFlyer(adClick, {'ad_type': adType, 'ad_unit_id': adUnitId});
+
+  /// A tap on a paywall's continue button. [onboarding] is true only for the
+  /// paywall shown in the launch flow; every other paywall is "inner".
+  /// The old `paywall_continue_click` (Firebase only, [legacyType]) is kept so
+  /// existing reports don't break.
+  static Future<void> logPaywallContinueClick({
+    required bool onboarding,
+    required String legacyType,
+    String? plan,
+  }) async {
+    unawaited(log(paywallContinueClick, {'type': legacyType}));
+    await _logWithAppsFlyer(
+      onboarding ? obPaywallContinueClick : innerPaywallContinueClick,
+      {'plan': plan},
+    );
+  }
+
+  /// A purchase made from a paywall: `OB_IAP_Count` for the launch-flow
+  /// paywall, `inner_paywall_purchase` for any other. Firebase and AppsFlyer.
+  static Future<void> logPaywallPurchase({
+    required bool onboarding,
+    required String productId,
+    required String plan,
+  }) => _logWithAppsFlyer(onboarding ? obPurchase : innerPaywallPurchase, {
+    'product_id': productId,
+    'plan': plan,
+  });
 
   /// A completed purchase. Revenue isn't sent: AppsFlyer's purchase connector
   /// already reports it.

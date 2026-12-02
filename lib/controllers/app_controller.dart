@@ -76,8 +76,9 @@ class AppController extends GetxController {
 
   Future<PremiumPurchaseResult> upgradeToPremium(
     SubscriptionPlan plan,
-    PaywallType paywall,
-  ) async {
+    PaywallType paywall, {
+    bool fromOnboarding = false,
+  }) async {
     final remoteProductId = remoteConfigService.getProductId(plan, paywall);
     final params = {
       'plan': plan.name,
@@ -85,7 +86,15 @@ class AppController extends GetxController {
       'product': remoteProductId,
     };
     AnalyticsService.log(AnalyticsService.purchaseStart, params);
-    return subscriptionService.purchase(remoteProductId);
+    return subscriptionService.purchase(
+      remoteProductId,
+      // Ask to Buy approved later still counts as this paywall's purchase.
+      onApprovedLater: () => AnalyticsService.logPaywallPurchase(
+        onboarding: fromOnboarding,
+        productId: remoteProductId,
+        plan: plan.name,
+      ),
+    );
   }
 
   Future<PremiumRestoreResult> restorePurchases() =>
