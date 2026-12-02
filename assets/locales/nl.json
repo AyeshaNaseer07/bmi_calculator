@@ -816,6 +816,7 @@
   "target_count": "Doel: @count",
   "week_n": "Week @n",
   "ai_plan_creating": "Je persoonlijke maaltijden worden gemaakt…",
+  "ai_plan_translating": "Je maaltijdplan wordt in jouw taal bijgewerkt...",
   "ai_week_failed": "De maaltijden van deze week konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
   "ai_plan_fallback": "Je persoonlijke plan kon niet worden geladen, dus er wordt een standaardplan getoond.",
   "retry_btn": "Opnieuw proberen",

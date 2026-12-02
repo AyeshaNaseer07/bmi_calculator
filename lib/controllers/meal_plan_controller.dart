@@ -48,6 +48,24 @@ class MealPlanController extends GetxController {
 
   /// Saved weeks queued for translation (`planId_week`).
   final Set<String> _translating = {};
+
+  /// Weeks whose translation failed (`planId_week`). They stay as they are
+  /// until the plan is opened again.
+  final RxSet<String> _translationFailed = <String>{}.obs;
+
+  /// True while saved weeks are being put into the language now selected.
+  bool get isTranslatingPlan {
+    final plan = aiPlan.value;
+    if (plan == null) return false;
+    final language = _languageName();
+    return plan.weeks.keys.any((week) {
+      final tag = '${plan.id}_$week';
+      return plan.languageOf(week) != language &&
+          !_translationFailed.contains(tag) &&
+          !_failed.contains(tag);
+    });
+  }
+
   bool _fillingPhotos = false;
 
   @override
@@ -88,6 +106,7 @@ class MealPlanController extends GetxController {
       );
     }
     aiFailed.value = false;
+    _translationFailed.clear();
 
     final current = aiPlan.value ?? _storage.getAiMealPlan();
     if (current != null && request.matches(current.signature)) {
@@ -241,7 +260,9 @@ class MealPlanController extends GetxController {
     MealPlanGenerator generator,
     String tag,
   ) {
-    if (plan.languageOf(week) == _languageName() || !_translating.add(tag)) {
+    if (plan.languageOf(week) == _languageName() ||
+        _translationFailed.contains(tag) ||
+        !_translating.add(tag)) {
       return Future.value();
     }
     final next = _queue.then(
@@ -271,9 +292,10 @@ class MealPlanController extends GetxController {
         from: from,
       );
       final latest = plan.weeks[week];
-      if (aiPlan.value?.id != plan.id ||
-          latest == null ||
-          !_sameDishes(latest, saved)) {
+      if (aiPlan.value?.id != plan.id) return;
+      if (latest == null || !_sameDishes(latest, saved)) {
+        // Dishes were replaced meanwhile: this translation no longer fits.
+        _translationFailed.add(tag);
         return;
       }
       plan.weeks[week] = [
@@ -288,6 +310,7 @@ class MealPlanController extends GetxController {
       aiPlan.refresh();
     } catch (e) {
       debugPrint('[MealPlan] translating week $week failed: $e');
+      _translationFailed.add(tag);
     } finally {
       _translating.remove(tag);
     }
@@ -450,6 +473,10 @@ class MealPlanController extends GetxController {
     ensureWeek(week);
     ensureWeek(AiMealPlan.weekOfDay(selectedDay.value));
     ensureWeek(week + 1);
+    // Every saved week, so none stays in the previous language.
+    for (final saved in plan.weeks.keys.toList()..sort()) {
+      ensureWeek(saved);
+    }
   }
 
   /// The saved app language, as the English name the prompt uses.

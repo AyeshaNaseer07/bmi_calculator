@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 
 import '../../controllers/meal_plan_controller.dart';
 import '../../core/constants/app_assets.dart';
+import '../../core/constants/app_colors.dart';
 import '../meal_setup/meal_setup_flow.dart';
 import 'insight_common.dart';
 import 'meal_cooking_loader.dart';
@@ -26,10 +27,10 @@ class DailyMealPlanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = MealPlanController.to;
-    return Obx(() => _build(c.totalWeeks));
+    return Obx(() => _build(c.totalWeeks, c.isTranslatingPlan));
   }
 
-  Widget _build(int weeks) {
+  Widget _build(int weeks, bool translating) {
     return InsightScaffold(
       title: weeks <= 1
           ? 'n_1_week_meal_plan'.tr
@@ -52,70 +53,130 @@ class DailyMealPlanScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: 2.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
+      // Until every week is in the selected language, just the loader, in the
+      // middle of the screen.
+      scroll: !translating,
+      body: translating
+          ? const _PlanTranslating()
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 2.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'meal_planner'.tr,
+                        style: TextStyle(
+                          color: AppPalette.textPrimary,
+                          fontSize: 18.sp,
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontWeight: FontWeight.w600,
+                          height: 1.33,
+                          letterSpacing: -0.18,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Tooltip(
+                      message: 'your_progress'.tr,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Get.to(() => const StatsLoadingScreen()),
+                        child: Container(
+                          width: 36.w,
+                          height: 36.w,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppPalette.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: const Color(0xFFD5F2E8),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0x1F33D2AB),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: ProgressChartIcon(size: 20.w, color: _kDeep),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                const _TargetBanner(),
+                const _AiFallbackBanner(),
+                SizedBox(height: 12.h),
+                const _DayMeals(),
+                SizedBox(height: 4.h),
+                const _PlanDisclaimer(),
+                SizedBox(height: 10.h),
+                TipBanner(text: 'remember_portions'.tr),
+              ],
+            ),
+    );
+  }
+}
+
+/// Shown in place of the plan while its weeks are put into the language that
+/// was just selected: the loading animation in the middle of the screen.
+class _PlanTranslating extends StatelessWidget {
+  const _PlanTranslating();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'ai_plan_translating'.tr,
+      // The header above takes room; this lifts the loader to the screen's
+      // middle.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: 60.h, left: 24.w, right: 24.w),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: Text(
-                  'meal_planner'.tr,
-                  style: TextStyle(
-                    color: AppPalette.textPrimary,
-                    fontSize: 18.sp,
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontWeight: FontWeight.w600,
-                    height: 1.33,
-                    letterSpacing: -0.18,
+              // The ring in the same teal-to-blue as the app's CTA buttons.
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) =>
+                    AppColors.ctaGradient.createShader(bounds),
+                child: Lottie.asset(
+                  AppAssets.loadingLottie,
+                  width: 150.w,
+                  height: 150.w,
+                  fit: BoxFit.contain,
+                  animate: !MediaQuery.disableAnimationsOf(context),
+                  delegates: LottieDelegates(
+                    values: [
+                      ValueDelegate.color(const ['**'], value: Colors.white),
+                    ],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              SizedBox(width: 8.w),
-              Tooltip(
-                message: 'your_progress'.tr,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Get.to(() => const StatsLoadingScreen()),
-                  child: Container(
-                    width: 36.w,
-                    height: 36.w,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppPalette.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFFD5F2E8),
-                        width: 1.2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0x1F33D2AB),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: ProgressChartIcon(size: 20.w, color: _kDeep),
-                  ),
+              SizedBox(height: 8.h),
+              Text(
+                'ai_plan_translating'.tr,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppPalette.textSecondary,
+                  fontSize: 14.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
-          const _TargetBanner(),
-          const _AiFallbackBanner(),
-          SizedBox(height: 12.h),
-          const _DayMeals(),
-          SizedBox(height: 4.h),
-          const _PlanDisclaimer(),
-          SizedBox(height: 10.h),
-          TipBanner(text: 'remember_portions'.tr),
-        ],
+        ),
       ),
     );
   }
