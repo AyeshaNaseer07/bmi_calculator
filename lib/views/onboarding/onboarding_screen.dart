@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -8,12 +10,13 @@ import '../../core/routes/app_routes.dart';
 import '../../data/models/remote_model.dart';
 import '../../data/services/remote_config_service.dart';
 import '../widgets/ads/full_screen_native_ad_page.dart';
+import '../widgets/ads/max_native_ad.dart';
 import '../widgets/ads/native_ad_card.dart';
 import '../widgets/app_background.dart';
 import '../widgets/animated_cta_button.dart';
 import '../../core/utils/responsive.dart';
 import '../widgets/next_button.dart';
-import '../../core/utils/rtl.dart';
+import '../widgets/cta_arrow_lottie.dart';
 
 class OnboardingItem {
   final String imagePath;
@@ -48,6 +51,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // 3: Health Insights
 
   late final bool _showFullScreenAd = _resolveShowFullScreenAd();
+  late bool _includeAdPage = _showFullScreenAd;
 
   bool _resolveShowFullScreenAd() {
     if (Get.isRegistered<AppController>() &&
@@ -60,11 +64,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return remoteModel.isFullScreenNativeAdEnabled;
   }
 
-  int get _totalPages => _showFullScreenAd ? 4 : 3;
-  int get _adPageIndex => _showFullScreenAd ? 1 : -1;
-  int get _firstContentIndex => _showFullScreenAd ? 2 : 1;
+  int get _totalPages => _includeAdPage ? 4 : 3;
+  int get _adPageIndex => _includeAdPage ? 1 : -1;
+  int get _firstContentIndex => _includeAdPage ? 2 : 1;
+
+  /// Dots stay as first laid out, so none appears or vanishes mid-flow.
+  int get _dotCount => _showFullScreenAd ? 4 : 3;
+  int get _activeDot =>
+      _showFullScreenAd && !_includeAdPage && _currentIndex >= 1
+      ? _currentIndex + 1
+      : _currentIndex;
 
   void _onNext() {
+    if (_currentIndex == 0 && _includeAdPage) {
+      final state = NativeAds.of(NativeAdPlacement.fullScreen).state.value;
+      final hasAd =
+          state == MaxNativeAdState.loaded || state == MaxNativeAdState.loading;
+      if (!hasAd) {
+        // Drop the ad page, then slide straight to the next content page.
+        setState(() => _includeAdPage = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _onNext();
+        });
+        return;
+      }
+    }
     if (_pageController.hasClients) {
       if (_currentIndex < _totalPages - 1) {
         _pageController.nextPage(
@@ -106,18 +130,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 // Page 0: with bottom native ad when it loads, otherwise the
                 // same full layout as the other content slides.
-                if (_bmiAdAvailable)
-                  _buildBmiAdSlide()
-                else
-                  _buildContentSlide(
-                    imagePath: AppAssets.onboarding1,
-                    titlePrefix: 'bmi'.tr,
-                    titleHighlight: 'calculator'.tr,
-                    subtitle: 'track_your_bmi_monitor_your_progress'.tr,
-                  ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  child: _bmiAdAvailable
+                      ? KeyedSubtree(
+                          key: const ValueKey('bmi_ad_slide'),
+                          child: _buildBmiAdSlide(),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey('bmi_plain_slide'),
+                          child: _buildContentSlide(
+                            imagePath: AppAssets.onboarding1,
+                            titlePrefix: 'bmi'.tr,
+                            titleHighlight: 'calculator'.tr,
+                            subtitle: 'track_your_bmi_monitor_your_progress'.tr,
+                          ),
+                        ),
+                ),
 
                 // Page 1: Full-Screen Native Ad (iPhone 13 mini - 59)
-                if (_showFullScreenAd) FullScreenNativeAdPage(onNext: _onNext),
+                if (_includeAdPage) FullScreenNativeAdPage(onNext: _onNext),
 
                 // Page 2: Weight Tracking (iPhone 13 mini - 65)
                 _buildContentSlide(
@@ -144,7 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Positioned(
                   left: 24.w,
                   right: 24.w,
-                  bottom: 10.h,
+                  bottom: 20.h,
                   child: SafeArea(
                     top: false,
                     child: Column(
@@ -153,8 +187,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         // Dot Indicator (4 dots matching Figma)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(_totalPages, (index) {
-                            final isActive = index == _currentIndex;
+                          children: List.generate(_dotCount, (index) {
+                            final isActive = index == _activeDot;
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 250),
                               curve: Curves.easeInOut,
@@ -187,115 +221,128 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildBmiAdSlide() {
     return SafeArea(
       bottom: false,
-      child: Column(
-        children: [
-          SizedBox(height: 6.h),
-          // Top Illustration
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Image.asset(AppAssets.onboarding1, fit: BoxFit.contain),
-            ),
-          ),
-          SizedBox(height: 8.h),
-
-          // Title: BMI Calculator
-          RichText(
-            textAlign: TextAlign.center,
-            text: TextSpan(
-              style: TextStyle(
-                fontSize: 28.sp,
-                fontFamily: 'Outfit',
-                fontWeight: FontWeight.w700,
-                color: Colors.black,
-              ),
-              children: [
-                TextSpan(text: 'bmi'.tr),
-                TextSpan(
-                  text: 'calculator'.tr,
-                  style: TextStyle(color: Color(0xFF24CCA7)),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 4.h),
-
-          // Subtitle
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
-            child: Text(
-              'track_your_bmi_monitor_your_progress'.tr,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.black.withValues(alpha: 0.85),
-                fontSize: 13.sp,
-                fontFamily: 'Outfit',
-                fontWeight: FontWeight.w400,
-                height: 1.35,
-              ),
-            ),
-          ),
-          SizedBox(height: 10.h),
-
-          // Controls Row: 4 Indicator Dots on Left & NextButton on Right
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Dot Indicator (4 circular dots)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(_totalPages, (index) {
-                    final isActive = index == 0;
-                    return Container(
-                      margin: EdgeInsets.symmetric(horizontal: 4.w),
-                      width: 8.w,
-                      height: 8.h,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4.r),
-                        color: isActive
-                            ? const Color(0xFF24CCA7)
-                            : const Color(0xFFC7F3EA),
-                      ),
-                    );
-                  }),
-                ),
-
-                // Next Action Button
-                NextButton(onNext: _onNext),
-              ],
-            ),
-          ),
-          SizedBox(height: 8.h),
-
-          // Bottom Native Ad (full-width light grey strip)
-          Container(
-            width: double.infinity,
-            color: const Color(0xFFF7F7F7),
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: NativeAdCard(
-                  placement: NativeAdPlacement.onboarding,
-                  height: 300.h,
-                  backgroundColor: Colors.transparent,
-                  onAdAvailabilityChanged: (available) {
-                    // May fire during build (ads disabled) -> defer.
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      if (_bmiAdAvailable != available) {
-                        setState(() => _bmiAdAvailable = available);
-                      }
-                    });
-                  },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 300.h on normal phones; on short screens leave room for the
+          // illustration instead of letting the ad crowd it out.
+          final adHeight = math.max(
+            math.min(300.h, constraints.maxHeight * 0.45),
+            220.0,
+          );
+          return Column(
+            children: [
+              SizedBox(height: 6.h),
+              // Top Illustration
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Image.asset(
+                    AppAssets.onboarding1,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
-            ),
-          ),
-        ],
+              SizedBox(height: 8.h),
+
+              // Title: BMI Calculator
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 28.sp,
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w700,
+                    color: Colors.black,
+                  ),
+                  children: [
+                    TextSpan(text: 'bmi'.tr),
+                    TextSpan(
+                      text: 'calculator'.tr,
+                      style: TextStyle(color: Color(0xFF24CCA7)),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 4.h),
+
+              // Subtitle
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Text(
+                  'track_your_bmi_monitor_your_progress'.tr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black.withValues(alpha: 0.85),
+                    fontSize: 13.sp,
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w400,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              SizedBox(height: 10.h),
+
+              // Controls Row: 4 Indicator Dots on Left & NextButton on Right
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Dot Indicator (4 circular dots)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(_dotCount, (index) {
+                        final isActive = index == 0;
+                        return Container(
+                          margin: EdgeInsets.symmetric(horizontal: 4.w),
+                          width: 8.w,
+                          height: 8.h,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4.r),
+                            color: isActive
+                                ? const Color(0xFF24CCA7)
+                                : const Color(0xFFC7F3EA),
+                          ),
+                        );
+                      }),
+                    ),
+
+                    // Next Action Button
+                    NextButton(onNext: _onNext),
+                  ],
+                ),
+              ),
+              SizedBox(height: 8.h),
+
+              // Bottom Native Ad (full-width light grey strip)
+              Container(
+                width: double.infinity,
+                color: const Color(0xFFF7F7F7),
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: 8.h),
+                    child: NativeAdCard(
+                      placement: NativeAdPlacement.onboarding,
+                      height: adHeight,
+                      backgroundColor: Colors.transparent,
+                      onAdAvailabilityChanged: (available) {
+                        // May fire during build (ads disabled) -> defer.
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (!mounted) return;
+                          if (_bmiAdAvailable != available) {
+                            setState(() => _bmiAdAvailable = available);
+                          }
+                        });
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -307,22 +354,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required String titleHighlight,
     required String subtitle,
   }) {
-    return Stack(
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    // Space the dots + Next button take below the text, including the
+    // Android system navigation bar (3-button / gesture).
+    final controlsReserve = math.max(126.h, 100.h + bottomInset);
+
+    return Column(
       children: [
-        // Full background illustration - Top to Middle
-        Positioned(
-          top: 68.h,
-          left: 0,
-          right: 0,
-          height: MediaQuery.of(context).size.height * 0.58,
-          child: Image.asset(imagePath, fit: BoxFit.fitHeight),
+        SizedBox(height: 68.h),
+
+        // Illustration: up to 58% of the screen, but never taller than the
+        // room left above the text, so it can't run under it on short
+        // screens or with large system fonts.
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final height = math.min(
+                constraints.maxHeight,
+                screenHeight * 0.58,
+              );
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: height,
+                  child: Image.asset(imagePath, fit: BoxFit.fitHeight),
+                ),
+              );
+            },
+          ),
         ),
 
-        // Title and Subtitle positioned above the bottom controls
-        Positioned(
-          left: 24.w,
-          right: 24.w,
-          bottom: 126.h,
+        // Title and Subtitle above the bottom controls
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -359,6 +425,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ],
           ),
         ),
+        SizedBox(height: controlsReserve),
       ],
     );
   }
@@ -393,14 +460,7 @@ class _AnimatedGradientNextButtonState
       text: 'next'.tr,
       backgroundImage: AppAssets.btnRectangle,
       borderRadius: BorderRadius.circular(isTablet(context) ? 999 : 12.r),
-      trailingIcon: MirrorOnRtl(
-        child: Image.asset(
-          AppAssets.arrowIcon,
-          width: 18.w,
-          height: 18.w,
-          color: Colors.white,
-        ),
-      ),
+      trailingIcon: CtaArrowLottie(size: 26.w),
       onPressed: _handleTap,
     );
   }

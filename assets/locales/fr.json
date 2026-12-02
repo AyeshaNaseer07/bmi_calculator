@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "Votre IMC se situe dans la plage d'insuffisance pondérale !",
   "bmi_in_obese_range": "Votre IMC se situe dans la plage d'obésité !",
   "bmi_in_overweight_range": "Votre IMC se situe dans la plage de surpoids !",
-  "unlock_personalized_meals": "Repas personnalisé"
+  "unlock_personalized_meals": "Repas personnalisé",
+  "weekly_meal_plan_caps": "PLAN REPAS DE LA SEMAINE",
+  "soft_plan_title": "Plan repas de la semaine",
+  "soft_ingredients_title": "Ingrédients",
+  "soft_progress_sub": "Voyez combien de repas vous avez terminés.",
+  "soft_progress_title": "Progrès de la semaine",
+  "soft_plan_sub": "Vos repas prévus pour chaque jour.",
+  "soft_nutrition_title": "Nutrition",
+  "soft_track_title": "Suivez vos repas",
+  "soft_track_sub": "Cochez chaque repas après l’avoir pris.",
+  "soft_nutrition_sub": "Consultez la nutrition de chaque repas.",
+  "soft_ingredients_sub": "Voyez ce qu’il faut pour chaque repas."
 }

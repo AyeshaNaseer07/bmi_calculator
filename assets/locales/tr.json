@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "VKİ'n zayıf aralıkta!",
   "bmi_in_obese_range": "VKİ'n obez aralıkta!",
   "bmi_in_overweight_range": "VKİ'n fazla kilolu aralıkta!",
-  "unlock_personalized_meals": "Kişisel Öğün"
+  "unlock_personalized_meals": "Kişisel Öğün",
+  "weekly_meal_plan_caps": "HAFTALIK YEMEK PLANI",
+  "soft_plan_title": "Haftalık Yemek Planı",
+  "soft_ingredients_title": "Malzemeler",
+  "soft_progress_sub": "Kaç öğün tamamladığını gör.",
+  "soft_progress_title": "Haftalık İlerleme",
+  "soft_plan_sub": "Her gün için öğünlerin planlanır.",
+  "soft_nutrition_title": "Besin Değerleri",
+  "soft_track_title": "Öğünlerini Takip Et",
+  "soft_track_sub": "Yedikten sonra öğünü işaretle.",
+  "soft_nutrition_sub": "Her öğünün besin değerlerini gör.",
+  "soft_ingredients_sub": "Her öğün için gerekenleri gör."
 }

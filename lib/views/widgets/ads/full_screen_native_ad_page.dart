@@ -129,9 +129,7 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
             bottom: padding.bottom + 16,
             left: 16,
             right: 16,
-            child: _isFailed
-                ? const SizedBox.shrink()
-                : _isLoaded
+            child: _isLoaded && !_isFailed
                 ? MaxNativeAdView(ad: _ad)
                 : const MediumNativeAdShimmer(height: double.infinity),
           ),

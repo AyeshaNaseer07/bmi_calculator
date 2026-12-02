@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "O teu IMC está na faixa de baixo peso!",
   "bmi_in_obese_range": "O teu IMC está na faixa de obesidade!",
   "bmi_in_overweight_range": "O teu IMC está na faixa de excesso de peso!",
-  "unlock_personalized_meals": "Refeição personalizada"
+  "unlock_personalized_meals": "Refeição personalizada",
+  "weekly_meal_plan_caps": "PLANO SEMANAL DE REFEIÇÕES",
+  "soft_plan_title": "Plano semanal de refeições",
+  "soft_ingredients_title": "Ingredientes",
+  "soft_progress_sub": "Vê quantas refeições concluíste.",
+  "soft_progress_title": "Progresso semanal",
+  "soft_plan_sub": "As tuas refeições planeadas para cada dia.",
+  "soft_nutrition_title": "Nutrição",
+  "soft_track_title": "Regista as refeições",
+  "soft_track_sub": "Marca cada refeição depois de comeres.",
+  "soft_nutrition_sub": "Vê a nutrição de cada refeição.",
+  "soft_ingredients_sub": "Vê o que precisas para cada refeição."
 }

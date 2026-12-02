@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "Ваш ИМТ в диапазоне недостаточного веса!",
   "bmi_in_obese_range": "Ваш ИМТ в диапазоне ожирения!",
   "bmi_in_overweight_range": "Ваш ИМТ в диапазоне избыточного веса!",
-  "unlock_personalized_meals": "Персональное блюдо"
+  "unlock_personalized_meals": "Персональное блюдо",
+  "weekly_meal_plan_caps": "ПЛАН ПИТАНИЯ НА НЕДЕЛЮ",
+  "soft_plan_title": "План питания на неделю",
+  "soft_ingredients_title": "Ингредиенты",
+  "soft_progress_sub": "Смотрите, сколько блюд вы отметили.",
+  "soft_progress_title": "Прогресс за неделю",
+  "soft_plan_sub": "Ваши приёмы пищи на каждый день.",
+  "soft_nutrition_title": "Пищевая ценность",
+  "soft_track_title": "Учёт питания",
+  "soft_track_sub": "Отмечайте блюдо после еды.",
+  "soft_nutrition_sub": "Смотрите пищевую ценность каждого блюда.",
+  "soft_ingredients_sub": "Узнайте, что нужно для каждого блюда."
 }

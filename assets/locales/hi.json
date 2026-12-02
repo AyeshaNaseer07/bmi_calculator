@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "आपका BMI कम वज़न की श्रेणी में है!",
   "bmi_in_obese_range": "आपका BMI मोटापे की श्रेणी में है!",
   "bmi_in_overweight_range": "आपका BMI अधिक वज़न की श्रेणी में है!",
-  "unlock_personalized_meals": "पर्सनल भोजन"
+  "unlock_personalized_meals": "पर्सनल भोजन",
+  "weekly_meal_plan_caps": "साप्ताहिक मील प्लान",
+  "soft_plan_title": "साप्ताहिक मील प्लान",
+  "soft_ingredients_title": "भोजन की सामग्री",
+  "soft_progress_sub": "देखें आपने कितने भोजन पूरे किए।",
+  "soft_progress_title": "साप्ताहिक प्रगति",
+  "soft_plan_sub": "हर दिन के लिए आपका खाना तय।",
+  "soft_nutrition_title": "भोजन का पोषण",
+  "soft_track_title": "अपना भोजन ट्रैक करें",
+  "soft_track_sub": "खाने के बाद हर भोजन मार्क करें।",
+  "soft_nutrition_sub": "हर भोजन का पोषण देखें।",
+  "soft_ingredients_sub": "देखें हर भोजन के लिए क्या चाहिए।"
 }

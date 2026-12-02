@@ -11,6 +11,7 @@ import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/utils/responsive.dart';
 import '../../core/utils/open_url.dart';
 import '../../data/services/price_service.dart';
 import '../../data/services/remote_config_service.dart';
@@ -18,6 +19,9 @@ import '../../data/services/subscription_service.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/animated_cta_button.dart';
 import '../widgets/premium_congrats_dialog.dart';
+import '../../core/constants/app_colors.dart';
+import '../widgets/cta_arrow_lottie.dart';
+import '../widgets/matched_text.dart';
 
 class SoftPaywallScreen extends StatefulWidget {
   final VoidCallback? onUnlocked;
@@ -84,17 +88,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
   Color get _lineColor => const Color(0xFFD1D5DB);
 
   static List<(String, String)> get _features => [
-    (
-      'n_7_day_personalized_meal_plan'.tr,
-      'breakfast_lunch_dinner_planned_for_every'.tr,
-    ),
-    ('meal_benefits_nutrition'.tr, 'see_the_benefits_and_nutrition_of'.tr),
-    ('ingredients_for_every_meal'.tr, 'get_a_clear_ingredient_list_for'.tr),
-    ('mark_meals_as_eaten'.tr, 'track_each_breakfast_lunch_dinner_as'.tr),
-    (
-      'track_your_weekly_progress'.tr,
-      'see_your_progress_based_on_completed'.tr,
-    ),
+    ('soft_plan_title'.tr, 'soft_plan_sub'.tr),
+    ('soft_nutrition_title'.tr, 'soft_nutrition_sub'.tr),
+    ('soft_ingredients_title'.tr, 'soft_ingredients_sub'.tr),
+    ('soft_track_title'.tr, 'soft_track_sub'.tr),
+    ('soft_progress_title'.tr, 'soft_progress_sub'.tr),
   ];
 
   Future<void> _subscribe() async {
@@ -129,7 +127,10 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
         widget.onUnlocked?.call();
       case PremiumPurchaseResult.pending:
         _inFlow = false;
-        Get.snackbar('purchase_pending_title'.tr, 'purchase_pending_message'.tr);
+        Get.snackbar(
+          'purchase_pending_title'.tr,
+          'purchase_pending_message'.tr,
+        );
       case PremiumPurchaseResult.cancelled:
         _inFlow = false;
       case PremiumPurchaseResult.failed:
@@ -217,6 +218,9 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     final left = _offer(SubscriptionPlan.monthly);
     final right = _offer(SubscriptionPlan.yearly);
     final leftIsBest = left.type.rank > right.type.rank;
+    // Both cards size their texts by the longer one.
+    final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
+    final periods = [_period(left), _period(right)];
     return PopScope(
       canPop: !_loading,
       child: Scaffold(
@@ -228,213 +232,186 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 6.h),
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: AnimatedOpacity(
-                        opacity: _showCloseButton ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 300),
-                        child: IgnorePointer(
-                          ignoring: !_showCloseButton,
-                          child: GestureDetector(
-                            onTap: _close,
-                            child: Container(
-                              width: 28.w,
-                              height: 28.w,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0x22000000),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Image.asset(
-                                AppAssets.preCross,
-                                width: 12.w,
-                                height: 12.w,
-                                fit: BoxFit.contain,
+                child: ScrollOnShortPhones(
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AnimatedOpacity(
+                          opacity: _showCloseButton ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 300),
+                          child: IgnorePointer(
+                            ignoring: !_showCloseButton,
+                            child: GestureDetector(
+                              onTap: _close,
+                              // Same close button as the main paywall.
+                              child: Container(
+                                width: 36.w,
+                                height: 36.w,
+                                alignment: Alignment.center,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFBFEFDF),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Image.asset(
+                                  AppAssets.preCross,
+                                  width: 12.w,
+                                  height: 12.w,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Flexible(
-                      flex: 3,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: 84.h),
-                        child: Image.asset(
-                          AppAssets.softCrown,
-                          fit: BoxFit.contain,
+                      Flexible(
+                        flex: 3,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: 84.h),
+                          child: Image.asset(
+                            AppAssets.softCrown,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: 4.h),
-                    _title(context),
-                    SizedBox(height: 10.h),
-                    _badge(),
-                    SizedBox(height: 8.h),
-                    Text(
-                      'better_meals_healthier_you'.tr,
-                      style: TextStyle(
-                        color: AppPalette.textBody,
-                        fontSize: 11.sp,
-                        fontFamily: 'Inter',
+                      SizedBox(height: 4.h),
+                      _title(context),
+                      SizedBox(height: 10.h),
+                      _badge(),
+                      SizedBox(height: 8.h),
+                      Text(
+                        'better_meals_healthier_you'.tr,
+                        style: TextStyle(
+                          color: AppPalette.textBody,
+                          fontSize: 11.sp,
+                          fontFamily: 'Inter',
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 12.h),
-                    Expanded(flex: 9, child: _featureCard()),
-                    SizedBox(height: 14.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _planCard(
-                            SubscriptionPlan.monthly,
-                            '${left.type.name}_plan'.tr,
-                            (left.price?.priceString ?? '--'),
-                            _period(left),
-                            best: leftIsBest,
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w),
-                          child: Container(
-                            width: 24.w,
-                            height: 24.w,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: AppPalette.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: _ringBorder, width: 1),
-                            ),
-                            child: Text(
-                              'or_caps'.tr,
-                              style: TextStyle(
-                                color: AppPalette.textSecondary,
-                                fontSize: 8.sp,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: _planCard(
-                            SubscriptionPlan.yearly,
-                            '${right.type.name}_plan'.tr,
-                            (right.price?.priceString ?? '--'),
-                            _period(right),
-                            best: !leftIsBest,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16.h),
-                    Row(
-                      children: [
-                        Image.asset(
-                          AppAssets.softLeft,
-                          width: 16.w,
-                          height: 30.h,
-                          fit: BoxFit.contain,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Obx(
-                            () => AnimatedCtaButton(
-                              text: PriceService.getCtaLabel(
-                                _offer(_plan).product,
-                                PaywallType.week,
-                              ),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF1BD19E), Color(0xFF078A6A)],
-                              ),
-                              borderRadius: BorderRadius.circular(28.r),
-                              height: 52.h,
-                              isLoading: _loading,
-                              leadingIcon: Image.asset(
-                                AppAssets.premiumCrown,
-                                width: 18.w,
-                                height: 18.w,
-                                color: Colors.white,
-                                fit: BoxFit.contain,
-                              ),
-                              trailingIcon: Icon(
-                                Icons.arrow_forward_rounded,
-                                color: Colors.white,
-                                size: 20.sp,
-                              ),
-                              onPressed: _loading ? null : _subscribe,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Image.asset(
-                          AppAssets.softRight,
-                          width: 16.w,
-                          height: 30.h,
-                          fit: BoxFit.contain,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 32.w,
-                          child: Divider(height: 1, color: _lineColor),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10.w),
-                          child: Text(
-                            'cancel_anytime'.tr,
-                            style: TextStyle(
-                              color: AppPalette.textSecondary,
-                              fontSize: 11.sp,
-                              fontFamily: 'Inter',
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 32.w,
-                          child: Divider(height: 1, color: _lineColor),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      SizedBox(height: 12.h),
+                      Expanded(flex: 9, child: _featureCard()),
+                      SizedBox(height: 14.h),
+                      Row(
                         children: [
-                          _link(
-                            'privacy_policy'.tr,
-                            () => openUrl(AppStrings.privacyPolicyUrl),
+                          Expanded(
+                            child: _planCard(
+                              SubscriptionPlan.monthly,
+                              titles[0],
+                              (left.price?.priceString ?? '--'),
+                              periods[0],
+                              titles: titles,
+                              periods: periods,
+                              best: leftIsBest,
+                            ),
                           ),
-                          _sep(),
-                          _link('restore_purchase'.tr, _restore),
-                          _sep(),
-                          _link(
-                            'terms_of_use'.tr,
-                            () => openUrl(AppStrings.termsUrl),
+                          SizedBox(width: 15.w),
+                          Expanded(
+                            child: _planCard(
+                              SubscriptionPlan.yearly,
+                              titles[1],
+                              (right.price?.priceString ?? '--'),
+                              periods[1],
+                              titles: titles,
+                              periods: periods,
+                              best: !leftIsBest,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    SizedBox(height: 4.h),
-                  ],
+                      SizedBox(height: 16.h),
+                      Row(
+                        children: [
+                          Image.asset(
+                            AppAssets.softLeft,
+                            width: 16.w,
+                            height: 30.h,
+                            fit: BoxFit.contain,
+                          ),
+                          SizedBox(width: 6.w),
+                          Expanded(
+                            child: Obx(
+                              () => AnimatedCtaButton(
+                                text: PriceService.getCtaLabel(
+                                  _offer(_plan).product,
+                                  PaywallType.week,
+                                ),
+                                gradient: AppColors.ctaGradient,
+                                borderRadius: BorderRadius.circular(28.r),
+                                height: 52.h,
+                                isLoading: _loading,
+                                leadingIcon: Image.asset(
+                                  AppAssets.premiumCrown,
+                                  width: 18.w,
+                                  height: 18.w,
+                                  color: Colors.white,
+                                  fit: BoxFit.contain,
+                                ),
+                                trailingIcon: CtaArrowLottie(size: 28.w),
+                                onPressed: _loading ? null : _subscribe,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Image.asset(
+                            AppAssets.softRight,
+                            width: 16.w,
+                            height: 30.h,
+                            fit: BoxFit.contain,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 32.w,
+                            child: Divider(height: 1, color: _lineColor),
+                          ),
+                          Flexible(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
+                              child: _fitted(
+                                Text(
+                                  'cancel_anytime'.tr,
+                                  style: TextStyle(
+                                    color: AppPalette.textSecondary,
+                                    fontSize: 11.sp,
+                                    fontFamily: 'Inter',
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 32.w,
+                            child: Divider(height: 1, color: _lineColor),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 12.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _link(
+                              'privacy_policy'.tr,
+                              () => openUrl(AppStrings.privacyPolicyUrl),
+                            ),
+                            _sep(),
+                            _link('restore_purchase'.tr, _restore),
+                            _sep(),
+                            _link(
+                              'terms_of_use'.tr,
+                              () => openUrl(AppStrings.termsUrl),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -513,7 +490,8 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
           SizedBox(width: 6.w),
           Flexible(
             child: Text(
-              'n_7_day_healthy_meal_plan'.tr,
+              'weekly_meal_plan_caps'.tr,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: const Color(0xFF00714D),
                 fontSize: 11.sp,
@@ -521,8 +499,6 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -568,7 +544,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) => FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: SizedBox(
                 width: constraints.maxWidth,
                 child: _featureText(f),
@@ -594,22 +570,22 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          f.$1,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: _navy,
-            fontSize: 13.sp,
-            fontFamily: 'Plus Jakarta Sans',
-            fontWeight: FontWeight.w700,
+        _fitted(
+          Text(
+            f.$1,
+            maxLines: 1,
+            style: TextStyle(
+              color: _navy,
+              fontSize: 13.sp,
+              fontFamily: 'Plus Jakarta Sans',
+              fontWeight: FontWeight.w700,
+            ),
           ),
+          alignment: AlignmentDirectional.centerStart,
         ),
         SizedBox(height: 2.h),
         Text(
           f.$2,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: AppPalette.textSecondary,
             fontSize: 10.sp,
@@ -626,6 +602,8 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     String title,
     String price,
     String period, {
+    required List<String> titles,
+    required List<String> periods,
     bool best = false,
   }) {
     final sel = _plan == plan;
@@ -710,15 +688,16 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
               ],
             ),
             SizedBox(height: 6.h),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: const Color(0xFF374151),
-                fontSize: 13.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w700,
+            _fitted(
+              MatchedText(
+                title,
+                group: titles,
+                style: TextStyle(
+                  color: const Color(0xFF374151),
+                  fontSize: 13.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             SizedBox(
@@ -749,14 +728,15 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
                       ),
               ),
             ),
-            Text(
-              period.isEmpty ? ' ' : period,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: const Color(0xFF9CA3AF),
-                fontSize: 11.sp,
-                fontFamily: 'Inter',
+            _fitted(
+              MatchedText(
+                period.isEmpty ? ' ' : period,
+                group: periods,
+                style: TextStyle(
+                  color: const Color(0xFF9CA3AF),
+                  fontSize: 11.sp,
+                  fontFamily: 'Inter',
+                ),
               ),
             ),
           ],
@@ -764,6 +744,12 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       ),
     );
   }
+
+  /// One line that shrinks to fit, so longer translations aren't cut off.
+  Widget _fitted(
+    Widget text, {
+    AlignmentGeometry alignment = Alignment.center,
+  }) => FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: text);
 
   Widget _link(String t, VoidCallback onTap) => GestureDetector(
     onTap: onTap,

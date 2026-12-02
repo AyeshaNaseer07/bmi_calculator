@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "您的 BMI 处于偏瘦范围！",
   "bmi_in_obese_range": "您的 BMI 处于肥胖范围！",
   "bmi_in_overweight_range": "您的 BMI 处于超重范围！",
-  "unlock_personalized_meals": "个性化餐食"
+  "unlock_personalized_meals": "个性化餐食",
+  "weekly_meal_plan_caps": "每周膳食计划",
+  "soft_plan_title": "每周膳食计划",
+  "soft_ingredients_title": "膳食食材",
+  "soft_progress_sub": "查看已完成的餐数。",
+  "soft_progress_title": "每周进度",
+  "soft_plan_sub": "为你规划每天的餐食。",
+  "soft_nutrition_title": "膳食营养",
+  "soft_track_title": "记录餐食",
+  "soft_track_sub": "吃完后标记即可。",
+  "soft_nutrition_sub": "查看每餐的营养。",
+  "soft_ingredients_sub": "查看每餐所需的食材。"
 }

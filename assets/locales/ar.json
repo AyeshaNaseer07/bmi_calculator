@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "مؤشر كتلة جسمك ضمن نطاق نقص الوزن!",
   "bmi_in_obese_range": "مؤشر كتلة جسمك ضمن نطاق السمنة!",
   "bmi_in_overweight_range": "مؤشر كتلة جسمك ضمن نطاق زيادة الوزن!",
-  "unlock_personalized_meals": "وجبة مخصصة لك"
+  "unlock_personalized_meals": "وجبة مخصصة لك",
+  "weekly_meal_plan_caps": "خطة وجبات أسبوعية",
+  "soft_plan_title": "خطة وجبات أسبوعية",
+  "soft_ingredients_title": "مكونات الوجبات",
+  "soft_progress_sub": "اعرف عدد الوجبات التي أكملتها.",
+  "soft_progress_title": "التقدم الأسبوعي",
+  "soft_plan_sub": "وجباتك مخططة لكل يوم.",
+  "soft_nutrition_title": "تغذية الوجبات",
+  "soft_track_title": "تتبّع وجباتك",
+  "soft_track_sub": "حدّد كل وجبة بعد تناولها.",
+  "soft_nutrition_sub": "اطّلع على القيمة الغذائية لكل وجبة.",
+  "soft_ingredients_sub": "اعرف ما تحتاجه لكل وجبة."
 }

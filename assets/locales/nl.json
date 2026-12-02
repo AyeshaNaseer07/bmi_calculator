@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "Je BMI valt in het ondergewichtbereik!",
   "bmi_in_obese_range": "Je BMI valt in het obesitasbereik!",
   "bmi_in_overweight_range": "Je BMI valt in het overgewichtbereik!",
-  "unlock_personalized_meals": "Persoonlijke maaltijd"
+  "unlock_personalized_meals": "Persoonlijke maaltijd",
+  "weekly_meal_plan_caps": "WEEKMENU",
+  "soft_plan_title": "Weekmenu",
+  "soft_ingredients_title": "Ingrediënten",
+  "soft_progress_sub": "Zie hoeveel maaltijden je hebt afgerond.",
+  "soft_progress_title": "Weekvoortgang",
+  "soft_plan_sub": "Je maaltijden voor elke dag gepland.",
+  "soft_nutrition_title": "Voedingswaarden",
+  "soft_track_title": "Volg je maaltijden",
+  "soft_track_sub": "Vink elke maaltijd af na het eten.",
+  "soft_nutrition_sub": "Bekijk de voedingswaarden per maaltijd.",
+  "soft_ingredients_sub": "Zie wat je per maaltijd nodig hebt."
 }

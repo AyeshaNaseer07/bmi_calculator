@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "BMI가 저체중 범위예요!",
   "bmi_in_obese_range": "BMI가 비만 범위예요!",
   "bmi_in_overweight_range": "BMI가 과체중 범위예요!",
-  "unlock_personalized_meals": "맞춤 식단"
+  "unlock_personalized_meals": "맞춤 식단",
+  "weekly_meal_plan_caps": "주간 식단",
+  "soft_plan_title": "주간 식단",
+  "soft_ingredients_title": "식사 재료",
+  "soft_progress_sub": "완료한 식사 수를 확인하세요.",
+  "soft_progress_title": "주간 진행률",
+  "soft_plan_sub": "매일의 식사를 계획해 드려요.",
+  "soft_nutrition_title": "식사 영양",
+  "soft_track_title": "식사 기록",
+  "soft_track_sub": "먹은 후 식사를 체크하세요.",
+  "soft_nutrition_sub": "각 식사의 영양을 확인하세요.",
+  "soft_ingredients_sub": "각 식사에 필요한 재료를 확인하세요."
 }

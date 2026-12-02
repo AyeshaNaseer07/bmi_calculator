@@ -992,5 +992,16 @@
   "bmi_in_underweight_range": "Your BMI is in the underweight range!",
   "bmi_in_obese_range": "Your BMI is in the obese range!",
   "bmi_in_overweight_range": "Your BMI is in the overweight range!",
-  "unlock_personalized_meals": "Personalized Meal"
+  "unlock_personalized_meals": "Personalized Meal",
+  "weekly_meal_plan_caps": "WEEKLY MEAL PLAN",
+  "soft_plan_title": "Weekly Meal Plan",
+  "soft_ingredients_title": "Meal Ingredients",
+  "soft_progress_sub": "See how many meals you finished.",
+  "soft_progress_title": "Weekly Progress",
+  "soft_plan_sub": "Your meals planned for each day.",
+  "soft_nutrition_title": "Meal Nutrition",
+  "soft_track_title": "Track Your Meals",
+  "soft_track_sub": "Mark each meal after you eat it.",
+  "soft_nutrition_sub": "See the nutrition in each meal.",
+  "soft_ingredients_sub": "See what you need for each meal."
 }

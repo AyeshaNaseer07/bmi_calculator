@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import '../../data/services/analytics_service.dart';
 
@@ -12,6 +13,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/utils/responsive.dart';
 import '../../core/utils/open_url.dart';
 import '../../data/services/remote_config_service.dart';
 import '../../data/services/price_service.dart';
@@ -19,6 +21,9 @@ import '../../data/services/subscription_service.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/animated_cta_button.dart';
 import '../widgets/premium_congrats_dialog.dart';
+import '../../core/constants/app_colors.dart';
+import '../widgets/cta_arrow_lottie.dart';
+import '../widgets/matched_text.dart';
 
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
@@ -50,9 +55,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   void initState() {
     super.initState();
-    AnalyticsService.log(AnalyticsService.paywallView, {
-      'type': 'onboarding',
-    });
+    AnalyticsService.log(AnalyticsService.paywallView, {'type': 'onboarding'});
     final args = Get.arguments;
     if (args is Map && args['fromOnboarding'] == true) {
       _fromOnboarding = true;
@@ -107,9 +110,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   void _onClose() {
     // Can't leave while a purchase or restore is in progress.
     if (_isLoading) return;
-    AnalyticsService.log(AnalyticsService.paywallClose, {
-      'type': 'onboarding',
-    });
+    AnalyticsService.log(AnalyticsService.paywallClose, {'type': 'onboarding'});
     InterstitialAdManager.instance.show(
       _crossAdPlacement,
       onDone: _leavePaywall,
@@ -243,6 +244,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final left = _offer(SubscriptionPlan.monthly);
     final right = _offer(SubscriptionPlan.yearly);
     final leftIsBest = left.type.rank > right.type.rank;
+    // Both cards size their texts by the longer one.
+    final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
+    final periods = [_breakdown(left), _breakdown(right)];
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -252,355 +256,340 @@ class _PaywallScreenState extends State<PaywallScreen> {
           children: [
             Image.asset(AppAssets.premiumBg, fit: BoxFit.cover),
             SafeArea(
+              bottom: false,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    SizedBox(height: 4.h),
+                padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 0),
+                child: ScrollOnShortPhones(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: 4.h),
 
-                    // Crown: shrinks automatically when space is tight
-                    Flexible(
-                      flex: 3,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: 88.w),
-                        child: Image.asset(
-                          AppAssets.softCrown,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-
-                    // Title with wreaths
-                    // Locked to LTR so the wreaths don't swap sides in RTL
-                    // languages; the title text keeps the real direction.
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            AppAssets.wreathRight,
-                            width: 22.56.w,
-                            height: 44.44.h,
+                      // Crown: shrinks automatically when space is tight
+                      Flexible(
+                        flex: 3,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: 88.w),
+                          child: Image.asset(
+                            AppAssets.softCrown,
                             fit: BoxFit.contain,
                           ),
-                          SizedBox(width: 8.w),
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: 'unlock'.tr,
-                                      style: TextStyle(
-                                        color: AppPalette.textPrimary,
-                                        fontSize: 32.sp,
-                                        fontFamily: 'Outfit',
-                                        fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+
+                      // Title with wreaths
+                      // Locked to LTR so the wreaths don't swap sides in RTL
+                      // languages; the title text keeps the real direction.
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              AppAssets.wreathRight,
+                              width: 22.56.w,
+                              height: 44.44.h,
+                              fit: BoxFit.contain,
+                            ),
+                            SizedBox(width: 8.w),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'unlock'.tr,
+                                        style: TextStyle(
+                                          color: AppPalette.textPrimary,
+                                          fontSize: 32.sp,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
-                                    ),
-                                    TextSpan(
-                                      text: 'premium'.tr,
-                                      style: TextStyle(
-                                        color: _green,
-                                        fontSize: 32.sp,
-                                        fontFamily: 'Outfit',
-                                        fontWeight: FontWeight.w800,
+                                      TextSpan(
+                                        text: 'premium'.tr,
+                                        style: TextStyle(
+                                          color: _green,
+                                          fontSize: 32.sp,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  textDirection: Directionality.of(context),
                                 ),
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
-                                textDirection: Directionality.of(context),
                               ),
                             ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Image.asset(
-                            AppAssets.wreathLeft,
-                            width: 22.56.w,
-                            height: 44.44.h,
-                            fit: BoxFit.contain,
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 10.h),
-
-                    // Premium Health Pass Badge
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 22.w,
-                        vertical: 7.h,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: _badgeFill,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(9999),
-                        ),
-                        shadows: const [
-                          BoxShadow(
-                            color: Color(0x0C000000),
-                            blurRadius: 2,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Image.asset(
-                            AppAssets.softBadge,
-                            width: 20.w,
-                            height: 20.w,
-                          ),
-                          SizedBox(width: 6.w),
-                          Flexible(
-                            child: Text(
-                              'premium_health_pass'.tr,
-                              style: TextStyle(
-                                color: _badgeText,
-                                fontSize: 12.sp,
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontWeight: FontWeight.w700,
-                                height: 1.27,
-                                letterSpacing: 0.55,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 18.h),
-
-                    Expanded(
-                      flex: 8,
-                      child: Container(
-                        width: double.infinity,
-                        constraints: BoxConstraints(minHeight: 150.h),
-                        decoration: ShapeDecoration(
-                          color: AppPalette.surface,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          shadows: [
-                            BoxShadow(
-                              color: const Color(0x3F33D2AB),
-                              blurRadius: 13.9,
-                              spreadRadius: 2,
+                            SizedBox(width: 8.w),
+                            Image.asset(
+                              AppAssets.wreathLeft,
+                              width: 22.56.w,
+                              height: 44.44.h,
+                              fit: BoxFit.contain,
                             ),
                           ],
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 4.w,
-                            vertical: 10.h,
+                      ),
+                      SizedBox(height: 10.h),
+
+                      // Premium Health Pass Badge
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 22.w,
+                          vertical: 7.h,
+                        ),
+                        decoration: ShapeDecoration(
+                          color: _badgeFill,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9999),
                           ),
-                          child: Column(
-                            children: [
-                              _buildFeatureRow(
-                                imagePath: AppAssets.preIcon1,
-                                title: 'unlimited_bmi_history'.tr,
+                          shadows: const [
+                            BoxShadow(
+                              color: Color(0x0C000000),
+                              blurRadius: 2,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              AppAssets.softBadge,
+                              width: 20.w,
+                              height: 20.w,
+                            ),
+                            SizedBox(width: 6.w),
+                            Flexible(
+                              child: Text(
+                                'premium_health_pass'.tr,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: _badgeText,
+                                  fontSize: 12.sp,
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.27,
+                                  letterSpacing: 0.55,
+                                ),
                               ),
-                              _buildFeatureDivider(),
-                              _buildFeatureRow(
-                                imagePath: AppAssets.preIcon2,
-                                title: 'personalized_meal_plan'.tr,
-                              ),
-                              _buildFeatureDivider(),
-                              _buildFeatureRow(
-                                imagePath: AppAssets.preIcon3,
-                                title: 'weight_progress_analytics'.tr,
-                              ),
-                              _buildFeatureDivider(),
-                              _buildFeatureRow(
-                                imagePath: AppAssets.preIcon4,
-                                title: 'your_healthy_weight_plan'.tr,
-                              ),
-                              _buildFeatureDivider(),
-                              _buildFeatureRow(
-                                imagePath: AppAssets.preIcon5,
-                                title: 'ad_free_experience'.tr,
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 18.h),
+
+                      Expanded(
+                        flex: 8,
+                        child: Container(
+                          width: double.infinity,
+                          constraints: BoxConstraints(minHeight: 150.h),
+                          decoration: ShapeDecoration(
+                            color: AppPalette.surface,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            shadows: [
+                              BoxShadow(
+                                color: const Color(0x3F33D2AB),
+                                blurRadius: 13.9,
+                                spreadRadius: 2,
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-
-                    // Plan Selection
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: _buildPlanCard(
-                            plan: SubscriptionPlan.monthly,
-                            title: '${left.type.name}_plan'.tr,
-                            price: (left.price?.priceString ?? '--'),
-                            period: _breakdown(left),
-                            showBestValue: leftIsBest,
-                            shadowColor: const Color(0x9189DED6),
-                            shadowBlur: 13.1,
-                            shadowOffset: Offset.zero,
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
-                          child: Container(
-                            width: 28.w,
-                            height: 28.w,
-                            decoration: BoxDecoration(
-                              color: AppPalette.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _ringBorder,
-                                width: 1.2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0x1A33D2AB),
-                                  blurRadius: 6,
-                                  offset: Offset(0, 2),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 4.w,
+                              vertical: 10.h,
+                            ),
+                            child: Column(
+                              children: [
+                                _buildFeatureRow(
+                                  imagePath: AppAssets.preIcon1,
+                                  title: 'unlimited_bmi_history'.tr,
+                                ),
+                                _buildFeatureDivider(),
+                                _buildFeatureRow(
+                                  imagePath: AppAssets.preIcon2,
+                                  title: 'personalized_meal_plan'.tr,
+                                ),
+                                _buildFeatureDivider(),
+                                _buildFeatureRow(
+                                  imagePath: AppAssets.preIcon3,
+                                  title: 'weight_progress_analytics'.tr,
+                                ),
+                                _buildFeatureDivider(),
+                                _buildFeatureRow(
+                                  imagePath: AppAssets.preIcon4,
+                                  title: 'your_healthy_weight_plan'.tr,
+                                ),
+                                _buildFeatureDivider(),
+                                _buildFeatureRow(
+                                  imagePath: AppAssets.preIcon5,
+                                  title: 'ad_free_experience'.tr,
                                 ),
                               ],
                             ),
-                            child: Center(
-                              child: Text(
-                                'or_caps'.tr,
-                                style: TextStyle(
-                                  color: _green,
-                                  fontSize: 9.sp,
-                                  fontFamily: 'Inter',
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
                           ),
                         ),
-                        Expanded(
-                          child: _buildPlanCard(
-                            plan: SubscriptionPlan.yearly,
-                            title: '${right.type.name}_plan'.tr,
-                            price: (right.price?.priceString ?? '--'),
-                            period: _breakdown(right),
-                            showBestValue: !leftIsBest,
-                            shadowColor: const Color(0x2433D2AB),
-                            shadowBlur: 12,
-                            shadowOffset: const Offset(0, 3),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 28.h),
-                    Row(
-                      children: [
-                        Image.asset(
-                          AppAssets.softLeft,
-                          width: 16.w,
-                          height: 30.h,
-                          fit: BoxFit.contain,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Obx(
-                            () => AnimatedCtaButton(
-                              text: PriceService.getCtaLabel(
-                                _offer(_selectedPlan).product,
-                                PaywallType.onboarding,
-                              ),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF1BD19E), Color(0xFF0AA37D)],
-                              ),
-                              borderRadius: BorderRadius.circular(28.r),
-                              height: 52.h,
-                              isLoading: _isLoading,
-                              leadingIcon: Image.asset(
-                                AppAssets.premiumCrown,
-                                width: 18.w,
-                                height: 18.w,
-                                color: Colors.white,
-                                fit: BoxFit.contain,
-                              ),
-                              trailingIcon: Icon(
-                                Icons.arrow_forward_rounded,
-                                color: Colors.white,
-                                size: 20.sp,
-                              ),
-                              onPressed: _isLoading ? null : _onSubscribe,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Image.asset(
-                          AppAssets.softRight,
-                          width: 16.w,
-                          height: 30.h,
-                          fit: BoxFit.contain,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 10.h),
+                      ),
+                      SizedBox(height: 16.h),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 32.w,
-                          child: Divider(height: 1, color: _lineColor),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10.w),
-                          child: Text(
-                            'cancel_anytime'.tr,
-                            style: TextStyle(
-                              color: AppPalette.textSecondary,
-                              fontSize: 12.sp,
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w400,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 32.w,
-                          child: Divider(height: 1, color: _lineColor),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-
-                    // Footer links
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      // Plan Selection
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          _buildFooterLink(
-                            'privacy_policy'.tr,
-                            () => openUrl(AppStrings.privacyPolicyUrl),
+                          Expanded(
+                            child: _buildPlanCard(
+                              plan: SubscriptionPlan.monthly,
+                              title: titles[0],
+                              price: (left.price?.priceString ?? '--'),
+                              period: periods[0],
+                              titles: titles,
+                              periods: periods,
+                              showBestValue: leftIsBest,
+                              shadowColor: const Color(0x9189DED6),
+                              shadowBlur: 13.1,
+                              shadowOffset: Offset.zero,
+                            ),
                           ),
-                          _buildFooterDivider(),
-                          _buildFooterLink('restore_purchase'.tr, _onRestore),
-                          _buildFooterDivider(),
-                          _buildFooterLink(
-                            'terms_of_use'.tr,
-                            () => openUrl(AppStrings.termsUrl),
+                          SizedBox(width: 15.w),
+                          Expanded(
+                            child: _buildPlanCard(
+                              plan: SubscriptionPlan.yearly,
+                              title: titles[1],
+                              price: (right.price?.priceString ?? '--'),
+                              period: periods[1],
+                              titles: titles,
+                              periods: periods,
+                              showBestValue: !leftIsBest,
+                              shadowColor: const Color(0x2433D2AB),
+                              shadowBlur: 12,
+                              shadowOffset: const Offset(0, 3),
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    SizedBox(height: 12.h),
-                  ],
+                      SizedBox(height: 16.h),
+                      Row(
+                        children: [
+                          Image.asset(
+                            AppAssets.softLeft,
+                            width: 16.w,
+                            height: 30.h,
+                            fit: BoxFit.contain,
+                          ),
+                          SizedBox(width: 6.w),
+                          Expanded(
+                            child: Obx(
+                              () => AnimatedCtaButton(
+                                text: PriceService.getCtaLabel(
+                                  _offer(_selectedPlan).product,
+                                  PaywallType.onboarding,
+                                ),
+                                gradient: AppColors.ctaGradient,
+                                borderRadius: BorderRadius.circular(28.r),
+                                height: 54.h, // Same height as the onboarding Next button.
+                                isLoading: _isLoading,
+                                leadingIcon: Image.asset(
+                                  AppAssets.premiumCrown,
+                                  width: 18.w,
+                                  height: 18.w,
+                                  color: Colors.white,
+                                  fit: BoxFit.contain,
+                                ),
+                                trailingIcon: CtaArrowLottie(size: 28.w),
+                                onPressed: _isLoading ? null : _onSubscribe,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 6.w),
+                          Image.asset(
+                            AppAssets.softRight,
+                            width: 16.w,
+                            height: 30.h,
+                            fit: BoxFit.contain,
+                          ),
+                        ],
+                      ),
+                      // Exactly as tall as the onboarding gap under its Next button
+                      // (safe area + 20.h), so the CTA lands in the same spot. The
+                      // cancel line and links sit inside it.
+                      SizedBox(
+                        height: math.max(
+                          MediaQuery.paddingOf(context).bottom + 20.h,
+                          52.h,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 8.h),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 32.w,
+                                  child: Divider(height: 1, color: _lineColor),
+                                ),
+                                Flexible(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                    ),
+                                    child: _fitted(
+                                      Text(
+                                        'cancel_anytime'.tr,
+                                        style: TextStyle(
+                                          color: AppPalette.textSecondary,
+                                          fontSize: 12.sp,
+                                          fontFamily: 'Inter',
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        maxLines: 1,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 32.w,
+                                  child: Divider(height: 1, color: _lineColor),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 6.h),
+                            // Footer links
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildFooterLink(
+                                    'privacy_policy'.tr,
+                                    () => openUrl(AppStrings.privacyPolicyUrl),
+                                  ),
+                                  _buildFooterDivider(),
+                                  _buildFooterLink(
+                                    'restore_purchase'.tr,
+                                    _onRestore,
+                                  ),
+                                  _buildFooterDivider(),
+                                  _buildFooterLink(
+                                    'terms_of_use'.tr,
+                                    () => openUrl(AppStrings.termsUrl),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -649,6 +638,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
     required String title,
     required String price,
     required String period,
+    required List<String> titles,
+    required List<String> periods,
     required Color shadowColor,
     required double shadowBlur,
     required Offset shadowOffset,
@@ -742,8 +733,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   SizedBox(height: 8.h),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: MatchedText(
                       title,
+                      group: titles,
                       style: TextStyle(
                         color: const Color(0xFF0F1F4B),
                         fontSize: 14.sp,
@@ -781,9 +773,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
-                    child: Text(
+                    child: MatchedText(
                       period,
-                      maxLines: 1,
+                      group: periods,
                       style: TextStyle(
                         color: const Color(0xFF9CA3AF),
                         fontSize: 12.sp,
@@ -851,34 +843,53 @@ class _PaywallScreenState extends State<PaywallScreen> {
     return Expanded(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 14.w),
-        child: Row(
-          children: [
-            Image.asset(
-              imagePath,
-              width: 32.w,
-              height: 32.w,
-              fit: BoxFit.contain,
-            ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: const Color(0xFF0F1F2E),
-                  fontSize: 15.sp,
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontWeight: FontWeight.w700,
-                ),
+        // Scales the whole row down when the row is short (small screens,
+        // large system fonts) or the translation is long, instead of
+        // clipping the icon or cutting the text with "...".
+        child: LayoutBuilder(
+          builder: (context, constraints) => FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: constraints.maxWidth,
+              child: Row(
+                children: [
+                  Image.asset(
+                    imagePath,
+                    width: 32.w,
+                    height: 32.w,
+                    fit: BoxFit.contain,
+                  ),
+                  SizedBox(width: 14.w),
+                  Expanded(
+                    child: _fitted(
+                      Text(
+                        title,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: const Color(0xFF0F1F2E),
+                          fontSize: 15.sp,
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      alignment: AlignmentDirectional.centerStart,
+                    ),
+                  ),
+                  // Keeps a shrunken title clear of the check mark.
+                  SizedBox(width: 8.w),
+                  Image.asset(AppAssets.preDown, width: 19.w, height: 19.w),
+                ],
               ),
             ),
-            Image.asset(AppAssets.preDown, width: 19.w, height: 19.w),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  /// One line that shrinks to fit, so longer translations aren't cut off.
+  Widget _fitted(Text text, {AlignmentGeometry alignment = Alignment.center}) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: text);
 
   Widget _buildFooterLink(String title, VoidCallback onTap) {
     return GestureDetector(

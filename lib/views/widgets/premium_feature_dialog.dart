@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../core/theme/app_palette.dart';
 import '../../core/utils/responsive.dart';
+import 'cta_arrow_lottie.dart';
 
 class PremiumFeatureDialog extends StatelessWidget {
   final String message;
@@ -41,7 +42,6 @@ class PremiumFeatureDialog extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          // Card starts halfway down the badge.
           Container(
             margin: EdgeInsets.only(top: badge / 2),
             padding: EdgeInsets.fromLTRB(22.w, badge / 2 + 16.h, 22.w, 10.h),
@@ -166,7 +166,6 @@ class _LockBadgeState extends State<_LockBadge>
       animation: loop,
       builder: (context, _) {
         final t = loop.value;
-        // Damped shake over the first quarter, then still.
         final w = (t / 0.25).clamp(0.0, 1.0);
         final angle = math.sin(w * 4 * math.pi) * 0.18 * (1 - w);
         return Container(
@@ -236,7 +235,6 @@ class _UnlockButtonState extends State<_UnlockButton>
         animation: loop,
         builder: (context, _) {
           final pulse = this.pulse;
-          // Shine crosses during the first half, then rests.
           final shine = (loop.value / 0.5).clamp(0.0, 1.0);
           return Transform.scale(
             scale: 1 + 0.03 * pulse,
@@ -292,15 +290,8 @@ class _UnlockButtonState extends State<_UnlockButton>
                             children: [
                               SizedBox(width: 22.sp),
                               Expanded(child: label),
-                              // Arrow nudges forward with the pulse.
-                              Transform.translate(
-                                offset: Offset(5.w * pulse, 0),
-                                child: Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: Colors.white,
-                                  size: 22.5.sp,
-                                ),
-                              ),
+                              // The arrow animates itself (Lottie).
+                              CtaArrowLottie(size: 30.w),
                             ],
                           ),
                         ),
