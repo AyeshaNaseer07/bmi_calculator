@@ -33,18 +33,32 @@ abstract class ShareHelper {
     }
   }
 
+  /// Where the iPad share popover points: the tapped widget, or a point in the
+  /// middle of the screen when that can't be worked out. A rect as big as the
+  /// screen (a whole page's context) is narrowed to its centre.
   static Rect? _originFor(BuildContext? context) {
     final ctx = context ?? Get.context;
     if (ctx == null) return null;
+    final screen = MediaQuery.maybeSizeOf(ctx);
 
     final box = ctx.findRenderObject();
-    if (box is RenderBox && box.hasSize) {
-      return box.localToGlobal(Offset.zero) & box.size;
+    if (box is RenderBox && box.attached && box.hasSize && !box.size.isEmpty) {
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      final wholeScreen =
+          screen != null &&
+          rect.width > screen.width * 0.8 &&
+          rect.height > screen.height * 0.5;
+      return wholeScreen
+          ? Rect.fromCenter(center: rect.center, width: 2, height: 2)
+          : rect;
     }
 
-    final size = MediaQuery.maybeSizeOf(ctx);
-    return size == null
+    return screen == null
         ? null
-        : Rect.fromLTWH(0, 0, size.width, size.height / 2);
+        : Rect.fromCenter(
+            center: Offset(screen.width / 2, screen.height / 2),
+            width: 2,
+            height: 2,
+          );
   }
 }

@@ -564,12 +564,15 @@ class ProfileScreen extends StatelessWidget {
         ),
         Divider(height: 1, color: AppPalette.surfaceMuted),
 
-        // Share App
-        _buildAccountRow(
-          icon: CupertinoIcons.share,
-          title: 'share_app'.tr,
-          subtitle: 'share_this_app_with_friends_family'.tr,
-          onTap: () => shareApp(context),
+        // Share App. The row's own context: on iPad the share sheet opens
+        // as a popover pointing at it.
+        Builder(
+          builder: (rowContext) => _buildAccountRow(
+            icon: CupertinoIcons.share,
+            title: 'share_app'.tr,
+            subtitle: 'share_this_app_with_friends_family'.tr,
+            onTap: () => shareApp(rowContext),
+          ),
         ),
 
         Obx(() {
