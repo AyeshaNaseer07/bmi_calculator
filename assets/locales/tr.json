@@ -816,7 +816,7 @@
   "target_count": "Hedef: @count",
   "week_n": "@n. Hafta",
   "ai_plan_creating": "Kişisel öğünlerin hazırlanıyor…",
-  "ai_plan_translating": "Yemek planın dilinde güncelleniyor...",
+  "ai_plan_translating": "Yemek planın diline göre güncelleniyor...",
   "ai_week_failed": "Bu haftanın öğünleri yüklenemedi. Bağlantını kontrol edip tekrar dene.",
   "ai_plan_fallback": "Kişisel planın yüklenemedi, bu yüzden standart bir plan gösteriliyor.",
   "retry_btn": "Tekrar dene",

@@ -816,7 +816,7 @@
   "target_count": "Obiettivo: @count",
   "week_n": "Settimana @n",
   "ai_plan_creating": "Stiamo creando i tuoi pasti personalizzati…",
-  "ai_plan_translating": "Aggiornamento del tuo piano pasti nella tua lingua...",
+  "ai_plan_translating": "Aggiornamento del tuo piano pasti in base alla tua lingua...",
   "ai_week_failed": "Impossibile caricare i pasti di questa settimana. Controlla la connessione e riprova.",
   "ai_plan_fallback": "Non è stato possibile caricare il tuo piano personalizzato, quindi viene mostrato un piano standard.",
   "retry_btn": "Riprova",

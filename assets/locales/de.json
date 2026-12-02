@@ -816,7 +816,7 @@
   "target_count": "Ziel: @count",
   "week_n": "Woche @n",
   "ai_plan_creating": "Deine persönlichen Mahlzeiten werden erstellt…",
-  "ai_plan_translating": "Dein Ernährungsplan wird in deine Sprache umgestellt...",
+  "ai_plan_translating": "Dein Ernährungsplan wird entsprechend deiner Sprache aktualisiert...",
   "ai_week_failed": "Die Mahlzeiten dieser Woche konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "ai_plan_fallback": "Dein persönlicher Plan konnte nicht geladen werden, daher wird ein Standardplan angezeigt.",
   "retry_btn": "Erneut versuchen",

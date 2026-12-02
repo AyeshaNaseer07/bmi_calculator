@@ -816,7 +816,7 @@
   "target_count": "목표: @count",
   "week_n": "@n주차",
   "ai_plan_creating": "맞춤 식단을 만드는 중…",
-  "ai_plan_translating": "식단 플랜을 선택한 언어로 업데이트하는 중...",
+  "ai_plan_translating": "선택한 언어에 맞춰 식단 플랜을 업데이트하는 중...",
   "ai_week_failed": "이번 주 식단을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.",
   "ai_plan_fallback": "맞춤 플랜을 불러오지 못해 기본 플랜을 표시합니다.",
   "retry_btn": "다시 시도",

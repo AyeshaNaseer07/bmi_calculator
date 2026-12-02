@@ -816,7 +816,7 @@
   "target_count": "Objetivo: @count",
   "week_n": "Semana @n",
   "ai_plan_creating": "Creando tus comidas personalizadas…",
-  "ai_plan_translating": "Actualizando tu plan de comidas a tu idioma...",
+  "ai_plan_translating": "Actualizando tu plan de comidas según tu idioma...",
   "ai_week_failed": "No se pudieron cargar las comidas de esta semana. Revisa tu conexión e inténtalo de nuevo.",
   "ai_plan_fallback": "No se pudo cargar tu plan personalizado, así que se muestra un plan estándar.",
   "retry_btn": "Reintentar",

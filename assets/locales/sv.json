@@ -816,7 +816,7 @@
   "target_count": "Mål: @count",
   "week_n": "Vecka @n",
   "ai_plan_creating": "Skapar dina personliga måltider…",
-  "ai_plan_translating": "Din måltidsplan uppdateras till ditt språk...",
+  "ai_plan_translating": "Din måltidsplan uppdateras efter ditt språk...",
   "ai_week_failed": "Veckans måltider kunde inte laddas. Kontrollera anslutningen och försök igen.",
   "ai_plan_fallback": "Din personliga plan kunde inte laddas, så en standardplan visas.",
   "retry_btn": "Försök igen",

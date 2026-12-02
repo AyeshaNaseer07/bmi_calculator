@@ -1,6 +1,9 @@
 import 'package:bmi_calculator/core/constants/app_assets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/utils/rtl.dart';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -1423,14 +1426,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
             borderRadius: BorderRadius.circular(22.r),
             child: Stack(
               children: [
-                // BMI illustration — anchored to the bottom-right corner
-                Positioned(
-                  right: -30.w,
+                // BMI illustration, anchored to the end corner (bottom-right,
+                // or bottom-left in right-to-left languages, where the text
+                // starts from the right).
+                PositionedDirectional(
+                  end: -30.w,
                   bottom: -50,
-                  child: Image.asset(
-                    AppAssets.historyIcon,
-                    width: 200.w,
-                    fit: BoxFit.contain,
+                  child: MirrorOnRtl(
+                    child: Image.asset(
+                      AppAssets.historyIcon,
+                      width: 200.w,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
                 Padding(
@@ -1612,13 +1619,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
           borderRadius: BorderRadius.circular(24.r),
           child: Stack(
             children: [
-              Positioned(
-                right: -28.w,
+              PositionedDirectional(
+                end: -28.w,
                 top: -34.h,
                 child: _buildBannerCircle(120.w, 0.10),
               ),
-              Positioned(
-                right: 56.w,
+              PositionedDirectional(
+                end: 56.w,
                 bottom: -46.h,
                 child: _buildBannerCircle(96.w, 0.07),
               ),
