@@ -18,6 +18,10 @@ class LaunchFlow {
       ? _config.isSecondTimeOnboarding
       : _config.isFirstTimeOnboarding;
 
+  /// `language_screen`: whether the language screen follows the splash on
+  /// every launch.
+  static bool get isLanguageScreenEnabled => _config.isLanguageScreenEnabled;
+
   /// `onb_paywall_screen`; subscribers never get it.
   static bool get _showsPaywall =>
       _config.isOnbPaywallScreenEnabled && !_app.isPremium.value;

@@ -11,7 +11,6 @@ import '../../core/constants/app_typography.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/routes/launch_flow.dart';
 import '../../data/services/app_startup.dart';
-import '../../data/services/storage_service.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/ads/native_ad_card.dart';
 import '../widgets/app_background.dart';
@@ -131,16 +130,17 @@ class _SplashScreenState extends State<SplashScreen>
     await ads.show(InterstitialPlacement.splash, onDone: _openNextScreen);
   }
 
-  late final bool _firstLaunch = !Get.find<StorageService>().hasSavedLanguage();
+  /// The language screen shows on every launch while `language_screen` is on.
+  late final bool _showLanguage = LaunchFlow.isLanguageScreenEnabled;
 
   Future<void>? _nextScreenAd;
   Future<void>? _loadNextScreenAd() {
-    if (!_firstLaunch) {
+    if (!_showLanguage) {
       if (!LaunchFlow.isOnboardingEnabled) return null;
       NativeAds.preload(NativeAdPlacement.fullScreen);
     }
     return NativeAds.waitForLoad(
-      _firstLaunch ? NativeAdPlacement.language : NativeAdPlacement.onboarding,
+      _showLanguage ? NativeAdPlacement.language : NativeAdPlacement.onboarding,
       timeout: _barTimeLeft,
     );
   }
@@ -153,7 +153,7 @@ class _SplashScreenState extends State<SplashScreen>
     _leaving = true;
     await Future.wait([_barReaches(1), ?_nextScreenAd]);
     if (!mounted) return;
-    if (_firstLaunch) {
+    if (_showLanguage) {
       Get.offAllNamed(AppRoutes.languageSelection);
     } else {
       LaunchFlow.openNext();

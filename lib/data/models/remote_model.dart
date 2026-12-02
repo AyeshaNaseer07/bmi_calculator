@@ -36,6 +36,7 @@ class RemoteModel {
   String? _weekPaywallDefaultPlan;
   String? _onbPaywallScreen;
   String? _weekPaywallScreen;
+  String? _languageScreen;
   String? _onbPaywallPosition;
   String? _geminiApiKey;
   String? _geminiModel;
@@ -181,6 +182,10 @@ class RemoteModel {
   String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
   set onbPaywallScreen(String value) => _onbPaywallScreen = value;
 
+  /// Turns the language screen on or off at every launch (`language_screen`).
+  String get languageScreen => _languageScreen ?? 'on';
+  set languageScreen(String value) => _languageScreen = value;
+
   /// Turns the meal plan paywall on or off (`week_paywall_screen`).
   String get weekPaywallScreen => _weekPaywallScreen ?? 'on';
   set weekPaywallScreen(String value) => _weekPaywallScreen = value;
@@ -255,6 +260,7 @@ class RemoteModel {
     this._weekPaywallDefaultPlan,
     this._onbPaywallScreen,
     this._weekPaywallScreen,
+    this._languageScreen,
     this._onbPaywallPosition,
     this._geminiApiKey,
     this._geminiModel,
@@ -285,6 +291,7 @@ class RemoteModel {
   bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
   bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
   bool get isWeekPaywallScreenEnabled => _isOn(weekPaywallScreen);
+  bool get isLanguageScreenEnabled => _isOn(languageScreen);
   bool get isPaywallBeforeOnboarding =>
       onbPaywallPosition.trim().toLowerCase() == 'before';
 
@@ -518,6 +525,7 @@ class RemoteModel {
           remoteConfig['week_paywall_screen'],
           'on',
         ),
+        languageScreen: _parseString(remoteConfig['language_screen'], 'on'),
         onbPaywallPosition: _parseString(
           remoteConfig['onb_paywall_position'],
           'after',
@@ -586,6 +594,7 @@ class RemoteModel {
       weekPaywallDefaultPlan: 'yearly',
       onbPaywallScreen: 'on',
       weekPaywallScreen: 'on',
+      languageScreen: 'on',
       onbPaywallPosition: 'after',
       geminiApiKey: '',
       geminiModel: defaultGeminiModel,
@@ -631,6 +640,7 @@ class RemoteModel {
       'week_paywall_default_plan': weekPaywallDefaultPlan,
       'onb_paywall_screen': onbPaywallScreen,
       'week_paywall_screen': weekPaywallScreen,
+      'language_screen': languageScreen,
       'onb_paywall_position': onbPaywallPosition,
       'gemini_api_key': geminiApiKey,
       'gemini_model': geminiModel,

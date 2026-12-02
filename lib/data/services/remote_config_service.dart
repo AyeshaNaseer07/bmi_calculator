@@ -261,6 +261,7 @@ class RemoteConfigService extends GetxService {
       'week_paywall_enable=${m.weekPaywallEnable}, '
       'onb_paywall_screen=${m.onbPaywallScreen}, '
       'week_paywall_screen=${m.weekPaywallScreen}, '
+      'language_screen=${m.languageScreen}, '
       'onb_paywall_position=${m.onbPaywallPosition}, '
       'calculator_inter_ad=${m.calculatorInterAd}, '
       'language_native_ad=${m.languageNativeAd}, '

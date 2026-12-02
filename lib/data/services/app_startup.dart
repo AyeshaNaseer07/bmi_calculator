@@ -12,6 +12,7 @@ import '../../core/constants/app_contants.dart';
 import '../../firebase_options.dart';
 import '../../notifications/notification_service.dart';
 import '../../views/widgets/ads/app_open_ad_manager.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../views/widgets/ads/applovin_sdk.dart';
 import '../../views/widgets/ads/interstitial_ad_manager.dart';
 import '../../views/widgets/ads/native_ad_card.dart';
@@ -110,8 +111,8 @@ class AppStartup {
   static void _loadAds() {
     final inter = InterstitialAdManager.instance;
     inter.load(InterstitialPlacement.splash);
-    // The language screen only shows on the first launch.
-    if (!Get.find<StorageService>().hasSavedLanguage()) {
+    // The language screen shows on every launch while it is enabled.
+    if (LaunchFlow.isLanguageScreenEnabled) {
       NativeAds.preload(NativeAdPlacement.language);
     }
     inter
