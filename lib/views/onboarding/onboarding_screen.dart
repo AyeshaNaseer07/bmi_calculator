@@ -290,26 +290,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             width: double.infinity,
             color: const Color(0xFFF7F7F7),
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: NativeAdCard(
-                  placement: NativeAdPlacement.onboarding,
-                  height: 300.h,
-                  backgroundColor: Colors.transparent,
-                  onAdAvailabilityChanged: (available) {
-                    // May fire during build (ads disabled) -> defer.
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-                      if (_bmiAdAvailable != available) {
-                        setState(() => _bmiAdAvailable = available);
-                      }
-                    });
-                  },
-                ),
-              ),
+            padding: EdgeInsets.only(top: 12.h),
+            // Runs to the bottom edge of the screen. The extra height is the
+            // home indicator's area, which the ad keeps clear itself.
+            child: NativeAdCard(
+              placement: NativeAdPlacement.onboarding,
+              height: 300.h + MediaQuery.paddingOf(context).bottom,
+              backgroundColor: Colors.transparent,
+              onAdAvailabilityChanged: (available) {
+                // May fire during build (ads disabled) -> defer.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  if (_bmiAdAvailable != available) {
+                    setState(() => _bmiAdAvailable = available);
+                  }
+                });
+              },
             ),
           ),
         ],

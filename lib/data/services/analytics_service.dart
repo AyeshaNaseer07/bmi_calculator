@@ -15,6 +15,8 @@ class AnalyticsService {
   static const dashboardView = 'dashboard_view';
   static const adClick = 'Custom_Ad_IMP';
   static const iap = 'Custom_IAP';
+  static const obPurchase = 'OB_IAP_Count';
+  static const innerPaywallPurchase = 'inner_paywall_purchase';
   static const purchaseStart = 'purchase_start';
   static const bmiCalculated = 'bmi_calculated';
   static const weightLogged = 'weight_logged';

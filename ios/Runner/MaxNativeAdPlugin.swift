@@ -300,7 +300,9 @@ final class MaxNativeAdPlatformView: NSObject, FlutterPlatformView {
             callToActionButton.topAnchor.constraint(greaterThanOrEqualTo: bodyLabel.bottomAnchor, constant: 12),
             callToActionButton.leadingAnchor.constraint(equalTo: adView.leadingAnchor, constant: inset),
             callToActionButton.trailingAnchor.constraint(equalTo: adView.trailingAnchor, constant: -inset),
-            callToActionButton.bottomAnchor.constraint(equalTo: adView.bottomAnchor, constant: -inset),
+            // Clear of the home indicator when the ad runs to the screen's
+            // bottom edge; with no safe area below it this is the card's bottom
+            callToActionButton.bottomAnchor.constraint(equalTo: adView.safeAreaLayoutGuide.bottomAnchor, constant: -inset),
             callToActionButton.heightAnchor.constraint(equalToConstant: 50),
         ])
 

@@ -179,12 +179,20 @@ class BMIApp extends StatelessWidget {
             );
 
             final mq = MediaQuery.of(context);
-            if (_isTabletScreen(mq.size)) {
-              final double contentWidth = _contentWidthFor(mq.size);
-              content = MediaQuery(
-                data: mq.copyWith(size: Size(contentWidth, mq.size.height)),
-                child: content,
-              );
+            final bool isTablet = _isTabletScreen(mq.size);
+            final double contentWidth = _contentWidthFor(mq.size);
+
+            // Ignore the device's font-size / accessibility text scale so the
+            content = MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.noScaling,
+                boldText: false,
+                size: isTablet ? Size(contentWidth, mq.size.height) : mq.size,
+              ),
+              child: content,
+            );
+
+            if (isTablet) {
               content = ColoredBox(
                 color: AppPalette.background,
                 child: Center(

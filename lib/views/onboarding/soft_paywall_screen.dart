@@ -112,6 +112,15 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     } catch (e) {
       debugPrint('Subscription error: $e');
     }
+    if (result == PremiumPurchaseResult.purchased) {
+      AnalyticsService.log(AnalyticsService.innerPaywallPurchase, {
+        'product_id': _app.remoteConfigService.getProductId(
+          _plan,
+          PaywallType.week,
+        ),
+        'plan': _plan.name,
+      });
+    }
     if (!mounted) return;
     setState(() => _loading = false);
     switch (result) {

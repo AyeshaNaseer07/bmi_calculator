@@ -159,6 +159,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
       debugPrint('Subscription error: $e');
     }
 
+    // Bought from the onboarding flow, or from this paywall opened inside the
+    // app. Logged before anything else can return early.
+    if (result == PremiumPurchaseResult.purchased) {
+      AnalyticsService.log(
+        _fromOnboarding
+            ? AnalyticsService.obPurchase
+            : AnalyticsService.innerPaywallPurchase,
+        {'product_id': selectedProductId, 'plan': _selectedPlan.name},
+      );
+    }
+
     if (!mounted) return;
     setState(() => _isLoading = false);
 

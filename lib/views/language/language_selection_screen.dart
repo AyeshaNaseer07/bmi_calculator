@@ -463,22 +463,18 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
               ? Container(
                   width: double.infinity,
                   color: _adBackground,
-                  child: SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(10.w, 2.h, 10.w, 0),
-                      child: NativeAdCard(
-                        placement: NativeAdPlacement.language,
-                        height: 290.h,
-                        backgroundColor: Colors.transparent,
-                        onAdAvailabilityChanged: (available) {
-                          if (!mounted) return;
-                          if (_bottomAdAvailable != available) {
-                            setState(() => _bottomAdAvailable = available);
-                          }
-                        },
-                      ),
-                    ),
+                  // Runs to the bottom edge of the screen. The extra height is
+                  // the home indicator's area, which the ad keeps clear itself.
+                  child: NativeAdCard(
+                    placement: NativeAdPlacement.language,
+                    height: 290.h + MediaQuery.paddingOf(context).bottom,
+                    backgroundColor: Colors.transparent,
+                    onAdAvailabilityChanged: (available) {
+                      if (!mounted) return;
+                      if (_bottomAdAvailable != available) {
+                        setState(() => _bottomAdAvailable = available);
+                      }
+                    },
                   ),
                 )
               : const SizedBox(width: double.infinity),

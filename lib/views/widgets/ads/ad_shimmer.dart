@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'max_native_ad.dart';
+
 class ShimmerLoading extends StatefulWidget {
   final Widget child;
 
@@ -81,7 +83,7 @@ class MediumNativeAdShimmer extends StatelessWidget {
         height: height ?? 350.h,
         decoration: BoxDecoration(
           color: backgroundColor ?? const Color(0xFFF2F2F7),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(kNativeAdCornerRadius),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,7 +93,9 @@ class MediumNativeAdShimmer extends StatelessWidget {
               child: Container(
                 decoration: const BoxDecoration(
                   color: _bone,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(kNativeAdCornerRadius),
+                  ),
                 ),
               ),
             ),
