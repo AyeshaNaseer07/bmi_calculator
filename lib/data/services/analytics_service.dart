@@ -11,6 +11,7 @@ class AnalyticsService {
   // Event names.
   static const onboardingComplete = 'onboarding_complete';
   static const firstScreenView = 'ob1_view';
+  static const obCtaClick = 'ob_cta_click';
   static const paywallView = 'paywall_view';
   static const paywallContinueClick = 'paywall_continue_click';
   static const obPaywallContinueClick = 'ob_paywall_continue_click';

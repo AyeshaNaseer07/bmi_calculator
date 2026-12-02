@@ -62,6 +62,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ? _currentIndex + 1
       : _currentIndex;
 
+  /// The Next button was tapped: logged by the step it is on (1, 2, 3 ...).
+  void _onCtaTap() {
+    AnalyticsService.log(AnalyticsService.obCtaClick, {
+      'step': '${_activeDot + 1}',
+    });
+    _onNext();
+  }
+
   void _onNext() {
     if (_currentIndex == 0 && _includeAdPage) {
       final state = NativeAds.of(NativeAdPlacement.fullScreen).state.value;
@@ -189,7 +197,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         SizedBox(height: 20.h),
                         // Next Gradient Button
-                        _AnimatedGradientNextButton(onPressed: _onNext),
+                        _AnimatedGradientNextButton(onPressed: _onCtaTap),
                       ],
                     ),
                   ),
@@ -280,7 +288,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
 
                 // Next Action Button
-                NextButton(onNext: _onNext),
+                NextButton(onNext: _onCtaTap),
               ],
             ),
           ),
