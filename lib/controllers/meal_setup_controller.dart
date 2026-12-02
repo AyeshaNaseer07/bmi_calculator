@@ -45,6 +45,7 @@ class MealSetupController extends GetxController {
   // ── Step 4: dietary preferences ──
   final RxnString dietType = RxnString();
   final RxnString cuisine = RxnString();
+  final RxString otherCuisine = ''.obs;
   final RxSet<String> dislikes = <String>{}.obs;
   final RxString otherDislikes = ''.obs;
   final RxnString mealsPerDay = RxnString();
@@ -65,6 +66,10 @@ class MealSetupController extends GetxController {
     super.onInit();
     _load();
     prefillHealthProfile();
+    // A typed cuisine belongs to "Other": it goes when another is chosen.
+    ever<String?>(cuisine, (v) {
+      if (v != 'other') otherCuisine.value = '';
+    });
   }
 
   // ── Validation ──
@@ -160,7 +165,11 @@ class MealSetupController extends GetxController {
 
   /// "None" is exclusive with the other dislike chips and typed foods.
   void toggleDislike(String key) {
-    if (dislikes.remove(key)) return;
+    if (dislikes.remove(key)) {
+      // The typed foods belong to "Other", so they go with it.
+      if (key == 'other') otherDislikes.value = '';
+      return;
+    }
     if (key == noDislikesKey) {
       dislikes.clear();
       otherDislikes.value = '';
@@ -245,6 +254,15 @@ class MealSetupController extends GetxController {
     MealPlanController.to.usePlanRequest(_planRequest());
   }
 
+  /// The chosen cuisine; for "Other", what the user typed (none: no preference).
+  String get _cuisineForPlan {
+    final typed = otherCuisine.value
+        .replaceAll(RegExp(r'[\r\n|;]+'), ' ')
+        .trim();
+    if (cuisine.value == 'other' && typed.isNotEmpty) return typed;
+    return cuisine.value ?? '';
+  }
+
   /// Setup answers in the shape the meal plan generator needs.
   MealPlanRequest _planRequest() {
     final plan = MealPlanController.to;
@@ -271,7 +289,7 @@ class MealSetupController extends GetxController {
           ? const []
           : [...allergies, if (otherAll.isNotEmpty) otherAll],
       dietType: dietType.value ?? '',
-      cuisine: cuisine.value ?? '',
+      cuisine: _cuisineForPlan,
       dislikes: [
         ...dislikes.where((d) => d != noDislikesKey && d != 'other'),
         if (otherDis.isNotEmpty) otherDis,
@@ -319,6 +337,7 @@ class MealSetupController extends GetxController {
     'noAllergies': noAllergies.value,
     'dietType': dietType.value,
     'cuisine': cuisine.value,
+    'otherCuisine': otherCuisine.value,
     'dislikes': dislikes.toList(),
     'otherDislikes': otherDislikes.value,
     'mealsPerDay': mealsPerDay.value,
@@ -355,8 +374,14 @@ class MealSetupController extends GetxController {
     noAllergies.value = j['noAllergies'] as bool? ?? false;
     dietType.value = j['dietType'] as String?;
     cuisine.value = j['cuisine'] as String?;
+    otherCuisine.value = j['otherCuisine'] as String? ?? '';
     dislikes.assignAll(strings('dislikes'));
     otherDislikes.value = j['otherDislikes'] as String? ?? '';
+    // Foods typed before the field was tied to "Other" keep their field.
+    if (otherDislikes.value.trim().isNotEmpty) {
+      dislikes.remove(noDislikesKey);
+      dislikes.add('other');
+    }
     final meals = j['mealsPerDay'] as String?;
     // "None" was removed; it always meant the standard three meals.
     mealsPerDay.value = meals == 'none' ? '3' : meals;

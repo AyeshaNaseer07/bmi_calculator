@@ -126,9 +126,14 @@ class MealPlanRules {
       'Mediterranean (olive oil, vegetables, legumes, whole grains, fish or '
           'chicken, yogurt, herbs), made with ingredients easy to buy in '
           '$_where.',
-    _ =>
+    '' || 'other' =>
       'no preference: healthy versions of everyday home cooking in $_where. '
           'If the notes name a cuisine or country, follow them.',
+    // Typed by the user under "Other".
+    _ =>
+      '${r.cuisine} home cooking, made the healthy way, with ingredients easy '
+          'to buy in $_where. If the notes name a cuisine or country, follow '
+          'them.',
   };
 
   String get timingLine {

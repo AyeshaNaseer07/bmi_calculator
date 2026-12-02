@@ -19,12 +19,19 @@ class DietaryPreferencesStep extends StatefulWidget {
 class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
   final c = MealSetupController.to;
   late final TextEditingController _otherFoods;
+  late final TextEditingController _otherCuisine;
   late final Worker _clearOther;
+  late final Worker _clearCuisine;
 
   @override
   void initState() {
     super.initState();
     _otherFoods = TextEditingController(text: c.otherDislikes.value);
+    _otherCuisine = TextEditingController(text: c.otherCuisine.value);
+    // Choosing another cuisine clears the typed one.
+    _clearCuisine = ever<String>(c.otherCuisine, (v) {
+      if (v.isEmpty && _otherCuisine.text.isNotEmpty) _otherCuisine.clear();
+    });
     // Choosing "None" clears the typed foods.
     _clearOther = ever<String>(c.otherDislikes, (v) {
       if (v.isEmpty && _otherFoods.text.isNotEmpty) _otherFoods.clear();
@@ -34,7 +41,9 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
   @override
   void dispose() {
     _clearOther.dispose();
+    _clearCuisine.dispose();
     _otherFoods.dispose();
+    _otherCuisine.dispose();
     super.dispose();
   }
 
@@ -71,14 +80,53 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
             image: AppAssets.msDietCuisine,
             title: 'ms_cuisine_preference'.tr,
             subtitle: 'ms_select_favorite_cuisine'.tr,
-            child: Obx(
-              () => _single(
-                MealSetupOptions.cuisinesFor(
-                  Get.locale?.languageCode,
-                  c.cuisine.value,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Obx(
+                  () => _single(
+                    MealSetupOptions.cuisinesFor(
+                      Get.locale?.languageCode,
+                      c.cuisine.value,
+                    ),
+                    c.cuisine,
+                  ),
                 ),
-                c.cuisine,
-              ),
+                // Only once "Other" is chosen.
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.topCenter,
+                  child: Obx(
+                    () => c.cuisine.value != 'other'
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: EdgeInsets.only(top: 10.h),
+                            child: SetupTextField(
+                              controller: _otherCuisine,
+                              hint: 'ms_add_other_cuisine'.tr,
+                              hintColor: kMsTextSecondary,
+                              hintSize: 12.5,
+                              radius: 20,
+                              verticalPadding: 8,
+                              maxLength: 40,
+                              prefixIcon: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: 12.w,
+                                  end: 6.w,
+                                ),
+                                child: SvgPicture.asset(
+                                  MealSetupAssets.pencil,
+                                  width: 15.w,
+                                  height: 15.w,
+                                ),
+                              ),
+                              onChanged: (v) => c.otherCuisine.value = v,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
             ),
           ),
           _section(
@@ -95,24 +143,39 @@ class _DietaryPreferencesStepState extends State<DietaryPreferencesStep> {
                     onTap: c.toggleDislike,
                   ),
                 ),
-                SizedBox(height: 10.h),
-                SetupTextField(
-                  controller: _otherFoods,
-                  hint: 'ms_add_other_foods'.tr,
-                  hintColor: kMsTextSecondary,
-                  hintSize: 12.5,
-                  radius: 20,
-                  verticalPadding: 8,
-                  maxLength: 120,
-                  prefixIcon: Padding(
-                    padding: EdgeInsetsDirectional.only(start: 12.w, end: 6.w),
-                    child: SvgPicture.asset(
-                      MealSetupAssets.pencil,
-                      width: 15.w,
-                      height: 15.w,
-                    ),
+                // Only once "Other" is chosen.
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.topCenter,
+                  child: Obx(
+                    () => !c.dislikes.contains('other')
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: EdgeInsets.only(top: 10.h),
+                            child: SetupTextField(
+                              controller: _otherFoods,
+                              hint: 'ms_add_other_foods'.tr,
+                              hintColor: kMsTextSecondary,
+                              hintSize: 12.5,
+                              radius: 20,
+                              verticalPadding: 8,
+                              maxLength: 120,
+                              prefixIcon: Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: 12.w,
+                                  end: 6.w,
+                                ),
+                                child: SvgPicture.asset(
+                                  MealSetupAssets.pencil,
+                                  width: 15.w,
+                                  height: 15.w,
+                                ),
+                              ),
+                              onChanged: c.setOtherDislikes,
+                            ),
+                          ),
                   ),
-                  onChanged: c.setOtherDislikes,
                 ),
               ],
             ),
