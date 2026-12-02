@@ -82,9 +82,6 @@ class AnalyticsService {
     'health-insights',
   };
 
-  /// Custom per-screen event name, e.g. `language-selection` ->
-  /// `language_selection_view`, `EatVegetablesScreen` -> `eat_vegetables_view`.
-  /// Firebase allows only letters, digits and underscores (max 40 chars).
   static String screenEventName(String screen) {
     var s = screen
         .replaceAllMapped(RegExp(r'(?<=[a-z0-9])([A-Z])'), (m) => '_${m[1]}')

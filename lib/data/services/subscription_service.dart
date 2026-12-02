@@ -55,7 +55,6 @@ class SubscriptionService {
   bool get isPremium => _storage.getIsPremium();
 
   // ───────────────────────── lifecycle ─────────────────────────
-
   void start() {
     _sub ??= _iap.purchaseStream.listen(
       _onUpdates,
@@ -79,7 +78,6 @@ class SubscriptionService {
   }
 
   // ───────────────────────── purchase ─────────────────────────
-
   Future<PremiumPurchaseResult> purchase(String productId) async {
     if (_busy) return PremiumPurchaseResult.failed;
     _busy = true;
@@ -138,7 +136,6 @@ class SubscriptionService {
       _buying!.future;
 
   // ───────────────────────── restore ─────────────────────────
-
   Future<PremiumRestoreResult> restore() async {
     if (_busy) return PremiumRestoreResult.failed;
     _busy = true;
@@ -172,7 +169,6 @@ class SubscriptionService {
   }
 
   // ───────────────────────── stream ─────────────────────────
-
   Future<void> _onUpdates(List<PurchaseDetails> updates) async {
     for (final p in updates) {
       if (p.pendingCompletePurchase && p.purchaseID != null) {
@@ -188,7 +184,6 @@ class SubscriptionService {
             // Ask to Buy approved later in this session.
             await _setPremium(true);
           } else if (!_busy) {
-            // Renewal, refund or revocation: re-check (can only turn OFF).
             unawaited(checkExpiry());
           }
         case PurchaseStatus.restored:
@@ -220,8 +215,6 @@ class SubscriptionService {
   }
 
   // ───────────────────────── helpers ─────────────────────────
-
-  /// Active purchases of this app's products according to Play Billing.
   Future<_Entitlement> _entitlement() async {
     try {
       final addition = _iap

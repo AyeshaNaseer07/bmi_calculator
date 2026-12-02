@@ -41,8 +41,6 @@ class NotificationService {
       requestSoundPermission: false,
     );
 
-    // Android tints the small icon white, so it must be single-colour
-    // (iOS shows the app icon by itself).
     const androidSettings = AndroidInitializationSettings(
       '@drawable/ic_stat_notification',
     );

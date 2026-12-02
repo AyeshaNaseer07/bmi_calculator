@@ -213,8 +213,6 @@ class LocalNotificationScheduler {
       );
     }
 
-    // Debug builds only: one reminder a minute from now, so scheduling can be
-    // checked without waiting for the morning slot.
     if (kDebugMode) {
       final testDate = now.add(const Duration(minutes: 1));
       await _plugin.zonedSchedule(

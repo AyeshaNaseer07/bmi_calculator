@@ -188,8 +188,6 @@ class StorageService {
       _prefs.setStringList(_keyEatenMeals, keys.toList());
 
   // ── Activity Plan Progress ──
-
-  /// Returns the persisted set of completed activity keys.
   Set<String> getDoneActivities() {
     final raw = _prefs.getStringList(_keyDoneActivities);
     return raw?.toSet() ?? {};

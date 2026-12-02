@@ -233,10 +233,6 @@ class WeightTrackerController extends GetxController {
     }
   }
 
-  /// The goal is a plan for one period: this week (Mon-Sun), the month the
-  /// goal was entered in through the next month, or the year it was entered
-  /// in through the next year. The goal is entered with a weight, so the
-  /// latest record's date anchors the plan.
   List<FlSpot> getGoalSpots() {
     final goal = goalWeight.value;
     if (goal <= 0) return [];
