@@ -122,7 +122,6 @@ class _LifestyleStepState extends State<LifestyleStep> {
                   _OptionTile(
                     label: o.label.tr,
                     sub: o.sub?.tr,
-                    checkbox: true,
                     selected: c.mealTiming.value == o.key,
                     onTap: () => c.mealTiming.value =
                         c.mealTiming.value == o.key ? null : o.key,
@@ -231,7 +230,6 @@ class _OptionTile extends StatelessWidget {
   final String label;
   final String? sub;
   final bool selected;
-  final bool checkbox;
   final bool big;
   final bool wordPerLine;
   final VoidCallback onTap;
@@ -241,7 +239,6 @@ class _OptionTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.sub,
-    this.checkbox = false,
     this.big = false,
     this.wordPerLine = false,
   });
@@ -249,7 +246,7 @@ class _OptionTile extends StatelessWidget {
   Widget _label() {
     final text = Text(
       wordPerLine ? label.replaceAll(' ', '\n') : label,
-      textAlign: checkbox ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.center,
       style: msBody(
         big ? 14 : 11.5,
         color: selected ? kMsGreenDeep : kMsNavy,
@@ -280,22 +277,7 @@ class _OptionTile extends StatelessWidget {
               width: selected ? 1.4 : 1,
             ),
           ),
-          child: Row(
-            mainAxisAlignment: checkbox
-                ? MainAxisAlignment.start
-                : MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: checkbox
-                      ? CrossAxisAlignment.start
-                      : CrossAxisAlignment.center,
-                  children: [Center(child: _label())],
-                ),
-              ),
-            ],
-          ),
+          child: Center(child: _label()),
         ),
       ),
     );

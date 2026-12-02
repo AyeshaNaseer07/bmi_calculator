@@ -181,11 +181,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (!hasData || latest == null) {
                           final isPremium =
                               Get.find<AppController>().isPremium.value;
+                          // Narrower side margins than the rest of the page,
+                          // so the empty card is wider (its height is the same).
+                          final side = 8.w;
                           return Padding(
                             padding: EdgeInsets.fromLTRB(
-                              18.w,
+                              side,
                               24.h,
-                              18.w,
+                              side,
                               isPremium ? 145.h : 24.h,
                             ),
                             child: Column(
@@ -199,14 +202,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: SizedBox(
                                       width:
                                           MediaQuery.of(context).size.width -
-                                          36.w,
+                                          0 * side,
                                       child: _buildEmptyBmiCard(),
                                     ),
                                   ),
                                 ),
                                 if (!isPremium) ...[
                                   SizedBox(height: 16.h),
-                                  const _RemoveAdsCard(),
+                                  // Keeps the page's usual 18-point margin.
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                    ),
+                                    child: const _RemoveAdsCard(),
+                                  ),
                                 ],
                               ],
                             ),

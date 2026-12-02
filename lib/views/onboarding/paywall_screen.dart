@@ -560,7 +560,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                       'cancel_anytime'.tr,
                                       style: TextStyle(
                                         color: AppPalette.textSecondary,
-                                        fontSize: 12.sp,
+                                        fontSize: 11.sp,
                                         fontFamily: 'Inter',
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -899,7 +899,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 11.sp,
+          fontSize: 9.sp,
           // Same as the meal plan paywall's links.
           color: AppPalette.textSecondary,
           fontFamily: 'Inter',
