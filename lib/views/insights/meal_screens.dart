@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -55,72 +57,93 @@ class DailyMealPlanScreen extends StatelessWidget {
       ),
       // Until every week is in the selected language, just the loader, in the
       // middle of the screen.
-      scroll: !translating,
+      scroll: false,
       body: translating
           ? const _PlanTranslating()
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 2.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'meal_planner'.tr,
-                        style: TextStyle(
-                          color: AppPalette.textPrimary,
-                          fontSize: 18.sp,
-                          fontFamily: 'Plus Jakarta Sans',
-                          fontWeight: FontWeight.w600,
-                          height: 1.33,
-                          letterSpacing: -0.18,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Tooltip(
-                      message: 'your_progress'.tr,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => Get.to(() => const StatsLoadingScreen()),
-                        child: Container(
-                          width: 36.w,
-                          height: 36.w,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppPalette.surface,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: const Color(0xFFD5F2E8),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0x1F33D2AB),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+          : CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 2.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'meal_planner'.tr,
+                              style: TextStyle(
+                                color: AppPalette.textPrimary,
+                                fontSize: 18.sp,
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontWeight: FontWeight.w600,
+                                height: 1.33,
+                                letterSpacing: -0.18,
                               ),
-                            ],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          child: ProgressChartIcon(size: 20.w, color: _kDeep),
-                        ),
+                          SizedBox(width: 8.w),
+                          Tooltip(
+                            message: 'your_progress'.tr,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () =>
+                                  Get.to(() => const StatsLoadingScreen()),
+                              child: Container(
+                                width: 36.w,
+                                height: 36.w,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: AppPalette.surface,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: const Color(0xFFD5F2E8),
+                                    width: 1.2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0x1F33D2AB),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: ProgressChartIcon(
+                                  size: 20.w,
+                                  color: _kDeep,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      SizedBox(height: 8.h),
+                      const _TargetBanner(),
+                      const _AiFallbackBanner(),
+                      SizedBox(height: 12.h),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 8.h),
-                const _TargetBanner(),
-                const _AiFallbackBanner(),
-                SizedBox(height: 12.h),
-                const _DayMeals(),
-                SizedBox(height: 4.h),
-                const _PlanDisclaimer(),
-                SizedBox(height: 10.h),
-                TipBanner(text: 'remember_portions'.tr),
+                // The weeks and days stay at the top while the meals scroll.
+                const PinnedHeaderSliver(child: _DayBars()),
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      SizedBox(height: 4.h),
+                      const _DayMeals(),
+                      SizedBox(height: 4.h),
+                      const _PlanDisclaimer(),
+                      SizedBox(height: 10.h),
+                      TipBanner(text: 'remember_portions'.tr),
+                      SizedBox(height: 20.h),
+                    ],
+                  ),
+                ),
               ],
             ),
     );
@@ -440,7 +463,7 @@ class _PlanDisclaimer extends StatelessWidget {
 class _DayMeals extends StatelessWidget {
   const _DayMeals();
 
-  Widget _dayChip(MealPlanController c, int d) {
+  static Widget _dayChip(MealPlanController c, int d) {
     final selected = c.selectedDay.value == d;
     final done = c.eatenOnDay(d) >= c.mealsPerDay;
     return Expanded(
@@ -493,10 +516,23 @@ class _DayMeals extends StatelessWidget {
     final c = MealPlanController.to;
     return Obx(() {
       final day = c.selectedDay.value.clamp(1, c.totalDays).toInt();
+      return _WeekMeals(week: c.selectedWeek, meals: c.mealsFor(day));
+    });
+  }
+}
+
+/// Week selector (long plans) and the days of the selected week. Pinned at the
+/// top of the screen while the meals scroll under it.
+class _DayBars extends StatelessWidget {
+  const _DayBars();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = MealPlanController.to;
+    final bars = Obx(() {
       final week = c.selectedWeek;
       final first = (week - 1) * 7 + 1;
       final last = (first + 6).clamp(first, c.totalDays).toInt();
-      final meals = c.mealsFor(day);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -504,12 +540,26 @@ class _DayMeals extends StatelessWidget {
             const _WeekSelector(),
             SizedBox(height: 10.h),
           ],
-          Row(children: [for (int d = first; d <= last; d++) _dayChip(c, d)]),
-          SizedBox(height: 14.h),
-          _WeekMeals(week: week, meals: meals),
+          Row(
+            children: [
+              for (int d = first; d <= last; d++) _DayMeals._dayChip(c, d),
+            ],
+          ),
         ],
       );
     });
+    // Frosted, so meals passing under it stay out of the way.
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          width: double.infinity,
+          color: Colors.white.withValues(alpha: 0.78),
+          padding: EdgeInsets.only(top: 6.h, bottom: 10.h),
+          child: bars,
+        ),
+      ),
+    );
   }
 }
 
