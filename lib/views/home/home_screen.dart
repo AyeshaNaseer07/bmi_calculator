@@ -907,7 +907,7 @@ class _RemoveAdsCard extends StatelessWidget {
                                     maxLines: 1,
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 19.sp,
+                                      fontSize: 16.sp,
                                       fontFamily: 'Instrument Sans',
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -925,7 +925,7 @@ class _RemoveAdsCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
-                          fontSize: 12.sp,
+                          fontSize: 10.sp,
                           fontFamily: 'Instrument Sans',
                           height: 1.35,
                         ),
@@ -994,7 +994,7 @@ class _UpgradeButton extends StatelessWidget {
                 'upgrade_to_premium'.tr,
                 style: TextStyle(
                   color: _onGold,
-                  fontSize: 16.sp,
+                  fontSize: 14.sp,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w800,
                 ),

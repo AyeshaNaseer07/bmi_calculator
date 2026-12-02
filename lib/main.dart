@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:bmi_calculator/core/constants/app_contants.dart';
 import 'package:flutter/material.dart';
@@ -52,40 +51,11 @@ Future<void> _waitUntilAppActive() async {
   listener.dispose();
 }
 
-const Size _phoneDesignSize = Size(375, 812);
-
 bool _isTabletScreen(Size screen) =>
     !screen.isEmpty && screen.shortestSide >= 600;
 
 double _contentWidthFor(Size screen) =>
     _isTabletScreen(screen) ? screen.shortestSide : screen.width;
-
-double _tabletScaleFor(Size screen) {
-  final double width = _contentWidthFor(screen);
-  return math.min(
-    width / _phoneDesignSize.width,
-    screen.height / _phoneDesignSize.height,
-  );
-}
-
-Size _designSizeFor(Size screen) {
-  if (!_isTabletScreen(screen)) return _phoneDesignSize;
-  final double scale = _tabletScaleFor(screen);
-  return Size(screen.width / scale, screen.height / scale);
-}
-
-Size _screenSize(BuildContext context) {
-  final mqSize = MediaQuery.maybeSizeOf(context);
-  if (mqSize != null && !mqSize.isEmpty) return mqSize;
-  final view = View.maybeOf(context);
-  if (view != null) {
-    final ratio = view.devicePixelRatio;
-    if (ratio > 0 && !view.physicalSize.isEmpty) {
-      return view.physicalSize / ratio;
-    }
-  }
-  return _phoneDesignSize;
-}
 
 class BMIApp extends StatelessWidget {
   final Locale initialLocale;
@@ -95,7 +65,7 @@ class BMIApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: _designSizeFor(_screenSize(context)),
+      designSize: Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
@@ -130,14 +100,9 @@ class BMIApp extends StatelessWidget {
             );
 
             final mq = MediaQuery.of(context);
-            // Android lets users push the system font size far past what the
-            // layouts are built for; cap it so text doesn't overflow.
-            final scaled = mq.copyWith(
-              textScaler: mq.textScaler.clamp(
-                minScaleFactor: 0.9,
-                maxScaleFactor: 1.3,
-              ),
-            );
+            // The app's text keeps the sizes it was designed with, whatever
+            // font size or display size the device is set to.
+            final scaled = mq.copyWith(textScaler: TextScaler.noScaling);
             content = MediaQuery(data: scaled, child: content);
             if (_isTabletScreen(mq.size)) {
               final double contentWidth = _contentWidthFor(mq.size);

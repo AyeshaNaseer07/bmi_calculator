@@ -73,7 +73,7 @@ class CustomGradientButton extends StatelessWidget {
               maxLines: 1,
               softWrap: false,
               style: effectiveTextStyle.copyWith(
-                fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 5.sp,
+                fontSize: (effectiveTextStyle.fontSize ?? 16.sp) + 2.sp,
                 height: leadingIcon != null ? 1.0 : null,
                 leadingDistribution: leadingIcon != null
                     ? TextLeadingDistribution.even

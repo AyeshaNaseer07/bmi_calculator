@@ -517,15 +517,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                         ],
                       ),
-                      // Exactly as tall as the onboarding gap under its Next button
-                      // (safe area + 20.h), so the CTA lands in the same spot. The
-                      // cancel line and links sit inside it.
-                      SizedBox(
-                        height: math.max(
-                          MediaQuery.paddingOf(context).bottom + 20.h,
-                          52.h,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: math.max(
+                            MediaQuery.paddingOf(context).bottom + 20.h,
+                            52.h,
+                          ),
                         ),
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             SizedBox(height: 8.h),
@@ -546,7 +546,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                         'cancel_anytime'.tr,
                                         style: TextStyle(
                                           color: AppPalette.textSecondary,
-                                          fontSize: 12.sp,
+                                          fontSize: 8.sp,
                                           fontFamily: 'Inter',
                                           fontWeight: FontWeight.w400,
                                         ),
@@ -843,9 +843,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
     return Expanded(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 14.w),
-        // Scales the whole row down when the row is short (small screens,
-        // large system fonts) or the translation is long, instead of
-        // clipping the icon or cutting the text with "...".
         child: LayoutBuilder(
           builder: (context, constraints) => FittedBox(
             fit: BoxFit.scaleDown,
@@ -897,7 +894,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 11.sp,
+          fontSize: 8.sp,
           // Same as the meal plan paywall's links.
           color: AppPalette.textSecondary,
           fontFamily: 'Inter',
@@ -912,7 +909,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       padding: EdgeInsets.symmetric(horizontal: 10.w),
       child: Text(
         '|',
-        style: TextStyle(fontSize: 11.sp, color: const Color(0xFFCBD5E1)),
+        style: TextStyle(fontSize: 8.sp, color: const Color(0xFFCBD5E1)),
       ),
     );
   }
