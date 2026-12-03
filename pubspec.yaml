@@ -20,7 +20,7 @@ dependencies:
   intl: ^0.20.3
   fl_chart: ^1.2.0
   flutter_screenutil: ^5.9.3
-  firebase_core: ^4.15.0
+  firebase_core: ^4.15.2
   google_mobile_ads: ^9.1.0
   permission_handler: ^13.0.2
   logger: ^2.5.0
