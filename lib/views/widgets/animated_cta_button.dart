@@ -193,28 +193,26 @@ class _AnimatedCtaButtonState extends State<AnimatedCtaButton>
                   BoxShadow(
                     color: const Color(0xFF0AA37D).withValues(
                       alpha: widget.isLoading
-                          ? 0.15
-                          : _glowAlphaAnimation.value,
+                          ? 0.08
+                          : _glowAlphaAnimation.value * 0.5,
                     ),
                     blurRadius:
-                        12.r +
-                        (widget.isLoading ? 0 : 8.r * _pulseController.value),
-                    spreadRadius:
-                        0.5.r +
-                        (widget.isLoading ? 0 : 1.5.r * _pulseController.value),
-                    offset: Offset(0, 4.h),
+                        6.r +
+                        (widget.isLoading ? 0 : 3.r * _pulseController.value),
+                    spreadRadius: 0.0,
+                    offset: Offset(0, 2.h),
                   ),
                   BoxShadow(
                     color: const Color(0xFF33D2AB).withValues(
                       alpha: widget.isLoading
-                          ? 0.08
-                          : (_glowAlphaAnimation.value * 0.4),
+                          ? 0.04
+                          : (_glowAlphaAnimation.value * 0.2),
                     ),
                     blurRadius:
-                        22.r +
-                        (widget.isLoading ? 0 : 10.r * _pulseController.value),
+                        10.r +
+                        (widget.isLoading ? 0 : 4.r * _pulseController.value),
                     spreadRadius: 0.0,
-                    offset: Offset(0, 6.h),
+                    offset: Offset(0, 3.h),
                   ),
                 ],
               ),

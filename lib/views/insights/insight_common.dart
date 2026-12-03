@@ -577,9 +577,9 @@ class GradientActionButton extends StatelessWidget {
           boxShadow: enabled
               ? [
                   BoxShadow(
-                    color: const Color(0x4D09B389),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
+                    color: const Color(0x2609B389),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
                 ]
               : null,

@@ -249,10 +249,10 @@ class _UnlockButtonState extends State<_UnlockButton>
                 boxShadow: [
                   BoxShadow(
                     color: PremiumFeatureDialog._green.withValues(
-                      alpha: 0.3 + 0.25 * pulse,
+                      alpha: 0.15 + 0.1 * pulse,
                     ),
-                    blurRadius: (10 + 8 * pulse).r,
-                    offset: Offset(0, 4.h),
+                    blurRadius: (5 + 3 * pulse).r,
+                    offset: Offset(0, 2.h),
                   ),
                 ],
               ),
