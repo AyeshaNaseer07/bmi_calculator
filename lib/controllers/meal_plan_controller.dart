@@ -48,9 +48,6 @@ class MealPlanController extends GetxController {
 
   /// Saved weeks queued for translation (`planId_week`).
   final Set<String> _translating = {};
-
-  /// Weeks whose translation failed (`planId_week`). They stay as they are
-  /// until the plan is opened again.
   final RxSet<String> _translationFailed = <String>{}.obs;
 
   /// True while saved weeks are being put into the language now selected.

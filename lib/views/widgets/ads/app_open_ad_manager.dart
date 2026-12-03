@@ -96,8 +96,9 @@ class AppOpenAdManager with WidgetsBindingObserver {
           _finishLoad(false);
           _scheduleRetry();
         },
-        onAdDisplayedCallback: (_) {
+        onAdDisplayedCallback: (ad) {
           debugPrint('[AppOpenAd] displayed');
+          AnalyticsService.logAdImpression('app_open', ad.adUnitId);
           _showTimer?.cancel();
           _isShowing = true;
         },
@@ -115,9 +116,8 @@ class AppOpenAdManager with WidgetsBindingObserver {
           }
           _load(fresh: true);
         },
-        onAdClickedCallback: (ad) {
+        onAdClickedCallback: (_) {
           skipNextResume();
-          AnalyticsService.logAdClick('app_open', ad.adUnitId);
         },
         onAdHiddenCallback: (_) {
           debugPrint('[AppOpenAd] hidden, loading the next one');

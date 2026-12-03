@@ -123,18 +123,19 @@ class NativeAds {
   static void _setCallbacks() {
     if (_callbacksSet) return;
     _callbacksSet = true;
-    MaxNativeAd.onAdClicked = (ad) {
-      AppOpenAdManager.instance.skipNextResume();
-      AnalyticsService.logAdClick('native', ad.adUnitId);
+    MaxNativeAd.onAdClicked = (_) => AppOpenAdManager.instance.skipNextResume();
+    // MAX reports revenue once per shown impression, which is our "ad shown".
+    MaxNativeAd.onRevenuePaid = (ad, networkName, revenue) {
+      AnalyticsService.logAdImpression('native', ad.adUnitId);
+      logAdRevenue(
+        networkName: networkName,
+        revenue: revenue,
+        adUnitId: ad.adUnitId ?? '',
+        adType: ad == of(NativeAdPlacement.fullScreen)
+            ? 'FullScreenNativeAd'
+            : 'MediumNativeAd',
+      );
     };
-    MaxNativeAd.onRevenuePaid = (ad, networkName, revenue) => logAdRevenue(
-      networkName: networkName,
-      revenue: revenue,
-      adUnitId: ad.adUnitId ?? '',
-      adType: ad == of(NativeAdPlacement.fullScreen)
-          ? 'FullScreenNativeAd'
-          : 'MediumNativeAd',
-    );
   }
 }
 

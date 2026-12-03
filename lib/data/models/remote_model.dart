@@ -43,30 +43,23 @@ class RemoteModel {
   String? _geminiFallbackModel;
   int? _mealPlanWeeks;
 
-  // AppLovin MAX ad units; Remote Config overrides each one.
   static const String defaultWeeklyProductId = 'com.weekly.bmi.calculator.app';
   static const String defaultYearlyProductId = 'com.yearly.bmi.calculator.app';
   static const String defaultAppOpenAdId = '8912e79bed7e47df';
   static const String defaultSplashInterAdId = '85b22c87e3ca84c2';
-  // Both paywalls' cross interstitials share this ad unit until set separately.
   static const String defaultPaywallCrossInterAdId = 'ff833ded57dafd9a';
   static const String defaultCalculatorInterAdId = '0a4481fa2371003a';
   static const String defaultFullScreenNativeAdId = '2854da2e9e4a2bc5';
   static const String defaultLanguageNativeAdId = '18189ba9818ddf0a';
   static const String defaultOnboardingNativeAdId = '99f2f2b2c1b0ca6a';
-
-  // Gemini meal plan. No key means the built-in 7-day plans are shown.
   static const String defaultGeminiModel = 'gemini-3.8-flash';
   static const String defaultGeminiFallbackModel = 'gemini-3.5-flash-lite';
   static const int defaultMealPlanWeeks = 12;
 
   String get firstTimeOnboarding => _firstTimeOnboarding ?? 'on';
   set firstTimeOnboarding(String value) => _firstTimeOnboarding = value;
-
   String get secondTimeOnboarding => _secondTimeOnboarding ?? 'off';
   set secondTimeOnboarding(String value) => _secondTimeOnboarding = value;
-
-  // Onboarding paywall (onb_paywall_*).
   String get onbPaywallBtnText => _onbPaywallBtnText ?? '';
   set onbPaywallBtnText(String value) => _onbPaywallBtnText = value;
 
@@ -77,13 +70,10 @@ class RemoteModel {
       _onbPaywallWeeklyProductId ?? defaultWeeklyProductId;
   set onbPaywallWeeklyProductId(String value) =>
       _onbPaywallWeeklyProductId = value;
-
   String get onbPaywallYearlyProductId =>
       _onbPaywallYearlyProductId ?? defaultYearlyProductId;
   set onbPaywallYearlyProductId(String value) =>
       _onbPaywallYearlyProductId = value;
-
-  // Week (soft) paywall (week_paywall_*).
   String get weekPaywallBtnText => _weekPaywallBtnText ?? '';
   set weekPaywallBtnText(String value) => _weekPaywallBtnText = value;
 
@@ -94,112 +84,70 @@ class RemoteModel {
       _weekPaywallWeeklyProductId ?? defaultWeeklyProductId;
   set weekPaywallWeeklyProductId(String value) =>
       _weekPaywallWeeklyProductId = value;
-
   String get weekPaywallYearlyProductId =>
       _weekPaywallYearlyProductId ?? defaultYearlyProductId;
   set weekPaywallYearlyProductId(String value) =>
       _weekPaywallYearlyProductId = value;
-
   String get fullScreenNativeAd => _fullScreenNativeAd ?? 'on';
   set fullScreenNativeAd(String value) => _fullScreenNativeAd = value;
-
   String get languageNativeAd => _languageNativeAd ?? 'on';
   set languageNativeAd(String value) => _languageNativeAd = value;
-
   String get onboardingNativeAd => _onboardingNativeAd ?? 'on';
   set onboardingNativeAd(String value) => _onboardingNativeAd = value;
-
   String get fullScreenNativeAdId =>
       _fullScreenNativeAdId ?? defaultFullScreenNativeAdId;
   set fullScreenNativeAdId(String value) => _fullScreenNativeAdId = value;
-
   String get languageNativeAdId =>
       _languageNativeAdId ?? defaultLanguageNativeAdId;
   set languageNativeAdId(String value) => _languageNativeAdId = value;
-
   String get onboardingNativeAdId =>
       _onboardingNativeAdId ?? defaultOnboardingNativeAdId;
   set onboardingNativeAdId(String value) => _onboardingNativeAdId = value;
-
   String get appOpenAd => _appOpenAd ?? 'on';
   set appOpenAd(String value) => _appOpenAd = value;
-
   String get appOpenAdId => _appOpenAdId ?? defaultAppOpenAdId;
   set appOpenAdId(String value) => _appOpenAdId = value;
-
-  /// Splash interstitial until onboarding has been completed once.
   String get firstTimeSplashInterAd => _firstTimeSplashInterAd ?? 'on';
   set firstTimeSplashInterAd(String value) => _firstTimeSplashInterAd = value;
-
-  /// Splash interstitial on every launch after that.
   String get secondTimeSplashInterAd => _secondTimeSplashInterAd ?? 'on';
   set secondTimeSplashInterAd(String value) => _secondTimeSplashInterAd = value;
-
   String get splashInterAdId => _splashInterAdId ?? defaultSplashInterAdId;
   set splashInterAdId(String value) => _splashInterAdId = value;
-
   String get onbPaywallEnable => _onbPaywallEnable ?? 'on';
   set onbPaywallEnable(String value) => _onbPaywallEnable = value;
-
   String get onbPaywallId => _onbPaywallId ?? defaultPaywallCrossInterAdId;
   set onbPaywallId(String value) => _onbPaywallId = value;
-
-  /// Interstitial on the 1 Week Meal Plan paywall's cross (`week_paywall_*`).
   String get weekPaywallEnable => _weekPaywallEnable ?? 'on';
   set weekPaywallEnable(String value) => _weekPaywallEnable = value;
-
   String get weekPaywallId => _weekPaywallId ?? defaultPaywallCrossInterAdId;
   set weekPaywallId(String value) => _weekPaywallId = value;
-
   String get calculatorInterAd => _calculatorInterAd ?? 'on';
   set calculatorInterAd(String value) => _calculatorInterAd = value;
-
   String get calculatorInterAdId =>
       _calculatorInterAdId ?? defaultCalculatorInterAdId;
   set calculatorInterAdId(String value) => _calculatorInterAdId = value;
-
   String get localNotification => _localNotification ?? 'on';
   set localNotification(String value) => _localNotification = value;
-
   String get notificationFrequency => _notificationFrequency ?? 'd';
   set notificationFrequency(String value) => _notificationFrequency = value;
-
   String get softPaywallAccess => _softPaywallAccess ?? 'true';
   set softPaywallAccess(String value) => _softPaywallAccess = value;
-
   String get showAdsDebugger => _showAdsDebugger ?? 'off';
   set showAdsDebugger(String value) => _showAdsDebugger = value;
-
-  /// Plan preselected on each paywall: `weekly` (left card) or `yearly`.
   String get onbPaywallDefaultPlan => _onbPaywallDefaultPlan ?? 'yearly';
   set onbPaywallDefaultPlan(String value) => _onbPaywallDefaultPlan = value;
-
   String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'yearly';
   set weekPaywallDefaultPlan(String value) => _weekPaywallDefaultPlan = value;
-
-  /// Turns the main paywall in the launch flow on or off
-  /// (`onb_paywall_screen`).
   String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
   set onbPaywallScreen(String value) => _onbPaywallScreen = value;
-
-  /// Turns the language screen on or off at every launch (`language_screen`).
   String get languageScreen => _languageScreen ?? 'on';
   set languageScreen(String value) => _languageScreen = value;
-
-  /// Turns the meal plan paywall on or off (`week_paywall_screen`).
   String get weekPaywallScreen => _weekPaywallScreen ?? 'on';
   set weekPaywallScreen(String value) => _weekPaywallScreen = value;
-
-  /// Where the main paywall comes in the launch flow
-  /// (`onb_paywall_position`): `before` or `after` onboarding.
   String get onbPaywallPosition => _onbPaywallPosition ?? 'after';
   set onbPaywallPosition(String value) => _onbPaywallPosition = value;
-
-  /// Gemini Developer API key (`gemini_api_key`). Empty turns AI plans off.
   String get geminiApiKey => (_geminiApiKey ?? '').trim();
   set geminiApiKey(String value) => _geminiApiKey = value;
-
-  /// Gemini model id (`gemini_model`), e.g. `gemini-3.8-flash`.
   String get geminiModel {
     final m = (_geminiModel ?? '').trim();
     return m.isEmpty ? defaultGeminiModel : m;
@@ -207,7 +155,6 @@ class RemoteModel {
 
   set geminiModel(String value) => _geminiModel = value;
 
-  /// Backup model id (`gemini_fallback_model`).
   String get geminiFallbackModel {
     final m = (_geminiFallbackModel ?? '').trim();
     return m.isEmpty ? defaultGeminiFallbackModel : m;
@@ -337,7 +284,6 @@ class RemoteModel {
               remoteConfig['is_second_time_onboarding'],
           'off',
         ),
-        // Old shared keys still apply when a per-paywall key is unset.
         onbPaywallBtnText: _parseString(
           remoteConfig['onb_paywall_btn_text'] ??
               remoteConfig['premium_btn_text'] ??

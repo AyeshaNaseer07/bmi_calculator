@@ -59,8 +59,6 @@ class AiMeal {
         englishItems: englishItems,
       );
 
-  /// This meal with the text the user reads, and the English copy of it used
-  /// for safety checks, taken from [t].
   AiMeal withTextOf(AiMeal t) => AiMeal(
     name: t.name,
     blurb: t.blurb,
@@ -134,8 +132,6 @@ class AiMealPlan {
   final List<String> slots;
   final int targetKcal;
   final String language;
-
-  /// Language each saved week is written in.
   final Map<int, String> weekLanguages;
 
   static const List<String> standardSlots = ['breakfast', 'lunch', 'dinner'];

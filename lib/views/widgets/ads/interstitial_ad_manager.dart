@@ -128,7 +128,8 @@ class InterstitialAdManager {
           );
           _loading.remove(adUnitId)?.complete();
         },
-        onAdDisplayedCallback: (_) {
+        onAdDisplayedCallback: (ad) {
+          AnalyticsService.logAdImpression('interstitial', ad.adUnitId);
           _showWatchdog?.cancel();
           if (_onDone == null) return;
           Future.delayed(_navigateBehindAdDelay, _runDone);
@@ -141,10 +142,7 @@ class InterstitialAdManager {
           _finish();
         },
         // Leaving for the advertiser shouldn't trigger an app open ad on return.
-        onAdClickedCallback: (ad) {
-          AppOpenAdManager.instance.skipNextResume();
-          AnalyticsService.logAdClick('interstitial', ad.adUnitId);
-        },
+        onAdClickedCallback: (_) => AppOpenAdManager.instance.skipNextResume(),
         onAdHiddenCallback: (_) => _finish(),
         onAdRevenuePaidCallback: (ad) =>
             logMaxAdRevenue(ad, adType: 'InterstitialAd'),

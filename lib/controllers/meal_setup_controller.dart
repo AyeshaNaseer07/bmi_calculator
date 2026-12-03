@@ -66,7 +66,6 @@ class MealSetupController extends GetxController {
     super.onInit();
     _load();
     prefillHealthProfile();
-    // A typed cuisine belongs to "Other": it goes when another is chosen.
     ever<String?>(cuisine, (v) {
       if (v != 'other') otherCuisine.value = '';
     });

@@ -154,9 +154,6 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
-/// A section's icon: the mint tile is drawn in code and the 3D artwork sits
-/// on it, so both stay sharp on every screen. (The old icons were 102 px
-/// images with the tile baked in, blurry when shown 64 pt wide.)
 class _SectionIcon extends StatelessWidget {
   final String image;
   const _SectionIcon({required this.image});

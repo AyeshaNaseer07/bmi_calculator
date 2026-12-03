@@ -18,7 +18,7 @@ class AnalyticsService {
   static const innerPaywallContinueClick = 'inner_paywall_continue_click';
   static const paywallCrossClick = 'paywall_cross_click';
   static const dashboardView = 'dashboard_view';
-  static const adClick = 'Custom_Ad_IMP';
+  static const adImpression = 'Custom_Ad_IMP';
   static const iap = 'Custom_IAP';
   static const obPurchase = 'OB_IAP_Count';
   static const innerPaywallPurchase = 'inner_paywall_purchase';
@@ -42,14 +42,11 @@ class AnalyticsService {
     }
   }
 
-  /// A tap on any ad. [adType]: `app_open`, `interstitial` or `native`.
-  static Future<void> logAdClick(String adType, String? adUnitId) =>
-      _logWithAppsFlyer(adClick, {'ad_type': adType, 'ad_unit_id': adUnitId});
-
-  /// A tap on a paywall's continue button. [onboarding] is true only for the
-  /// paywall shown in the launch flow; every other paywall is "inner".
-  /// The old `paywall_continue_click` (Firebase only, [legacyType]) is kept so
-  /// existing reports don't break.
+  static Future<void> logAdImpression(String adType, String? adUnitId) =>
+      _logWithAppsFlyer(adImpression, {
+        'ad_type': adType,
+        'ad_unit_id': adUnitId,
+      });
   static Future<void> logPaywallContinueClick({
     required bool onboarding,
     required String legacyType,
@@ -62,8 +59,6 @@ class AnalyticsService {
     );
   }
 
-  /// A purchase made from a paywall: `OB_IAP_Count` for the launch-flow
-  /// paywall, `inner_paywall_purchase` for any other. Firebase and AppsFlyer.
   static Future<void> logPaywallPurchase({
     required bool onboarding,
     required String productId,
@@ -72,13 +67,8 @@ class AnalyticsService {
     'product_id': productId,
     'plan': plan,
   });
-
-  /// A completed purchase. Revenue isn't sent: AppsFlyer's purchase connector
-  /// already reports it.
   static Future<void> logPurchase(String productId) =>
       _logWithAppsFlyer(iap, {'product_id': productId});
-
-  /// Logs to both Firebase and AppsFlyer.
   static Future<void> _logWithAppsFlyer(
     String name,
     Map<String, Object?> params,
