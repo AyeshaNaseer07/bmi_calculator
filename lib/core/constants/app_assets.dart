@@ -77,7 +77,7 @@ abstract class AppAssets {
   static const String navHistory = '$_imagesBase/nav_4.webp';
   static const String navAdd = '$_imagesBase/bmi_home.webp';
 
-  static const String premiumBg = '$_imagesBase/premium_bg.webp';
+  static const String premiumBg = '$_imagesBase/premium_bg.png';
   static const String preCross = '$_imagesBase/pre_cross.webp';
   static const String preDown = '$_imagesBase/pre_download.webp';
   static const String bestValueCrown = '$_imagesBase/best_value_crown.webp';

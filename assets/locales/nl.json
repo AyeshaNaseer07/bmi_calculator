@@ -977,5 +977,7 @@
   "snack": "Tussendoortje",
   "morning_snack": "Ochtendsnack",
   "afternoon_snack": "Middagsnack",
-  "milestone_snack": "Goed zo! Je hebt je tussendoortje gehad en houdt je energie op peil tussen de maaltijden."
+  "milestone_snack": "Goed zo! Je hebt je tussendoortje gehad en houdt je energie op peil tussen de maaltijden.",
+  "value_out_of_range": "@field moet tussen @min en @max liggen",
+  "warning": "Waarschuwing"
 }

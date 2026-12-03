@@ -977,5 +977,7 @@
   "snack": "간식",
   "morning_snack": "오전 간식",
   "afternoon_snack": "오후 간식",
-  "milestone_snack": "좋아요! 간식을 먹고 식사 사이에도 에너지를 유지했어요."
+  "milestone_snack": "좋아요! 간식을 먹고 식사 사이에도 에너지를 유지했어요.",
+  "value_out_of_range": "@field은(는) @min에서 @max 사이여야 합니다",
+  "warning": "경고"
 }

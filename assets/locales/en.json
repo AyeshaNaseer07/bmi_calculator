@@ -977,5 +977,7 @@
   "snack": "Snack",
   "morning_snack": "Morning Snack",
   "afternoon_snack": "Afternoon Snack",
-  "milestone_snack": "Nice! You’ve had your snack and kept your energy up between meals."
+  "milestone_snack": "Nice! You’ve had your snack and kept your energy up between meals.",
+  "value_out_of_range": "@field must be between @min and @max",
+  "warning": "Warning"
 }

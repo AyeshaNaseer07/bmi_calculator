@@ -977,5 +977,7 @@
   "snack": "Mellanmål",
   "morning_snack": "Förmiddagsmellanmål",
   "afternoon_snack": "Eftermiddagsmellanmål",
-  "milestone_snack": "Snyggt! Du har ätit ditt mellanmål och håller energin uppe mellan måltiderna."
+  "milestone_snack": "Snyggt! Du har ätit ditt mellanmål och håller energin uppe mellan måltiderna.",
+  "value_out_of_range": "@field måste vara mellan @min och @max",
+  "warning": "Varning"
 }

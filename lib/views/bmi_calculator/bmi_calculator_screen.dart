@@ -36,6 +36,48 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
     InterstitialAdManager.instance.load(InterstitialPlacement.calculator);
   }
 
+  DateTime _lastWarn = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _warnRange(String field, String min, String max) {
+    final now = DateTime.now();
+    if (now.difference(_lastWarn).inMilliseconds < 600) return;
+    _lastWarn = now;
+    Get.closeAllSnackbars();
+    Get.snackbar(
+      'warning'.tr,
+      'value_out_of_range'.trParams({'field': field, 'min': min, 'max': max}),
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: const Color(0xFFFFF1F1),
+      colorText: AppPalette.textPrimary,
+      borderColor: AppColors.error.withValues(alpha: 0.35),
+      borderWidth: 1,
+      borderRadius: 14.r,
+      margin: EdgeInsets.fromLTRB(18.w, 0, 18.w, 18.h),
+      icon: const Icon(Icons.error_outline_rounded, color: AppColors.error),
+      shouldIconPulse: false,
+      boxShadows: const [],
+      duration: const Duration(seconds: 3),
+    );
+  }
+
+  void _warnHeight() {
+    final isCm = Get.find<BMIController>().isCm.value;
+    _warnRange(
+      'height'.tr,
+      isCm ? '120 ${'unit_cm'.tr}' : '3 ${'unit_ft'.tr} 11 ${'unit_in'.tr}',
+      isCm ? '220 ${'unit_cm'.tr}' : '7 ${'unit_ft'.tr} 3 ${'unit_in'.tr}',
+    );
+  }
+
+  void _warnWeight() {
+    final isKg = Get.find<BMIController>().isKg.value;
+    _warnRange(
+      'weight'.tr,
+      isKg ? '30 ${'unit_kg'.tr}' : '66.1 ${'unit_lb'.tr}',
+      isKg ? '130 ${'unit_kg'.tr}' : '286.6 ${'unit_lb'.tr}',
+    );
+  }
+
   void _onCalculate(BMIController controller) async {
     // Show Calculating Animation popup
     Get.dialog(const CalculatingDialog(), barrierDismissible: false);
@@ -208,6 +250,11 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                               showEdit: true,
                               onChanged: (v) => controller.setAge(v.round()),
                               onCommitted: (v) => controller.setAge(v.round()),
+                              onOutOfRange: () => _warnRange(
+                                'age'.tr,
+                                '${BMIController.minAge}',
+                                '${BMIController.maxAge}',
+                              ),
                             ),
                             SizedBox(height: 4.h),
                             SliderTheme(
@@ -324,6 +371,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                     showEdit: true,
                                     onChanged: controller.setHeight,
                                     onCommitted: controller.setHeightFromInput,
+                                    onOutOfRange: _warnHeight,
                                   )
                                 : Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -338,13 +386,17 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                         max: 7,
                                         width: 44,
                                         hint: '0',
-                                        onCommitted: (f) =>
-                                            controller.setHeightFromInput(
-                                              BMIService.inchesToCm(
-                                                f * 12 +
-                                                    (hasHeight ? curIn : 0),
-                                              ),
-                                            ),
+                                        onOutOfRange: _warnHeight,
+                                        onCommitted: (f) {
+                                          final inch =
+                                              f * 12 + (hasHeight ? curIn : 0);
+                                          if (inch < 47 || inch > 87) {
+                                            _warnHeight();
+                                          }
+                                          controller.setHeightFromInput(
+                                            BMIService.inchesToCm(inch),
+                                          );
+                                        },
                                       ),
                                       SizedBox(width: 10.w),
                                       InlineValueField(
@@ -357,13 +409,17 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                         max: 11,
                                         width: 52,
                                         showEdit: true,
-                                        onCommitted: (i) =>
-                                            controller.setHeightFromInput(
-                                              BMIService.inchesToCm(
-                                                (hasHeight ? curFt : 5) * 12 +
-                                                    i,
-                                              ),
-                                            ),
+                                        onOutOfRange: _warnHeight,
+                                        onCommitted: (i) {
+                                          final inch =
+                                              (hasHeight ? curFt : 5) * 12 + i;
+                                          if (inch < 47 || inch > 87) {
+                                            _warnHeight();
+                                          }
+                                          controller.setHeightFromInput(
+                                            BMIService.inchesToCm(inch),
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),
@@ -473,6 +529,7 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                     showEdit: true,
                                     onChanged: controller.setWeight,
                                     onCommitted: controller.setWeightFromInput,
+                                    onOutOfRange: _warnWeight,
                                   )
                                 : InlineValueField(
                                     key: const ValueKey('w_lb'),
@@ -481,10 +538,11 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                         : null,
                                     unit: 'unit_lb'.tr,
                                     decimals: 1,
-                                    min: BMIService.kgToLbs(30),
-                                    max: BMIService.kgToLbs(130),
+                                    min: 66.1,
+                                    max: 286.6,
                                     width: 110,
                                     showEdit: true,
+                                    onOutOfRange: _warnWeight,
                                     onCommitted: (v) =>
                                         controller.setWeightFromInput(
                                           BMIService.lbsToKg(v),

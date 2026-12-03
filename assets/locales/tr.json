@@ -977,5 +977,7 @@
   "snack": "Ara Öğün",
   "morning_snack": "Kuşluk Ara Öğünü",
   "afternoon_snack": "İkindi Ara Öğünü",
-  "milestone_snack": "Harika! Ara öğününü yaptın ve öğünler arasında enerjini korudun."
+  "milestone_snack": "Harika! Ara öğününü yaptın ve öğünler arasında enerjini korudun.",
+  "value_out_of_range": "@field @min ile @max arasında olmalıdır",
+  "warning": "Uyarı"
 }

@@ -977,5 +977,7 @@
   "snack": "Collation",
   "morning_snack": "Collation du matin",
   "afternoon_snack": "Goûter",
-  "milestone_snack": "Bravo ! Vous avez pris votre collation et gardé votre énergie entre les repas."
+  "milestone_snack": "Bravo ! Vous avez pris votre collation et gardé votre énergie entre les repas.",
+  "value_out_of_range": "@field doit être compris entre @min et @max",
+  "warning": "Attention"
 }
