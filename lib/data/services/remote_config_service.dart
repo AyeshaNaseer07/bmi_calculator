@@ -23,22 +23,8 @@ class RemoteConfigService extends GetxService {
 
   RemoteModel get current => model.value;
   String get firstTimeOnboarding => model.value.firstTimeOnboarding;
-  bool get isFirstTimeOnboardingEnabled {
-    try {
-      return model.value.isFirstTimeOnboarding;
-    } catch (_) {
-      return true;
-    }
-  }
 
   String get secondTimeOnboarding => model.value.secondTimeOnboarding;
-  bool get isSecondTimeOnboardingEnabled {
-    try {
-      return model.value.isSecondTimeOnboarding;
-    } catch (_) {
-      return false;
-    }
-  }
 
   String paywallBtnText(PaywallType type) => switch (type) {
     PaywallType.onboarding => model.value.onbPaywallBtnText,
@@ -423,11 +409,6 @@ class RemoteConfig {
 
     return result;
   }
-
-  static String getString(String key) => remoteConfig.getString(key);
-  static int getInt(String key) => remoteConfig.getInt(key);
-  static bool getBool(String key) => remoteConfig.getBool(key);
-  static double getDouble(String key) => remoteConfig.getDouble(key);
 
   static String get showNotificationFrequency {
     try {

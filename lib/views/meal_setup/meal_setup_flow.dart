@@ -220,12 +220,6 @@ abstract class MealSetupOptions {
     SetupOption('5_plus', 'ms_meals_5_plus'),
   ];
 
-  static const cooking = [
-    SetupOption('quick', 'ms_quick_meals'),
-    SetupOption('home_cooked', 'ms_home_cooked'),
-    SetupOption('no_preference', 'ms_no_preference'),
-  ];
-
   static const sleep = [
     SetupOption('lt5', 'ms_sleep_lt5'),
     SetupOption('5_6', 'ms_sleep_5_6'),

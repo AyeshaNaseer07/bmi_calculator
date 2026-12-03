@@ -96,17 +96,6 @@ class AnalyticsService {
       if (e.value != null) e.key: e.value!,
   };
 
-  static Future<void> setUserProperty(String name, String? value) async {
-    try {
-      await FirebaseAnalytics.instance.setUserProperty(
-        name: name,
-        value: value,
-      );
-    } catch (e) {
-      debugPrint('Analytics property "$name" skipped: $e');
-    }
-  }
-
   static Future<void> logScreen(String? name) async {
     if (name == null || name.isEmpty) return;
     try {

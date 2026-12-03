@@ -215,6 +215,4 @@ abstract class AppAssets {
       '$_mealSetupBase/ic_3d_diet_foods_dislike.webp';
   static const String msDietMealsPerDay =
       '$_mealSetupBase/ic_3d_diet_meals_per_day.webp';
-  static const String msDietCookingPreference =
-      '$_mealSetupBase/ic_3d_diet_cooking_preference.webp';
 }

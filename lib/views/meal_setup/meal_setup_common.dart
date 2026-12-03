@@ -77,7 +77,6 @@ abstract class MealSetupAssets {
   static const String secSleep = '$_ic/ms_section_sleep.svg';
   static const String secWater = '$_ic/ms_section_water.svg';
   static const String secMealClock = '$_ic/ms_section_meal_clock.svg';
-  static const String secNotes = '$_ic/ms_section_notes.svg';
   static const String otherDots = '$_ic/ms_other_dots.svg';
   static const String genderMale = '$_ic/ms_gender_male.svg';
   static const String genderFemale = '$_ic/ms_gender_female.svg';

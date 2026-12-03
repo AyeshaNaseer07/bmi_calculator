@@ -11,8 +11,6 @@ import 'meal_plan_overweight.dart';
 import 'meal_plan_raw.dart';
 import 'meal_plan_underweight.dart';
 
-const Map<String, String> kMealPhotoOverrides = {};
-
 const String _meals = 'assets/images/meals';
 const String _fallbackPhoto = '$_meals/oatmeal_bowl.webp';
 const String _badges = 'assets/images/badges';
@@ -509,7 +507,7 @@ class MealPlanData {
   }) {
     final key = '${keyPrefix ?? cat.name}_d${day}_$slot';
     final (clock, period) = MealSlots.timeOf(slot, mealTiming);
-    photo ??= kMealPhotoOverrides[key] ?? _mealPhotos[r.name] ?? _fallbackPhoto;
+    photo ??= _mealPhotos[r.name] ?? _fallbackPhoto;
     final prep = prepMinutes > 0 ? prepMinutes : _slotPrepMinutes[slot] ?? 15;
     return MealInfo(
       key: key,

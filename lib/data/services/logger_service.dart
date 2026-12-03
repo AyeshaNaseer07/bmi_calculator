@@ -4,7 +4,6 @@ import 'package:logger/logger.dart';
 
 typedef AppLogger = LoggerService;
 
-/// - `d` → debug (stripped in release)
 /// - `i` → info (lifecycle, navigation)
 /// - `w` → warning (deprecations, fallbacks)
 /// - `e` → error (caught exceptions → also forward to crash service)
@@ -13,8 +12,6 @@ class LoggerService {
     printer: PrettyPrinter(methodCount: 0, errorMethodCount: 5, lineLength: 80),
     level: kReleaseMode ? Level.warning : Level.debug,
   );
-
-  static void d(String msg) => _logger.d(msg);
 
   static void i(String msg) => _logger.i(msg);
 
