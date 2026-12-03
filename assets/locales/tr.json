@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "İstikrar yoğunluktan iyidir. Serini sürdürmek için VKİ Hesaplayıcı'yı aç.",
   "bmi_calculator_notifications": "VKİ Hesaplayıcı Bildirimleri",
   "important_updates_and_health_reminders": "Önemli güncellemeler ve sağlık hatırlatmaları",
+  "value_out_of_range": "Lütfen @min ile @max arasında bir değer girin.",
   "make_sure_to_enter_accurate_details": "Doğru VKİ hesaplaması için bilgilerini eksiksiz ve doğru gir.",
   "yr": "yaş",
   "bmi_result": "VKİ Sonucu",

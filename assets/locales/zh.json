@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "坚持胜过强度。打开 BMI 计算器，保持连续记录。",
   "bmi_calculator_notifications": "BMI 计算器通知",
   "important_updates_and_health_reminders": "重要更新和健康提醒",
+  "value_out_of_range": "请输入 @min 到 @max 之间的值。",
   "make_sure_to_enter_accurate_details": "请输入准确信息，以便精确计算 BMI。",
   "yr": "岁",
   "bmi_result": "BMI 结果",

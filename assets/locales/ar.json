@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "الاستمرارية أهم من الشدة. افتح حاسبة BMI لتحافظ على سلسلتك.",
   "bmi_calculator_notifications": "إشعارات حاسبة BMI",
   "important_updates_and_health_reminders": "تحديثات مهمة وتذكيرات صحية",
+  "value_out_of_range": "يرجى إدخال قيمة بين @min و @max.",
   "make_sure_to_enter_accurate_details": "تأكد من إدخال بيانات دقيقة لحساب BMI بدقة.",
   "yr": "سنة",
   "bmi_result": "نتيجة BMI",

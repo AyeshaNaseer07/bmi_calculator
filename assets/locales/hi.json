@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "निरंतरता तीव्रता से बेहतर है। अपनी स्ट्रीक बनाए रखने के लिए BMI कैलकुलेटर खोलें।",
   "bmi_calculator_notifications": "BMI कैलकुलेटर सूचनाएँ",
   "important_updates_and_health_reminders": "ज़रूरी अपडेट और सेहत रिमाइंडर",
+  "value_out_of_range": "कृपया @min और @max के बीच का मान दर्ज करें।",
   "make_sure_to_enter_accurate_details": "सटीक BMI गणना के लिए सही जानकारी दर्ज करें।",
   "yr": "वर्ष",
   "bmi_result": "BMI परिणाम",

@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "La constancia vence a la intensidad. Abre Calculadora de IMC para mantener tu racha.",
   "bmi_calculator_notifications": "Notificaciones de Calculadora de IMC",
   "important_updates_and_health_reminders": "Novedades importantes y recordatorios de salud",
+  "value_out_of_range": "Introduce un valor entre @min y @max.",
   "make_sure_to_enter_accurate_details": "Asegúrate de introducir datos precisos para calcular tu IMC con exactitud.",
   "yr": "Años",
   "bmi_result": "Resultado del IMC",

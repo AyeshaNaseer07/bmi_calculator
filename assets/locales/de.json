@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "Beständigkeit schlägt Intensität. Öffne den BMI-Rechner, um deine Serie fortzusetzen.",
   "bmi_calculator_notifications": "Benachrichtigungen des BMI-Rechners",
   "important_updates_and_health_reminders": "Wichtige Neuigkeiten und Gesundheitserinnerungen",
+  "value_out_of_range": "Bitte gib einen Wert zwischen @min und @max ein.",
   "make_sure_to_enter_accurate_details": "Gib genaue Angaben ein, damit dein BMI korrekt berechnet wird.",
   "yr": "Jahre",
   "bmi_result": "BMI-Ergebnis",

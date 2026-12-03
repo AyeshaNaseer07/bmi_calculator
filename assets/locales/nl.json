@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "Consistentie wint van intensiteit. Open BMI Calculator om je reeks in stand te houden.",
   "bmi_calculator_notifications": "BMI Calculator-meldingen",
   "important_updates_and_health_reminders": "Belangrijke updates en gezondheidsherinneringen",
+  "value_out_of_range": "Voer een waarde in tussen @min en @max.",
   "make_sure_to_enter_accurate_details": "Voer nauwkeurige gegevens in voor een precieze BMI-berekening.",
   "yr": "Jr",
   "bmi_result": "BMI-resultaat",

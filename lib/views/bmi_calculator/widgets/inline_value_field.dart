@@ -18,6 +18,9 @@ class InlineValueField extends StatefulWidget {
   final ValueChanged<double>? onChanged;
   final ValueChanged<double> onCommitted;
 
+  /// Called with the raw typed value when it falls outside [min, max].
+  final ValueChanged<double>? onOutOfRange;
+
   const InlineValueField({
     super.key,
     required this.value,
@@ -26,6 +29,7 @@ class InlineValueField extends StatefulWidget {
     required this.max,
     required this.onCommitted,
     this.onChanged,
+    this.onOutOfRange,
     this.decimals = 0,
     this.width = 92,
     this.hint = '00',
@@ -84,9 +88,19 @@ class _InlineValueFieldState extends State<InlineValueField> {
       _text.text = _format(widget.value);
       return;
     }
+    if (parsed < widget.min || parsed > widget.max) {
+      widget.onOutOfRange?.call(parsed);
+    }
     final v = parsed.clamp(widget.min, widget.max).toDouble();
     widget.onCommitted(v);
     _text.text = _format(v);
+    // Re-sync with the model once it has settled (it may clamp further).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_focus.hasFocus) {
+        final t = _format(widget.value);
+        if (_text.text != t) _text.text = t;
+      }
+    });
   }
 
   void _onTextChanged(String s) {

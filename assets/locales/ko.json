@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "강도보다 꾸준함이 중요해요. BMI 계산기를 열어 연속 기록을 이어가세요.",
   "bmi_calculator_notifications": "BMI 계산기 알림",
   "important_updates_and_health_reminders": "중요 업데이트 및 건강 알림",
+  "value_out_of_range": "@min에서 @max 사이의 값을 입력하세요.",
   "make_sure_to_enter_accurate_details": "정확한 BMI 계산을 위해 정확한 정보를 입력하세요.",
   "yr": "세",
   "bmi_result": "BMI 결과",

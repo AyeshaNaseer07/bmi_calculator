@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "Постоянство важнее интенсивности. Откройте BMI Calculator, чтобы не прерывать серию.",
   "bmi_calculator_notifications": "Уведомления BMI Calculator",
   "important_updates_and_health_reminders": "Важные обновления и напоминания о здоровье",
+  "value_out_of_range": "Введите значение от @min до @max.",
   "make_sure_to_enter_accurate_details": "Введите точные данные для корректного расчёта ИМТ.",
   "yr": "Год",
   "bmi_result": "Результат ИМТ",

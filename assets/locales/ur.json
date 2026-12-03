@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "مستقل مزاجی شدت سے بہتر ہے۔ اپنا سلسلہ برقرار رکھنے کے لیے BMI Calculator کھولیں۔",
   "bmi_calculator_notifications": "BMI Calculator کی اطلاعات",
   "important_updates_and_health_reminders": "اہم اپ ڈیٹس اور صحت کی یاددہانی",
+  "value_out_of_range": "براہ کرم @min اور @max کے درمیان کوئی قدر درج کریں۔",
   "make_sure_to_enter_accurate_details": "درست BMI حساب کے لیے درست تفصیلات درج کریں۔",
   "yr": "سال",
   "bmi_result": "BMI کا نتیجہ",

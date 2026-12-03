@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "Kontinuitet slår intensitet. Öppna BMI-kalkylatorn för att hålla din svit vid liv.",
   "bmi_calculator_notifications": "Aviseringar från BMI-kalkylatorn",
   "important_updates_and_health_reminders": "Viktiga uppdateringar och hälsopåminnelser",
+  "value_out_of_range": "Ange ett värde mellan @min och @max.",
   "make_sure_to_enter_accurate_details": "Ange korrekta uppgifter för en exakt BMI-beräkning.",
   "yr": "år",
   "bmi_result": "BMI-resultat",

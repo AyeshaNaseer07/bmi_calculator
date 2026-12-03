@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "Consistency beats intensity. Open BMI Calculator to keep your streak alive.",
   "bmi_calculator_notifications": "BMI Calculator Notifications",
   "important_updates_and_health_reminders": "Important updates and health reminders",
+  "value_out_of_range": "Please enter a value between @min and @max.",
   "make_sure_to_enter_accurate_details": "Make sure to enter accurate details for precise BMI calculation.",
   "yr": "Yr",
   "bmi_result": "BMI Result",

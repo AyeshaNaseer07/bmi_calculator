@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "La régularité l'emporte sur l'intensité. Ouvrez Calculateur d'IMC pour conserver votre série.",
   "bmi_calculator_notifications": "Notifications de Calculateur d'IMC",
   "important_updates_and_health_reminders": "Actualités importantes et rappels santé",
+  "value_out_of_range": "Veuillez saisir une valeur comprise entre @min et @max.",
   "make_sure_to_enter_accurate_details": "Assurez-vous de saisir des données exactes pour calculer correctement votre IMC.",
   "yr": "Ans",
   "bmi_result": "Résultat de l'IMC",

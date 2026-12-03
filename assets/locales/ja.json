@@ -125,6 +125,7 @@
   "consistency_beats_intensity_open_bmi_calculator": "強度より継続が大切。BMI計算機を開いて連続記録を続けましょう。",
   "bmi_calculator_notifications": "BMI計算機の通知",
   "important_updates_and_health_reminders": "重要なお知らせと健康リマインダー",
+  "value_out_of_range": "@min から @max の間の値を入力してください。",
   "make_sure_to_enter_accurate_details": "正確なBMIを計算するため、正しい情報を入力してください。",
   "yr": "歳",
   "bmi_result": "BMI結果",
