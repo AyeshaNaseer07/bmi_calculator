@@ -6,7 +6,9 @@ import 'package:get/get.dart';
 
 import '../../../controllers/app_controller.dart';
 import '../../../data/models/remote_model.dart';
+import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
+import '../../../data/services/storage_service.dart';
 import 'app_open_ad_manager.dart';
 import 'applovin_sdk.dart';
 
@@ -28,6 +30,9 @@ class InterstitialAdManager {
   bool _listening = false;
   final Map<String, Completer<void>> _loading = {};
   VoidCallback? _onDone;
+
+  /// A show is being decided (ready check in flight); repeat calls are ignored.
+  bool _starting = false;
   final ValueNotifier<bool> _showingNotifier = ValueNotifier(false);
 
   bool get _showing => _showingNotifier.value;
@@ -49,6 +54,8 @@ class InterstitialAdManager {
   }
 
   static const Duration _navigateBehindAdDelay = Duration(milliseconds: 350);
+  static const Duration _showTimeout = Duration(seconds: 4);
+  Timer? _showWatchdog;
 
   bool get isShowing => _showing;
 
@@ -56,15 +63,19 @@ class InterstitialAdManager {
       ? RemoteConfigService.to.current
       : remoteModel;
 
-  bool get _isOnboardingSeen =>
-      Get.isRegistered<AppController>() &&
-      Get.find<AppController>().onboardingSeen.value;
+  StorageService? get _storage =>
+      Get.isRegistered<StorageService>() ? Get.find<StorageService>() : null;
+
+  bool get _isOnboardingSeen => Get.isRegistered<AppController>()
+      ? Get.find<AppController>().onboardingSeen.value
+      : _storage?.getOnboardingSeen() ?? false;
+
+  bool get _isPremium => Get.isRegistered<AppController>()
+      ? Get.find<AppController>().isPremium.value
+      : _storage?.getIsPremium() ?? false;
 
   bool _isEnabled(InterstitialPlacement placement) {
-    if (Get.isRegistered<AppController>() &&
-        Get.find<AppController>().isPremium.value) {
-      return false;
-    }
+    if (_isPremium) return false;
     return switch (placement) {
       InterstitialPlacement.splash =>
         _isOnboardingSeen
@@ -100,7 +111,6 @@ class InterstitialAdManager {
     return id.isNotEmpty ? id : fallback;
   }
 
-  /// Call once at startup, after [AppLovinSdk.initialize].
   void initialize() {
     if (_listening) return;
     _listening = true;
@@ -118,6 +128,7 @@ class InterstitialAdManager {
           _loading.remove(adUnitId)?.complete();
         },
         onAdDisplayedCallback: (_) {
+          _showWatchdog?.cancel();
           if (_onDone == null) return;
           Future.delayed(_navigateBehindAdDelay, _runDone);
         },
@@ -129,7 +140,10 @@ class InterstitialAdManager {
           _finish();
         },
         // Leaving for the advertiser shouldn't trigger an app open ad on return.
-        onAdClickedCallback: (_) => AppOpenAdManager.instance.skipNextResume(),
+        onAdClickedCallback: (ad) {
+          AppOpenAdManager.instance.skipNextResume();
+          AnalyticsService.logAdClick('interstitial', ad.adUnitId);
+        },
         onAdHiddenCallback: (_) => _finish(),
       ),
     );
@@ -158,7 +172,44 @@ class InterstitialAdManager {
     }
   }
 
+  Future<void> waitForLoad(
+    InterstitialPlacement placement, {
+    required Duration timeout,
+  }) async {
+    final pending = _loading[_adUnitId(placement)];
+    if (pending == null) return;
+    await pending.future.timeout(timeout, onTimeout: () {});
+  }
+
+  /// Whether [show] would display an ad for [placement] right now.
+  Future<bool> isReady(InterstitialPlacement placement) async {
+    if (_showing || !_isEnabled(placement)) return false;
+    try {
+      if (!await AppLovinSdk.ready) return false;
+      return await AppLovinMAX.isInterstitialReady(_adUnitId(placement)) ??
+          false;
+    } catch (e) {
+      debugPrint('[InterstitialAd] ready check error: $e');
+      return false;
+    }
+  }
+
   Future<void> show(
+    InterstitialPlacement placement, {
+    required VoidCallback onDone,
+    Duration? waitFor,
+  }) async {
+    // Double tap on close, or a second trigger: one show, one onDone.
+    if (_starting || _showing) return;
+    _starting = true;
+    try {
+      await _show(placement, onDone: onDone, waitFor: waitFor);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _show(
     InterstitialPlacement placement, {
     required VoidCallback onDone,
     Duration? waitFor,
@@ -185,11 +236,17 @@ class InterstitialAdManager {
 
     _showing = true;
     _onDone = onDone;
+    _showWatchdog?.cancel();
+    _showWatchdog = Timer(_showTimeout, () {
+      debugPrint('[InterstitialAd] show gave no result, moving on');
+      _finish();
+    });
     AppLovinMAX.showInterstitial(adUnitId, placement: placement.name);
   }
 
   /// The ad is gone; moves on now if that hasn't already happened behind it.
   void _finish() {
+    _showWatchdog?.cancel();
     _showing = false;
     // So the return that follows isn't mistaken for coming back from background.
     AppOpenAdManager.instance.noteFullScreenAdClosed();

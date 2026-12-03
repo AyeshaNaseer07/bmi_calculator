@@ -29,6 +29,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     curve: Curves.easeOut,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.log(AnalyticsService.dashboardView);
+  }
+
   static const _tabs = [
     HomeScreen(),
     ProfileScreen(showBackButton: false),
@@ -36,8 +42,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     HistoryScreen(showBackButton: false),
   ];
 
-  // Screen names for the tabs above (same order). Home is logged by the route
-  // observer when the shell is pushed.
   static const _tabScreenNames = [
     'home',
     'profile',

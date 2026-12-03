@@ -5,6 +5,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import '../models/remote_model.dart';
+import 'analytics_service.dart';
 import 'price_service.dart';
 import 'remote_config_service.dart';
 import 'storage_service.dart';
@@ -43,8 +44,9 @@ class SubscriptionService {
   String? _buyingId;
   Completer<PremiumPurchaseResult>? _buying;
 
-  /// Ask to Buy purchases waiting for approval in this session.
-  final Set<String> _awaitingApproval = {};
+  /// Pending purchases waiting for approval/payment in this session, with
+  /// what to log once they go through (the paywall purchase event).
+  final Map<String, VoidCallback?> _awaitingApproval = {};
 
   bool _busy = false;
   bool get isBusy => _busy;
@@ -78,7 +80,10 @@ class SubscriptionService {
   }
 
   // ───────────────────────── purchase ─────────────────────────
-  Future<PremiumPurchaseResult> purchase(String productId) async {
+  Future<PremiumPurchaseResult> purchase(
+    String productId, {
+    VoidCallback? onApprovedLater,
+  }) async {
     if (_busy) return PremiumPurchaseResult.failed;
     _busy = true;
     try {
@@ -114,8 +119,9 @@ class SubscriptionService {
       switch (result) {
         case PremiumPurchaseResult.purchased:
           await _setPremium(true);
+          unawaited(AnalyticsService.logPurchase(productId));
         case PremiumPurchaseResult.pending:
-          _awaitingApproval.add(productId);
+          _awaitingApproval[productId] = onApprovedLater;
         default:
           break;
       }
@@ -180,9 +186,12 @@ class SubscriptionService {
         case PurchaseStatus.purchased:
           if (isCurrent) {
             _finish(PremiumPurchaseResult.purchased);
-          } else if (_awaitingApproval.remove(p.productID)) {
-            // Ask to Buy approved later in this session.
+          } else if (_awaitingApproval.containsKey(p.productID)) {
+            // A pending purchase went through later in this session.
+            final onApproved = _awaitingApproval.remove(p.productID);
             await _setPremium(true);
+            unawaited(AnalyticsService.logPurchase(p.productID));
+            onApproved?.call();
           } else if (!_busy) {
             unawaited(checkExpiry());
           }

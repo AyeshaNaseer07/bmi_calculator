@@ -16,6 +16,9 @@ import 'data/services/analytics_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The splash allows the first frame once its images are ready, so the
+  // launch screen hands straight over to it without a blank flash.
+  WidgetsBinding.instance.deferFirstFrame();
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

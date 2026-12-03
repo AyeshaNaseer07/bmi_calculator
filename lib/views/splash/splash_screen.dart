@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -7,6 +9,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../data/services/app_startup.dart';
 import '../widgets/ads/interstitial_ad_manager.dart';
 import '../widgets/ads/native_ad_card.dart';
@@ -23,73 +26,143 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _progressController;
-  late Animation<double> _progressAnimation;
-
-  /// Splash screen wait — was 10s, trimmed down so the app feels snappier.
-  static const int _splashSeconds = 3;
-
-  /// Extra time the splash interstitial gets to load once the splash is done.
-  static const Duration _splashAdWait = Duration(seconds: 4);
+  static const Duration _barDuration = Duration(seconds: 6);
+  static const double _adAt = 0.99;
+  static const Duration _adMaxWait = Duration(seconds: 3);
 
   @override
   void initState() {
     super.initState();
-
     _progressController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: _splashSeconds),
+      duration: _barDuration,
     );
+  }
 
-    _progressAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _progressController, curve: Curves.easeInOut),
-    );
+  bool _imagesRequested = false;
+  bool _firstFrameAllowed = false;
 
-    _progressController.forward();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imagesRequested) return;
+    _imagesRequested = true;
+    _precacheThenReveal();
+  }
+
+  Future<void> _precacheThenReveal() async {
+    try {
+      await Future.wait([
+        precacheImage(const AssetImage(AppAssets.appBg), context),
+        precacheImage(const AssetImage(AppAssets.splashBg), context),
+        precacheImage(const AssetImage(AppAssets.splashLogo), context),
+      ]).timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Show the splash anyway rather than stay on the launch screen.
+    }
+    _allowFirstFrame();
+    if (!mounted) return;
     _startUp();
   }
 
-  /// Starts Firebase, the SDKs and the ads, then moves on once that's done
-  /// and the splash has shown for at least [_splashSeconds].
+  void _allowFirstFrame() {
+    if (_firstFrameAllowed) return;
+    _firstFrameAllowed = true;
+    WidgetsBinding.instance.allowFirstFrame();
+  }
+
+  /// Completes when the bar reaches [point].
+  Future<void> _barReaches(double point) {
+    final reached = Completer<void>();
+    void check() {
+      if (_progressController.value >= point && !reached.isCompleted) {
+        reached.complete();
+        _progressController.removeListener(check);
+      }
+    }
+
+    _progressController.addListener(check);
+    check();
+    return reached.future;
+  }
+
+  /// Time the bar still needs to reach [_adAt].
+  Duration get _barTimeLeft {
+    final left = (_adAt - _progressController.value).clamp(0.0, 1.0);
+    return _barDuration * left;
+  }
+
   Future<void> _startUp() async {
-    await Future.wait([
-      AppStartup.run(),
-      Future<void>.delayed(const Duration(seconds: _splashSeconds)),
-    ]);
+    // Linear: the same speed from start to end.
+    final barDone = _barReaches(_adAt);
+    _progressController.forward();
+    await AppStartup.run();
     if (!mounted) return;
+    // Waits for the next screen's native at most until the bar is done.
+    _nextScreenAd = _loadNextScreenAd();
     if (Get.isRegistered<AppController>()) {
       await Get.find<AppController>().subscriptionVerified.timeout(
-        const Duration(seconds: 4),
+        _barTimeLeft,
         onTimeout: () {},
       );
     }
+    await barDone;
     if (!mounted) return;
     final isPremium =
         Get.isRegistered<AppController>() &&
         Get.find<AppController>().isPremium.value;
     if (isPremium) {
+      await _barReaches(1);
+      if (!mounted) return;
       Get.offAllNamed(AppRoutes.home);
       return;
     }
-    await InterstitialAdManager.instance.show(
-      InterstitialPlacement.splash,
-      waitFor: _splashAdWait,
-      onDone: _openLanguage,
+    final ads = InterstitialAdManager.instance;
+    // Still loading: hold at 99% a little longer for it.
+    await ads.waitForLoad(InterstitialPlacement.splash, timeout: _adMaxWait);
+    if (!mounted) return;
+    if (!await ads.isReady(InterstitialPlacement.splash)) {
+      debugPrint('[SplashAd] skipped: not ready after the bar and the wait');
+      await _openNextScreen();
+      return;
+    }
+    // Ready: shows now, as the bar passes 99%.
+    await ads.show(InterstitialPlacement.splash, onDone: _openNextScreen);
+  }
+
+  /// The language screen shows on every launch while `language_screen` is on.
+  late final bool _showLanguage = LaunchFlow.isLanguageScreenEnabled;
+
+  Future<void>? _nextScreenAd;
+  Future<void>? _loadNextScreenAd() {
+    if (!_showLanguage) {
+      if (!LaunchFlow.isOnboardingEnabled) return null;
+      NativeAds.preload(NativeAdPlacement.fullScreen);
+    }
+    return NativeAds.waitForLoad(
+      _showLanguage ? NativeAdPlacement.language : NativeAdPlacement.onboarding,
+      timeout: _barTimeLeft,
     );
   }
 
-  /// Opens the language screen once its native ad has loaded (or given up),
-  /// so the ad is there when the screen appears rather than loading late.
-  Future<void> _openLanguage() async {
-    await NativeAds.waitForLoad(
-      NativeAdPlacement.language,
-      timeout: _splashAdWait,
-    );
+  bool _leaving = false;
+
+  /// Also the ad's onDone: runs on close, on a failed show, or on timeout.
+  Future<void> _openNextScreen() async {
+    if (_leaving) return;
+    _leaving = true;
+    await Future.wait([_barReaches(1), ?_nextScreenAd]);
     if (!mounted) return;
-    Get.offAllNamed(AppRoutes.languageSelection);
+    if (_showLanguage) {
+      Get.offAllNamed(AppRoutes.languageSelection);
+    } else {
+      LaunchFlow.openNext();
+    }
   }
 
   @override
   void dispose() {
+    _allowFirstFrame();
     _progressController.dispose();
     super.dispose();
   }
@@ -103,11 +176,6 @@ class _SplashScreenState extends State<SplashScreen>
           fit: StackFit.expand,
           children: [
             // — Full Screen Background —
-            // The art is phone-shaped with its waves along the bottom. Kept
-            // at full width on the wider tablet canvas it grows taller than
-            // the screen and pushes the waves off the bottom, so tablets
-            // stretch it to the screen height instead (bottom trimmed the
-            // way a phone trims it).
             Positioned(
               left: -5.w,
               right: -5.w,
@@ -166,12 +234,12 @@ class _SplashScreenState extends State<SplashScreen>
                               ],
                             ),
                             child: AnimatedBuilder(
-                              animation: _progressAnimation,
+                              animation: _progressController,
                               builder: (context, child) {
                                 return Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: Container(
-                                    width: 140.w * _progressAnimation.value,
+                                    width: 140.w * _progressController.value,
                                     height: 8.h,
                                     decoration: BoxDecoration(
                                       gradient: AppColors.buttonGradient,

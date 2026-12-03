@@ -6,8 +6,9 @@ import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
-import '../../core/routes/app_routes.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../data/models/remote_model.dart';
+import '../../data/services/analytics_service.dart';
 import '../../data/services/remote_config_service.dart';
 import '../widgets/ads/full_screen_native_ad_page.dart';
 import '../widgets/ads/max_native_ad.dart';
@@ -17,20 +18,6 @@ import '../widgets/animated_cta_button.dart';
 import '../../core/utils/responsive.dart';
 import '../widgets/next_button.dart';
 import '../widgets/cta_arrow_lottie.dart';
-
-class OnboardingItem {
-  final String imagePath;
-  final String titlePrefix;
-  final String titleHighlight;
-  final String subtitle;
-
-  const OnboardingItem({
-    required this.imagePath,
-    required this.titlePrefix,
-    required this.titleHighlight,
-    required this.subtitle,
-  });
-}
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -52,6 +39,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   late final bool _showFullScreenAd = _resolveShowFullScreenAd();
   late bool _includeAdPage = _showFullScreenAd;
+
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.log(AnalyticsService.firstScreenView);
+    // Another try if it failed on the language screen; no-op if loading.
+    if (_showFullScreenAd) NativeAds.preload(NativeAdPlacement.fullScreen);
+  }
 
   bool _resolveShowFullScreenAd() {
     if (Get.isRegistered<AppController>() &&
@@ -75,6 +70,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ? _currentIndex + 1
       : _currentIndex;
 
+  /// The Next button was tapped: logged by the step it is on (1, 2, 3 ...).
+  void _onCtaTap() {
+    AnalyticsService.log(AnalyticsService.obCtaClick, {
+      'step': '${_activeDot + 1}',
+    });
+    _onNext();
+  }
+
   void _onNext() {
     if (_currentIndex == 0 && _includeAdPage) {
       final state = NativeAds.of(NativeAdPlacement.fullScreen).state.value;
@@ -96,16 +99,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           curve: Curves.easeInOut,
         );
       } else {
-        _navigateToPaywall();
+        _leaveOnboarding();
       }
     } else {
-      _navigateToPaywall();
+      _leaveOnboarding();
     }
   }
 
-  void _navigateToPaywall() {
-    Get.toNamed(AppRoutes.paywall, arguments: {'fromOnboarding': true});
-  }
+  void _leaveOnboarding() => LaunchFlow.afterOnboarding();
 
   @override
   void dispose() {
@@ -206,7 +207,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         SizedBox(height: 20.h),
                         // Next Gradient Button
-                        _AnimatedGradientNextButton(onPressed: _onNext),
+                        _AnimatedGradientNextButton(onPressed: _onCtaTap),
                       ],
                     ),
                   ),
@@ -308,7 +309,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
 
                     // Next Action Button
-                    NextButton(onNext: _onNext),
+                    NextButton(onNext: _onCtaTap),
                   ],
                 ),
               ),

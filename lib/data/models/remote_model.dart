@@ -34,6 +34,9 @@ class RemoteModel {
   String? _showAdsDebugger;
   String? _onbPaywallDefaultPlan;
   String? _weekPaywallDefaultPlan;
+  String? _onbPaywallScreen;
+  String? _languageScreen;
+  String? _onbPaywallPosition;
 
   // AppLovin MAX ad units; Remote Config overrides each one.
   static const String defaultWeeklyProductId = 'com.weekly.bmi.calculator.app';
@@ -164,6 +167,20 @@ class RemoteModel {
   String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'yearly';
   set weekPaywallDefaultPlan(String value) => _weekPaywallDefaultPlan = value;
 
+  /// Turns the main paywall in the launch flow on or off
+  /// (`onb_paywall_screen`).
+  String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
+  set onbPaywallScreen(String value) => _onbPaywallScreen = value;
+
+  /// Turns the language screen on or off at every launch (`language_screen`).
+  String get languageScreen => _languageScreen ?? 'on';
+  set languageScreen(String value) => _languageScreen = value;
+
+  /// Where the main paywall comes in the launch flow
+  /// (`onb_paywall_position`): `before` or `after` onboarding.
+  String get onbPaywallPosition => _onbPaywallPosition ?? 'after';
+  set onbPaywallPosition(String value) => _onbPaywallPosition = value;
+
   RemoteModel({
     this._firstTimeOnboarding,
     this._secondTimeOnboarding,
@@ -198,6 +215,9 @@ class RemoteModel {
     this._showAdsDebugger,
     this._onbPaywallDefaultPlan,
     this._weekPaywallDefaultPlan,
+    this._onbPaywallScreen,
+    this._languageScreen,
+    this._onbPaywallPosition,
   });
 
   bool get isFirstTimeOnboarding => _isOn(firstTimeOnboarding);
@@ -229,6 +249,10 @@ class RemoteModel {
   /// Closing the 1 Week Meal Plan soft paywall still opens the plan.
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
   bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
+  bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
+  bool get isLanguageScreenEnabled => _isOn(languageScreen);
+  bool get isPaywallBeforeOnboarding =>
+      onbPaywallPosition.trim().toLowerCase() == 'before';
 
   // Compatibility aliases
 
@@ -453,6 +477,15 @@ class RemoteModel {
           remoteConfig['week_paywall_default_plan'],
           'yearly',
         ),
+        onbPaywallScreen: _parseString(
+          remoteConfig['onb_paywall_screen'],
+          'on',
+        ),
+        languageScreen: _parseString(remoteConfig['language_screen'], 'on'),
+        onbPaywallPosition: _parseString(
+          remoteConfig['onb_paywall_position'],
+          'after',
+        ),
       );
     } catch (e, stackTrace) {
       if (kDebugMode || kProfileMode) {
@@ -498,6 +531,9 @@ class RemoteModel {
       showAdsDebugger: 'off',
       onbPaywallDefaultPlan: 'yearly',
       weekPaywallDefaultPlan: 'yearly',
+      onbPaywallScreen: 'on',
+      languageScreen: 'on',
+      onbPaywallPosition: 'after',
     );
   }
 
@@ -536,6 +572,9 @@ class RemoteModel {
       'show_ads_debugger': showAdsDebugger,
       'onb_paywall_default_plan': onbPaywallDefaultPlan,
       'week_paywall_default_plan': weekPaywallDefaultPlan,
+      'onb_paywall_screen': onbPaywallScreen,
+      'language_screen': languageScreen,
+      'onb_paywall_position': onbPaywallPosition,
     };
   }
 }

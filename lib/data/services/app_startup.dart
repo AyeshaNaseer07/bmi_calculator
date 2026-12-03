@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
+import '../../core/routes/launch_flow.dart';
 import '../../notifications/notification_service.dart';
 import '../../views/widgets/ads/app_open_ad_manager.dart';
 import '../../views/widgets/ads/applovin_sdk.dart';
@@ -26,6 +27,13 @@ class AppStartup {
   static Future<void> run() => _run ??= _start();
   static Future<void> _start() async {
     AppLovinSdk.initialize();
+
+    // Cached Remote Config values first, so the splash interstitial can start
+    // loading before Firebase is up.
+    final storageService = Get.find<StorageService>();
+    final remoteConfigService = RemoteConfigService(storageService)
+      ..loadCachedConfig();
+    _loadSplashAd();
 
     await _initializeFirebase();
 
@@ -50,9 +58,7 @@ class AppStartup {
       return true;
     };
 
-    final storageService = Get.find<StorageService>();
-    final remoteConfigService = await RemoteConfigService(storageService)
-        .init();
+    await remoteConfigService.init();
     Get.put<RemoteConfigService>(remoteConfigService, permanent: true);
 
     Get.put<AppController>(AppController(), permanent: true);
@@ -68,14 +74,32 @@ class AppStartup {
     _loadAds();
   }
 
+  /// How long the other ads wait for the splash interstitial before loading.
+  static const Duration _splashAdHeadStart = Duration(seconds: 12);
+
+  static void _loadSplashAd() {
+    final inter = InterstitialAdManager.instance;
+    inter.initialize();
+    inter.load(InterstitialPlacement.splash);
+  }
+
   static void _loadAds() {
-    // The language screen comes straight after the splash.
-    NativeAds.preload(NativeAdPlacement.language);
-    InterstitialAdManager.instance.initialize();
-    for (final placement in InterstitialPlacement.values) {
-      InterstitialAdManager.instance.load(placement);
+    final inter = InterstitialAdManager.instance;
+    inter.load(InterstitialPlacement.splash);
+    // The language screen shows on every launch while it is enabled.
+    if (LaunchFlow.isLanguageScreenEnabled) {
+      NativeAds.preload(NativeAdPlacement.language);
     }
-    AppOpenAdManager.instance.start();
+    inter
+        .waitForLoad(InterstitialPlacement.splash, timeout: _splashAdHeadStart)
+        .then((_) {
+          for (final placement in InterstitialPlacement.values) {
+            if (placement != InterstitialPlacement.splash) {
+              inter.load(placement);
+            }
+          }
+          AppOpenAdManager.instance.start();
+        });
   }
 
   static Future<void> _initializeFirebase() async {

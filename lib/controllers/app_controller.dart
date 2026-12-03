@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 
-import 'package:permission_handler/permission_handler.dart';
-
 import '../data/models/user_profile_model.dart';
 import '../data/services/localization_service.dart';
 import '../data/services/remote_config_service.dart';
@@ -53,10 +51,6 @@ class AppController extends GetxController {
     _lifecycle = AppLifecycleListener(
       onResume: () => subscriptionService.checkExpiry(),
     );
-
-    if (isRemoteNotificationEnabled) {
-      _checkLocalNotificationPermission();
-    }
   }
 
   @override
@@ -64,15 +58,6 @@ class AppController extends GetxController {
     _lifecycle?.dispose();
     subscriptionService.dispose();
     super.onClose();
-  }
-
-  Future<void> _checkLocalNotificationPermission() async {
-    try {
-      final status = await Permission.notification.status;
-      if (status.isDenied) {
-        await Permission.notification.request();
-      }
-    } catch (_) {}
   }
 
   void changeLanguage(String code) {
@@ -89,15 +74,11 @@ class AppController extends GetxController {
     _storage.setUnitSystem(system);
   }
 
-  void toggleNotifications(bool enabled) {
-    notificationsEnabled.value = enabled;
-    _storage.setNotificationsEnabled(enabled);
-  }
-
   Future<PremiumPurchaseResult> upgradeToPremium(
     SubscriptionPlan plan,
-    PaywallType paywall,
-  ) async {
+    PaywallType paywall, {
+    bool fromOnboarding = false,
+  }) async {
     final remoteProductId = remoteConfigService.getProductId(plan, paywall);
     final params = {
       'plan': plan.name,
@@ -105,7 +86,15 @@ class AppController extends GetxController {
       'product': remoteProductId,
     };
     AnalyticsService.log(AnalyticsService.purchaseStart, params);
-    return subscriptionService.purchase(remoteProductId);
+    return subscriptionService.purchase(
+      remoteProductId,
+      // Ask to Buy approved later still counts as this paywall's purchase.
+      onApprovedLater: () => AnalyticsService.logPaywallPurchase(
+        onboarding: fromOnboarding,
+        productId: remoteProductId,
+        plan: plan.name,
+      ),
+    );
   }
 
   Future<PremiumRestoreResult> restorePurchases() =>

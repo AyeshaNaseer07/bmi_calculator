@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 
 import '../../../controllers/app_controller.dart';
 import '../../../data/models/remote_model.dart';
+import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
 import 'ad_logger.dart';
 import 'ad_shimmer.dart';
@@ -121,7 +122,10 @@ class NativeAds {
   static void _setCallbacks() {
     if (_callbacksSet) return;
     _callbacksSet = true;
-    MaxNativeAd.onAdClicked = (_) => AppOpenAdManager.instance.skipNextResume();
+    MaxNativeAd.onAdClicked = (ad) {
+      AppOpenAdManager.instance.skipNextResume();
+      AnalyticsService.logAdClick('native', ad.adUnitId);
+    };
   }
 }
 

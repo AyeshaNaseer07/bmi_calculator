@@ -125,17 +125,17 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
       body: Stack(
         children: [
           Positioned.fill(
-            top: controlTop + 28 + 12,
-            bottom: padding.bottom + 16,
-            left: 16,
-            right: 16,
+            top: controlTop + 20,
+            bottom: padding.bottom,
+            left: 0,
+            right: 0,
             child: _isLoaded && !_isFailed
                 ? MaxNativeAdView(ad: _ad)
                 : const MediumNativeAdShimmer(height: double.infinity),
           ),
 
           Positioned(
-            top: controlTop,
+            top: controlTop - 10,
             right: 15,
             child: _remainingSeconds > 0
                 ? _CountdownBadge(seconds: _remainingSeconds)
