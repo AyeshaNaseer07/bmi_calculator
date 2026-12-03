@@ -9,9 +9,6 @@ import '../../core/theme/app_palette.dart';
 
 class PremiumCongratsDialog extends StatelessWidget {
   final bool isRestore;
-
-  /// Continue was tapped while the Apple ID already had an active
-  /// subscription: premium was restored without a new charge.
   final bool alreadySubscribed;
 
   const PremiumCongratsDialog({
@@ -168,7 +165,6 @@ class PremiumCongratsDialog extends StatelessWidget {
             opacity: t.clamp(0.0, 1.0),
             child: Transform.scale(scale: 0.9 + 0.1 * t, child: child),
           ),
-          // Mint glow and lift around the card.
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../data/models/ai_meal_plan_model.dart';
 import '../../data/models/bmi_record_model.dart';
+import '../../data/services/meal_image_finder.dart';
+import '../../data/services/meal_plan_generator.dart' show MealSlots;
 import 'meal_plan_normal.dart';
 import 'meal_plan_obese.dart';
 import 'meal_plan_overweight.dart';
 import 'meal_plan_raw.dart';
 import 'meal_plan_underweight.dart';
-
-const Map<String, String> kMealPhotoOverrides = {};
 
 const String _meals = 'assets/images/meals';
 const String _fallbackPhoto = '$_meals/oatmeal_bowl.webp';
@@ -96,48 +97,155 @@ const Map<String, String> _mealPhotos = {
   'Herbed Turkey & Salad': '$_meals/turkey_meatballs.webp',
 };
 
-/// Picks the badge icon that best fits a dish photo file name.
-String _badgeFor(String photo) {
-  final n = photo.split('/').last.toLowerCase();
-  bool has(List<String> k) => k.any(n.contains);
-  String b;
-  if (has(['shrimp'])) {
-    b = 'shrimp';
-  } else if (has(['salmon', 'cod', 'tuna', 'fish'])) {
-    b = 'salmon';
-  } else if (has(['avocado'])) {
-    b = 'avocado';
-  } else if (has(['egg', 'omelette', 'scramble'])) {
-    b = 'egg';
-  } else if (has(['pancake'])) {
-    b = 'pancake';
-  } else if (has(['smoothie'])) {
-    b = 'smoothie';
-  } else if (has(['yogurt', 'cottage'])) {
-    b = 'yogurt';
-  } else if (has(['curry'])) {
-    b = 'curry';
-  } else if (has(['soup', 'stew'])) {
-    b = 'soup';
-  } else if (has(['oat', 'granola', 'chia'])) {
-    b = 'oats';
-  } else if (has(['wrap', 'sandwich', 'quesadilla', 'fajita'])) {
-    b = 'wrap';
-  } else if (has(['salad', 'chickpea', 'quinoa', 'falafel', 'zucchini'])) {
-    b = 'salad';
-  } else {
-    b = 'chicken';
+String _badgeFor(List<String> texts) {
+  for (final text in texts) {
+    final words = {
+      for (final w in text.toLowerCase().split(RegExp(r'[^a-z]+')))
+        if (w.isNotEmpty)
+          w.length > 3 && w.endsWith('s') ? w.substring(0, w.length - 1) : w,
+    };
+    for (final (badge, keys) in _badgeWords) {
+      if (keys.any(words.contains)) return '$_badges/$badge.webp';
+    }
   }
-  return '$_badges/$b.webp';
+  return '$_badges/salad.webp';
 }
 
+const _badgeWords = [
+  ('shrimp', {'shrimp', 'prawn', 'jhinga'}),
+  (
+    'salmon',
+    {
+      'salmon',
+      'cod',
+      'tuna',
+      'fish',
+      'tilapia',
+      'trout',
+      'sardine',
+      'mackerel',
+      'machli',
+      'pomfret',
+      'rohu',
+    },
+  ),
+  ('soup', {'soup', 'stew', 'shorba', 'yakhni', 'broth', 'haleem', 'chowder'}),
+  (
+    'curry',
+    {
+      'curry',
+      'karahi',
+      'kadai',
+      'qeema',
+      'keema',
+      'daal',
+      'dal',
+      'dhal',
+      'lentil',
+      'chana',
+      'chole',
+      'sabzi',
+      'korma',
+      'handi',
+      'nihari',
+      'saag',
+      'palak',
+      'masala',
+      'bhuna',
+      'jalfrezi',
+      'aloo',
+      'biryani',
+      'pulao',
+    },
+  ),
+  (
+    'wrap',
+    {
+      'wrap',
+      'sandwich',
+      'quesadilla',
+      'fajita',
+      'roll',
+      'burrito',
+      'taco',
+      'shawarma',
+    },
+  ),
+  ('pancake', {'pancake', 'cheela', 'chilla', 'crepe', 'waffle', 'dosa'}),
+  ('smoothie', {'smoothie', 'shake', 'lassi'}),
+  (
+    'oats',
+    {
+      'oat',
+      'oatmeal',
+      'porridge',
+      'daliya',
+      'dalia',
+      'granola',
+      'muesli',
+      'chia',
+    },
+  ),
+  (
+    'egg',
+    {
+      'egg',
+      'omelette',
+      'omelet',
+      'scramble',
+      'scrambled',
+      'frittata',
+      'shakshuka',
+      'anda',
+    },
+  ),
+  ('chicken', {'chicken', 'tikka', 'tandoori', 'turkey'}),
+  // No red-meat badge: a cooked dish reads better than a chicken.
+  (
+    'curry',
+    {
+      'beef',
+      'mutton',
+      'lamb',
+      'goat',
+      'kebab',
+      'kabab',
+      'kofta',
+      'meatball',
+      'steak',
+    },
+  ),
+  (
+    'yogurt',
+    {'yogurt', 'yoghurt', 'dahi', 'raita', 'parfait', 'cottage', 'curd'},
+  ),
+  ('avocado', {'avocado'}),
+  (
+    'salad',
+    {
+      'salad',
+      'chickpea',
+      'quinoa',
+      'falafel',
+      'zucchini',
+      'bowl',
+      'kachumber',
+      'hummus',
+      'veggie',
+      'vegetable',
+    },
+  ),
+];
+
 const _slots = ['breakfast', 'lunch', 'dinner'];
-const _slotTimes = {
-  'breakfast': ('8:00', 'am'),
-  'lunch': ('1:00', 'pm'),
-  'dinner': ('7:00', 'pm'),
+const _slotPrepMinutes = {
+  'breakfast': 10,
+  'morning_snack': 5,
+  'lunch': 15,
+  'snack': 5,
+  'afternoon_snack': 5,
+  'dinner': 25,
 };
-const _slotPrepMinutes = {'breakfast': 10, 'lunch': 15, 'dinner': 25};
 
 class MealInfo {
   final String key;
@@ -148,6 +256,10 @@ class MealInfo {
   final String blurb;
   final int kcal;
   final String photo;
+  final String imageUrl;
+
+  /// The network photo is still being looked up: show a loader meanwhile.
+  final bool photoPending;
   final String badge;
   final String tag;
   final IconData tagIcon;
@@ -171,6 +283,8 @@ class MealInfo {
     required this.blurb,
     required this.kcal,
     required this.photo,
+    this.imageUrl = '',
+    this.photoPending = false,
     required this.badge,
     required this.tag,
     required this.tagIcon,
@@ -192,9 +306,6 @@ class MealInfo {
       : 'portion_x'.trParams({'value': portion.toStringAsFixed(1)});
 
   String get slot => slotKey.tr;
-
-  String get shortBlurb =>
-      blurb.length > 30 ? '${blurb.substring(0, 29)}…' : blurb;
 
   String get heroLine => 'hero_line'.trParams({'blurb': blurb, 'day': '$day'});
 
@@ -250,6 +361,78 @@ class MealPlanData {
   MealPlanData._();
 
   static int get days => 7;
+
+  /// Bundled dish photos an AI plan may pick from (file names, no extension).
+  static List<String> get photoKeys {
+    final keys = {
+      for (final p in _mealPhotos.values)
+        p.split('/').last.replaceAll('.webp', ''),
+    }.toList();
+    return keys..sort();
+  }
+
+  static List<MealInfo> aiMealsFor(
+    BMICategory cat,
+    String keyPrefix,
+    int day,
+    List<AiMeal> meals, {
+    List<String> slots = _slots,
+    int targetKcal = 0,
+    String mealTiming = '',
+    List<bool> photoPending = const [],
+  }) {
+    final info = _cats[cat]!;
+    final raw = [
+      for (final m in meals.take(slots.length))
+        RawMeal(
+          m.name,
+          m.blurb,
+          m.kcal,
+          m.protein,
+          m.carbs,
+          m.fat,
+          m.tag,
+          m.ingredients.map((i) => '${i[0]}|${i[1]}').join(';'),
+        ),
+    ];
+    final dayTotal = raw.fold(0, (a, m) => a + m.kcal);
+    // Gemini already aims at the target; only nudge small misses.
+    final scale = targetKcal > 0 && dayTotal > 0
+        ? (targetKcal / dayTotal).clamp(0.75, 1.3).toDouble()
+        : 1.0;
+    return [
+      for (int i = 0; i < raw.length; i++)
+        _build(
+          cat,
+          info,
+          day,
+          slots[i],
+          raw[i],
+          dayTotal,
+          scale,
+          keyPrefix: keyPrefix,
+          photo: meals[i].photo.isEmpty ? '' : '$_meals/${meals[i].photo}.webp',
+          imageUrl: MealImageFinder.isTrusted(meals[i].imageUrl)
+              ? meals[i].imageUrl
+              : '',
+          photoPending: i < photoPending.length && photoPending[i],
+          badge: _badgeFor([
+            meals[i].imageQuery,
+            meals[i].name,
+            meals[i].photo,
+          ]),
+          chips: meals[i].extraTags.isEmpty
+              ? null
+              : [
+                  meals[i].tag,
+                  ...meals[i].extraTags.take(2),
+                ].where((t) => t.isNotEmpty).toList(),
+          prepMinutes: meals[i].prepMinutes,
+          mealTiming: mealTiming,
+        ),
+    ];
+  }
+
   static List<MealInfo> mealsFor(
     BMICategory cat,
     int day, {
@@ -286,11 +469,16 @@ class MealPlanData {
       n = n / double.parse(denom);
     }
     final rest = m.group(3)!;
+    // Weights and volumes: grams, millilitres, or any large number, whatever
+    // language its unit is in.
+    final isMeasure =
+        RegExp(r'^\s*(g|ml)\b').hasMatch(rest) ||
+        rest.startsWith('g') ||
+        n >= 20;
     n *= scale;
-    final isGrams = RegExp(r'^\s*g\b').hasMatch(rest) || rest.startsWith('g');
-    if (isGrams) {
-      final g = (n / 5).round() * 5;
-      return '${g < 5 ? 5 : g}$rest';
+    if (isMeasure) {
+      final rounded = (n / 5).round() * 5;
+      return '${rounded < 5 ? 5 : rounded}$rest';
     }
     n = ((n * 4).round() / 4).clamp(0.25, 100.0).toDouble();
     final whole = n.floor();
@@ -307,12 +495,20 @@ class MealPlanData {
     String slot,
     RawMeal r,
     int dayTotal,
-    double scale,
-  ) {
-    final key = '${cat.name}_d${day}_$slot';
-    final (clock, period) = _slotTimes[slot]!;
-    final photo =
-        kMealPhotoOverrides[key] ?? _mealPhotos[r.name] ?? _fallbackPhoto;
+    double scale, {
+    String? keyPrefix,
+    String? photo,
+    String imageUrl = '',
+    bool photoPending = false,
+    String? badge,
+    List<String>? chips,
+    int prepMinutes = 0,
+    String mealTiming = '',
+  }) {
+    final key = '${keyPrefix ?? cat.name}_d${day}_$slot';
+    final (clock, period) = MealSlots.timeOf(slot, mealTiming);
+    photo ??= _mealPhotos[r.name] ?? _fallbackPhoto;
+    final prep = prepMinutes > 0 ? prepMinutes : _slotPrepMinutes[slot] ?? 15;
     return MealInfo(
       key: key,
       category: cat,
@@ -322,15 +518,19 @@ class MealPlanData {
       blurb: r.blurb.tr,
       kcal: _scaled(r.kcal, scale, step: 5),
       photo: photo,
-      badge: _badgeFor(photo),
+      imageUrl: imageUrl,
+      photoPending: photoPending,
+      badge: badge ?? _badgeFor([r.name, photo]),
       tag: r.tag.tr,
       tagIcon: info.tagIcon,
       time: '$clock ${period.tr}',
-      prep: 'min_prep'.trParams({'min': '${_slotPrepMinutes[slot]}'}),
-      chips: [
-        r.tag,
-        ...info.chips.where((c) => c != r.tag).take(2),
-      ].map((c) => c.tr).toList(),
+      prep: 'min_prep'.trParams({'min': '$prep'}),
+      chips:
+          chips ??
+          [
+            r.tag,
+            ...info.chips.where((c) => c != r.tag).take(2),
+          ].map((c) => c.tr).toList(),
       protein: _scaled(r.p, scale),
       carbs: _scaled(r.c, scale),
       fat: _scaled(r.f, scale),

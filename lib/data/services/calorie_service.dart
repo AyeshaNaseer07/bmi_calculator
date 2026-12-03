@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 
 import '../models/bmi_record_model.dart';
-import '../models/user_profile_model.dart' show ActivityLevel;
+import '../models/user_profile_model.dart' show ActivityLevel, HealthGoal;
 
 extension ActivityLevelFactor on ActivityLevel {
   double get factor {
@@ -40,7 +40,7 @@ class CalorieService {
   static const int _minFemale = 1200;
   static const int _minMale = 1500;
 
-  static CalorieTarget forRecord(BMIRecord r) {
+  static CalorieTarget forRecord(BMIRecord r, {HealthGoal? goal}) {
     final g = r.gender.trim().toLowerCase();
     final genderOffset = g == 'male' ? 5.0 : (g == 'female' ? -161.0 : -78.0);
     final bmr = 10 * r.weightKg + 6.25 * r.heightCm - 5 * r.age + genderOffset;
@@ -50,39 +50,43 @@ class CalorieService {
     final isMinor = r.age < 18;
 
     double adjust;
-    String goal;
+    String goalText;
     switch (r.category) {
       case BMICategory.underweight:
         adjust = isMinor ? 0 : 400;
-        goal = isMinor
+        goalText = isMinor
             ? 'support_healthy_growth'.tr
             : 'gain_weight_gradually'.tr;
         break;
       case BMICategory.normal:
-        adjust = 0;
-        goal = 'maintain_your_weight'.tr;
+        (adjust, goalText) = switch (goal) {
+          _ when isMinor => (0.0, 'support_healthy_growth'.tr),
+          HealthGoal.loseWeight => (-300.0, 'lose_weight_gradually'.tr),
+          HealthGoal.buildMuscle => (250.0, 'build_muscle'.tr),
+          _ => (0.0, 'maintain_your_weight'.tr),
+        };
         break;
       case BMICategory.overweight:
-        adjust = isMinor ? 0 : -400;
-        goal = isMinor
-            ? 'support_healthy_growth'.tr
-            : 'lose_weight_gradually'.tr;
-        break;
       case BMICategory.obese:
-        adjust = isMinor ? 0 : -500;
-        goal = isMinor
-            ? 'support_healthy_growth'.tr
-            : 'lose_weight_gradually'.tr;
+        final deficit = r.category == BMICategory.obese ? -500.0 : -400.0;
+        (adjust, goalText) = switch (goal) {
+          _ when isMinor => (0.0, 'support_healthy_growth'.tr),
+          HealthGoal.maintainWeight => (0.0, 'maintain_your_weight'.tr),
+          HealthGoal.buildMuscle => (-200.0, 'build_muscle'.tr),
+          _ => (deficit, 'lose_weight_gradually'.tr),
+        };
         break;
     }
 
     var target = maintenance + adjust;
-    if (adjust < 0 && target < minimum) target = minimum.toDouble();
+    if (adjust < 0 && target < minimum) {
+      target = minimum < maintenance ? minimum.toDouble() : maintenance;
+    }
 
     return CalorieTarget(
       kcal: _round50(target),
       maintenance: _round50(maintenance),
-      goal: goal,
+      goal: goalText,
       needsCare: isMinor,
     );
   }

@@ -11,6 +11,8 @@ import '../widgets/animated_cta_button.dart';
 import 'insight_common.dart';
 import 'meal_screens.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/constants/app_colors.dart';
+import '../widgets/cta_arrow_lottie.dart';
 
 Color get _kDeep => const Color(0xFF006B4E);
 Color get _kTrack => const Color(0xFFE3E8FB);
@@ -36,8 +38,11 @@ class MealCompletedScreen extends StatelessWidget {
   String get _milestone {
     switch (meal.slotKey) {
       case 'breakfast':
+      case 'morning_snack':
         return 'morning_milestone'.tr;
       case 'lunch':
+      case 'snack':
+      case 'afternoon_snack':
         return 'midday_milestone'.tr;
       default:
         return 'evening_milestone'.tr;
@@ -50,6 +55,10 @@ class MealCompletedScreen extends StatelessWidget {
         return 'milestone_breakfast'.tr;
       case 'lunch':
         return 'milestone_lunch'.tr;
+      case 'morning_snack':
+      case 'snack':
+      case 'afternoon_snack':
+        return 'milestone_snack'.tr;
       default:
         return 'milestone_dinner'.tr;
     }
@@ -87,9 +96,7 @@ class MealCompletedScreen extends StatelessWidget {
         text: 'view_your_progress'.tr,
         height: 52.h,
         borderRadius: BorderRadius.circular(28.r),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1BD19E), Color(0xFF0AA37D)],
-        ),
+        gradient: AppColors.ctaGradient,
         textStyle: TextStyle(
           color: Colors.white,
           fontSize: 16.sp,
@@ -97,11 +104,7 @@ class MealCompletedScreen extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
         alignTrailingToEnd: false,
-        trailingIcon: Icon(
-          Icons.arrow_forward_rounded,
-          color: Colors.white,
-          size: 20.sp,
-        ),
+        trailingIcon: CtaArrowLottie(size: 28.w),
         onPressed: () => Get.off(() => const StatsLoadingScreen()),
       ),
       body: Column(
@@ -154,8 +157,9 @@ class MealCompletedScreen extends StatelessWidget {
           ),
           SizedBox(height: 18.h),
           Obx(() {
-            final done = c.eatenOnDay(meal.day).clamp(0, 3);
-            final pct = (done / 3 * 100).round();
+            final perDay = c.mealsPerDay;
+            final done = c.eatenOnDay(meal.day).clamp(0, perDay);
+            final pct = (done / perDay * 100).round();
             return Container(
               padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 16.h),
               decoration: _mintCard(r: 26),
@@ -180,7 +184,10 @@ class MealCompletedScreen extends StatelessWidget {
                             SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                'day_of_7'.trParams({'day': '${meal.day}'}),
+                                'day_of_total'.trParams({
+                                  'day': '${meal.day}',
+                                  'total': '${c.totalDays}',
+                                }),
                                 style: bodyStyle(
                                   14,
                                   color: _kDeep,
@@ -236,10 +243,10 @@ class MealCompletedScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 4.h),
                             Text(
-                              (3 - done == 1
+                              (perDay - done == 1
                                       ? 'meals_remaining_one'
                                       : 'meals_remaining_many')
-                                  .trParams({'count': '${3 - done}'}),
+                                  .trParams({'count': '${perDay - done}'}),
                               style: bodyStyle(13, color: AppPalette.textBody),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -292,21 +299,20 @@ class MealCompletedScreen extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(5.r),
                     child: LinearProgressIndicator(
-                      value: done / 3,
+                      value: done / perDay,
                       minHeight: 8.h,
                       backgroundColor: _kTrack,
                       valueColor: AlwaysStoppedAnimation(_kDeep),
                     ),
                   ),
                   SizedBox(height: 10.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // Wraps when a day has 4–5 meals.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 10.w,
+                    runSpacing: 6.h,
                     children: [
-                      for (final m in MealPlanData.mealsFor(
-                        meal.category,
-                        meal.day,
-                        targetKcal: c.targetKcal,
-                      ))
+                      for (final m in c.mealsFor(meal.day) ?? const [])
                         _legend(m.slot, c.isEaten(m.key)),
                     ],
                   ),
@@ -351,7 +357,16 @@ class MealProgressScreen extends StatelessWidget {
                   ),
                   child: Icon(icon, size: 20.sp, color: iconColor),
                 ),
-                trailing,
+                SizedBox(width: 6.w),
+                // Long translations ("Obiettivo: 21") shrink instead of
+                // overflowing the half-width card.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
+                  ),
+                ),
               ],
             ),
             SizedBox(height: 10.h),
@@ -373,9 +388,12 @@ class MealProgressScreen extends StatelessWidget {
     return InsightScaffold(
       title: 'your_progress'.tr,
       body: Obx(() {
-        final pct = (c.eatenInPlan / 21 * 100).round();
+        final totalDays = c.totalDays;
+        final totalMeals = totalDays * c.mealsPerDay;
+        final pct = (c.eatenInPlan / totalMeals * 100).round();
         final cur = c.currentDay;
         final streak = c.streak;
+        final daysDone = c.daysCompleted;
         final phases = [
           'fresh_start_phase'.tr,
           'building_rhythm_phase'.tr,
@@ -419,7 +437,11 @@ class MealProgressScreen extends StatelessWidget {
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            'n_7_day_living_plan'.tr,
+                            c.totalWeeks <= 1
+                                ? 'n_7_day_living_plan'.tr
+                                : 'n_weeks_living_plan'.trParams({
+                                    'count': '${c.totalWeeks}',
+                                  }),
                             style: bodyStyle(
                               12,
                               color: _kDeep,
@@ -465,7 +487,7 @@ class MealProgressScreen extends StatelessWidget {
                     width: 190.w,
                     height: 190.w,
                     child: CustomPaint(
-                      painter: _RingPainter(c.daysCompleted / 7),
+                      painter: _RingPainter(daysDone / totalDays),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -474,11 +496,11 @@ class MealProgressScreen extends StatelessWidget {
                               TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: '${c.daysCompleted} ',
+                                    text: '$daysDone ',
                                     style: headStyle(34),
                                   ),
                                   TextSpan(
-                                    text: '/ 7',
+                                    text: '/ $totalDays',
                                     style: headStyle(
                                       20,
                                       weight: FontWeight.w500,
@@ -550,7 +572,10 @@ class MealProgressScreen extends StatelessWidget {
                         child: Text(
                           'day_phase'.trParams({
                             'day': '$cur',
-                            'phase': phases[cur - 1],
+                            // 7 phases spread across the plan's length.
+                            'phase':
+                                phases[((cur - 1) * phases.length ~/ totalDays)
+                                    .clamp(0, phases.length - 1)],
                           }),
                           style: bodyStyle(
                             13.5,
@@ -576,7 +601,7 @@ class MealProgressScreen extends StatelessWidget {
                     tile: const Color(0xFFE8ECFB),
                     iconColor: _kDeep,
                     trailing: Text(
-                      'target_21'.tr,
+                      'target_count'.trParams({'count': '$totalMeals'}),
                       style: bodyStyle(
                         12.5,
                         color: kInk,
@@ -591,7 +616,7 @@ class MealProgressScreen extends StatelessWidget {
                         children: [
                           TextSpan(text: '$logged', style: headStyle(22)),
                           TextSpan(
-                            text: ' / 21',
+                            text: ' / $totalMeals',
                             style: headStyle(
                               15,
                               weight: FontWeight.w500,
@@ -692,7 +717,10 @@ class MealProgressScreen extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          'day_of_7'.trParams({'day': '$cur'}),
+                          'day_of_total'.trParams({
+                            'day': '$cur',
+                            'total': '$totalDays',
+                          }),
                           style: bodyStyle(
                             12.5,
                             color: AppPalette.textBody,
@@ -704,10 +732,10 @@ class MealProgressScreen extends StatelessWidget {
                       ),
                       Flexible(
                         child: Text(
-                          (7 - cur == 1
+                          (totalDays - cur == 1
                                   ? 'days_remaining_one'
                                   : 'days_remaining_many')
-                              .trParams({'count': '${7 - cur}'}),
+                              .trParams({'count': '${totalDays - cur}'}),
                           style: bodyStyle(
                             12.5,
                             color: AppPalette.textBody,

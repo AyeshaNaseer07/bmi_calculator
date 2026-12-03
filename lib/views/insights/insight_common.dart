@@ -1,12 +1,17 @@
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../core/constants/app_colors.dart';
+
+import '../../data/services/meal_image_finder.dart';
 import '../../core/constants/app_assets.dart';
 import '../widgets/app_background.dart';
 import '../widgets/custom_app_bar.dart';
 import '../../core/theme/app_palette.dart';
-import '../../controllers/app_controller.dart';
 
 Color get kInk => AppPalette.textPrimary;
 const Color kGreen = Color(0xFF09B389);
@@ -39,55 +44,6 @@ TextStyle bodyStyle(
   height: height,
 );
 
-/// White rounded card with the soft mint border/shadow used on every screen.
-class InsightCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-  final double radius;
-  final Color? color;
-  final Color? borderColor;
-  final Color? shadowColor;
-  final VoidCallback? onTap;
-
-  const InsightCard({
-    super.key,
-    required this.child,
-    this.padding,
-    this.radius = 18,
-    this.color,
-    this.borderColor,
-    this.shadowColor,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final card = Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: ShapeDecoration(
-        color: AppPalette.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        shadows: [
-          BoxShadow(
-            color: const Color(0x0A000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: child,
-    );
-    if (onTap == null) return card;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: card,
-    );
-  }
-}
-
 class AssetOrPlaceholder extends StatelessWidget {
   final String asset;
   final double? width;
@@ -96,10 +52,14 @@ class AssetOrPlaceholder extends StatelessWidget {
   final double radius;
   final bool circle;
   final IconData icon;
+  final String url;
+  final bool loading;
 
   const AssetOrPlaceholder({
     super.key,
     required this.asset,
+    this.url = '',
+    this.loading = false,
     this.width,
     this.height,
     this.fit = BoxFit.cover,
@@ -110,33 +70,143 @@ class AssetOrPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      asset,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (_, _, _) => Container(
+    final Widget image;
+    if (loading) {
+      image = _loader();
+    } else if (url.isEmpty) {
+      image = _asset();
+    } else {
+      image = _NetworkPhoto(
+        url: url,
         width: width,
         height: height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [const Color(0xFFEAF9F3), const Color(0xFFCDEFE2)],
-          ),
-        ),
-        child: Icon(
-          icon,
-          color: kGreen.withValues(alpha: 0.55),
-          size: ((width ?? height ?? 60) * 0.38).clamp(18.0, 60.0),
-        ),
-      ),
-    );
+        fit: fit,
+        loader: _loader(),
+        fallback: _asset(),
+      );
+    }
     if (circle) return ClipOval(child: image);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius.r),
       child: image,
+    );
+  }
+
+  /// The asset, or the placeholder when there is none or it fails.
+  Widget _asset() {
+    if (asset.isEmpty) return _placeholder();
+    return Image.asset(
+      asset,
+      width: width,
+      height: height,
+      fit: fit,
+      errorBuilder: (_, _, _) => _placeholder(),
+    );
+  }
+
+  Widget _placeholder() => _tile(
+    Icon(
+      icon,
+      color: kGreen.withValues(alpha: 0.55),
+      size: ((width ?? height ?? 60) * 0.38).clamp(18.0, 60.0),
+    ),
+  );
+
+  /// The iOS-style spinner, in the app's teal.
+  Widget _loader() => _tile(
+    CupertinoActivityIndicator(radius: 11.w, color: AppColors.primaryTeal),
+  );
+
+  Widget _tile(Widget child) => Container(
+    width: width,
+    height: height,
+    alignment: Alignment.center,
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFEAF9F3), Color(0xFFCDEFE2)],
+      ),
+    ),
+    child: child,
+  );
+}
+
+class _NetworkPhoto extends StatefulWidget {
+  final String url;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Widget loader;
+  final Widget fallback;
+
+  const _NetworkPhoto({
+    required this.url,
+    required this.width,
+    required this.height,
+    required this.fit,
+    required this.loader,
+    required this.fallback,
+  });
+
+  @override
+  State<_NetworkPhoto> createState() => _NetworkPhotoState();
+}
+
+class _NetworkPhotoState extends State<_NetworkPhoto> {
+  static const Duration _patience = Duration(seconds: 20);
+
+  Timer? _timer;
+  bool _gaveUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wait();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NetworkPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url) _wait();
+  }
+
+  void _wait() {
+    _timer?.cancel();
+    _gaveUp = false;
+    _timer = Timer(_patience, () => setState(() => _gaveUp = true));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_gaveUp) return widget.fallback;
+    final width = widget.width;
+    return Image.network(
+      widget.url,
+      // Wikimedia serves photos only to clients that name themselves.
+      headers: MealImageFinder.headers,
+      width: width,
+      height: widget.height,
+      fit: widget.fit,
+      // Decode at display size, not the photo's full 1024px.
+      cacheWidth: width == null
+          ? 640
+          : (width * MediaQuery.devicePixelRatioOf(context)).round(),
+      frameBuilder: (_, child, frame, sync) {
+        if (!sync && frame == null) return widget.loader;
+        _timer?.cancel();
+        return child;
+      },
+      errorBuilder: (_, _, _) {
+        _timer?.cancel();
+        return widget.fallback;
+      },
     );
   }
 }
@@ -198,10 +268,7 @@ class InsightHeader extends StatelessWidget {
               ),
             ),
             if (trailing != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: trailing!,
-              ),
+              Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
           ],
         ),
       ),
@@ -275,105 +342,6 @@ class SectionTitle extends StatelessWidget {
     padding: EdgeInsets.only(top: 6.h, bottom: 10.h),
     child: Text(text, style: headStyle(17, weight: FontWeight.w700)),
   );
-}
-
-/// Icon tile + title + subtitle (+ optional chevron) row card.
-class InfoRowCard extends StatelessWidget {
-  final IconData? icon;
-  final String? iconAsset;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-  final bool chevron;
-  final bool circleIcon;
-  final Color? tileColor;
-  final Color iconColor;
-  final Color? cardColor;
-  final Color? borderColor;
-  final Color? chevronColor;
-
-  /// Shows a gold "PRO" badge next to the title (premium-only feature).
-  final bool pro;
-
-  const InfoRowCard({
-    super.key,
-    this.icon,
-    this.iconAsset,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-    this.chevron = false,
-    this.circleIcon = false,
-    this.tileColor,
-    this.iconColor = kGreen,
-    this.cardColor,
-    this.borderColor,
-    this.chevronColor,
-    this.pro = false,
-  }) : assert(
-         icon != null || iconAsset != null,
-         'Provide either icon or iconAsset',
-       );
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
-      child: InsightCard(
-        onTap: onTap,
-        color: cardColor,
-        borderColor: borderColor,
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
-        child: Row(
-          children: [
-            Image.asset(iconAsset!, height: 44.h, fit: BoxFit.contain),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            color: AppPalette.textPrimary,
-                            fontSize: 15.sp,
-                            fontFamily: 'Inter',
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (pro)
-                        Obx(
-                          () => Get.find<AppController>().isPremium.value
-                              ? const SizedBox.shrink()
-                              : Padding(
-                                  padding: EdgeInsetsDirectional.only(
-                                    start: 6.w,
-                                  ),
-                                  child: const ProBadge(),
-                                ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(subtitle, style: bodyStyle(12, height: 1.35)),
-                ],
-              ),
-            ),
-            if (chevron)
-              Icon(
-                Icons.chevron_right_rounded,
-                color: chevronColor ?? AppPalette.textMuted,
-                size: 22.sp,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class PrecautionCard extends StatelessWidget {
@@ -577,8 +545,6 @@ class GradientActionButton extends StatelessWidget {
   final String text;
   final IconData? leading;
   final IconData? trailing;
-
-  /// Null disables the button: faded, without its shadow.
   final VoidCallback? onTap;
 
   const GradientActionButton({
@@ -598,10 +564,13 @@ class GradientActionButton extends StatelessWidget {
         height: 52.h,
         width: double.infinity,
         decoration: BoxDecoration(
+          // The app-wide CTA colours (teal → blue), faded when disabled.
           gradient: LinearGradient(
+            begin: AppColors.ctaGradient.begin,
+            end: AppColors.ctaGradient.end,
             colors: [
-              const Color(0xFF1BD19E).withValues(alpha: enabled ? 1 : 0.45),
-              const Color(0xFF0AA37D).withValues(alpha: enabled ? 1 : 0.45),
+              for (final c in AppColors.ctaGradient.colors)
+                c.withValues(alpha: enabled ? 1 : 0.45),
             ],
           ),
           borderRadius: BorderRadius.circular(28.r),
@@ -642,58 +611,12 @@ class GradientActionButton extends StatelessWidget {
   }
 }
 
-class ProBadge extends StatelessWidget {
-  const ProBadge({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFD54F), Color(0xFFFFA000)],
-        ),
-        borderRadius: BorderRadius.circular(6.r),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.workspace_premium_rounded,
-            size: 11.sp,
-            color: Colors.white,
-          ),
-          SizedBox(width: 2.w),
-          Flexible(
-            child: Text(
-              'pro_badge'.tr,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 9.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Progress / insights chart icon resembling vertical bars with an upward trend line.
 class ProgressChartIcon extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const ProgressChartIcon({
-    super.key,
-    this.size = 20,
-    this.color,
-  });
+  const ProgressChartIcon({super.key, this.size = 20, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -701,9 +624,7 @@ class ProgressChartIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size * 0.78,
-      child: CustomPaint(
-        painter: _ProgressChartIconPainter(color: c),
-      ),
+      child: CustomPaint(painter: _ProgressChartIconPainter(color: c)),
     );
   }
 }

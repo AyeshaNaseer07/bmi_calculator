@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/ai_meal_plan_model.dart';
 import '../models/bmi_record_model.dart';
 import '../models/user_profile_model.dart';
 import '../models/weight_record_model.dart';
@@ -22,6 +23,8 @@ class StorageService {
   static const String _keyWaterGlasses = 'water_glasses';
   static const String _keyWaterGlassesDay = 'water_glasses_day';
   static const String _keyEatenMeals = 'eaten_meals';
+  static const String _keyMealSetup = 'meal_setup';
+  static const String _keyAiMealPlan = 'ai_meal_plan';
   static const String _keyDoneActivities = 'done_activities';
 
   late SharedPreferences _prefs;
@@ -196,4 +199,34 @@ class StorageService {
   /// Persists the full set of completed activity keys.
   Future<void> saveDoneActivities(Set<String> keys) =>
       _prefs.setStringList(_keyDoneActivities, keys.toList());
+
+  // ── Meal plan setup answers ──
+
+  Map<String, dynamic>? getMealSetup() {
+    final raw = _prefs.getString(_keyMealSetup);
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveMealSetup(Map<String, dynamic> data) =>
+      _prefs.setString(_keyMealSetup, jsonEncode(data));
+
+  // ── AI meal plan (generated weeks) ──
+
+  AiMealPlan? getAiMealPlan() {
+    final raw = _prefs.getString(_keyAiMealPlan);
+    if (raw == null) return null;
+    try {
+      return AiMealPlan.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveAiMealPlan(AiMealPlan plan) =>
+      _prefs.setString(_keyAiMealPlan, jsonEncode(plan.toJson()));
 }

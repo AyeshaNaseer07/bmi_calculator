@@ -184,6 +184,12 @@ class RemoteConfigService extends GetxService {
 
   String get notificationFrequency => model.value.notificationFrequency;
 
+  String get geminiApiKey => model.value.geminiApiKey;
+  String get geminiModel => model.value.geminiModel;
+  List<String> get geminiModels => model.value.geminiModels;
+  int get mealPlanWeeks => model.value.mealPlanWeeks;
+  bool get isGeminiMealPlanEnabled => model.value.isGeminiMealPlanEnabled;
+
   AppLifecycleListener? _lifecycle;
 
   Future<RemoteConfigService> init() async {

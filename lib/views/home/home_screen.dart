@@ -181,11 +181,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (!hasData || latest == null) {
                           final isPremium =
                               Get.find<AppController>().isPremium.value;
+                          // Narrower side margins than the rest of the page,
+                          // so the empty card is wider (its height is the same).
+                          final side = 8.w;
                           return Padding(
                             padding: EdgeInsets.fromLTRB(
-                              18.w,
+                              side,
                               24.h,
-                              18.w,
+                              side,
                               isPremium ? 145.h : 24.h,
                             ),
                             child: Column(
@@ -199,14 +202,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: SizedBox(
                                       width:
                                           MediaQuery.of(context).size.width -
-                                          -100.w,
+                                          0 * side,
                                       child: _buildEmptyBmiCard(),
                                     ),
                                   ),
                                 ),
                                 if (!isPremium) ...[
                                   SizedBox(height: 16.h),
-                                  const _RemoveAdsCard(),
+                                  // Keeps the page's usual 18-point margin.
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                    ),
+                                    child: const _RemoveAdsCard(),
+                                  ),
                                 ],
                               ],
                             ),
@@ -418,8 +427,8 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 18.w,
             ),
             gradient: AppColors.ctaGradient,
-            borderRadius: BorderRadius.circular(32.r),
-            height: 58.h,
+            borderRadius: BorderRadius.circular(26.r),
+            height: 48.h,
             textStyle: TextStyle(
               color: Colors.white,
               fontSize: 15.sp,
@@ -907,7 +916,7 @@ class _RemoveAdsCard extends StatelessWidget {
                                     maxLines: 1,
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 16.sp,
+                                      fontSize: 19.sp,
                                       fontFamily: 'Instrument Sans',
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -925,7 +934,7 @@ class _RemoveAdsCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.82),
-                          fontSize: 10.sp,
+                          fontSize: 12.sp,
                           fontFamily: 'Instrument Sans',
                           height: 1.35,
                         ),
@@ -994,7 +1003,7 @@ class _UpgradeButton extends StatelessWidget {
                 'upgrade_to_premium'.tr,
                 style: TextStyle(
                   color: _onGold,
-                  fontSize: 14.sp,
+                  fontSize: 16.sp,
                   fontFamily: 'Inter',
                   fontWeight: FontWeight.w800,
                 ),

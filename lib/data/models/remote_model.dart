@@ -37,6 +37,11 @@ class RemoteModel {
   String? _onbPaywallScreen;
   String? _languageScreen;
   String? _onbPaywallPosition;
+  String? _weekPaywallScreen;
+  String? _geminiApiKey;
+  String? _geminiModel;
+  String? _geminiFallbackModel;
+  int? _mealPlanWeeks;
 
   // AppLovin MAX ad units; Remote Config overrides each one.
   static const String defaultWeeklyProductId = 'com.weekly.bmi.calculator.app';
@@ -47,6 +52,11 @@ class RemoteModel {
   static const String defaultPaywallCrossInterAdId = 'ff833ded57dafd9a';
   static const String defaultCalculatorInterAdId = '0a4481fa2371003a';
   static const String defaultFullScreenNativeAdId = '2854da2e9e4a2bc5';
+  // Gemini meal plan. No key means the built-in 7-day plans are shown.
+  static const String defaultGeminiModel = 'gemini-3.8-flash';
+  static const String defaultGeminiFallbackModel = 'gemini-3.5-flash-lite';
+  static const int defaultMealPlanWeeks = 12;
+
   static const String defaultLanguageNativeAdId = '18189ba9818ddf0a';
   static const String defaultOnboardingNativeAdId = '99f2f2b2c1b0ca6a';
 
@@ -181,6 +191,39 @@ class RemoteModel {
   String get onbPaywallPosition => _onbPaywallPosition ?? 'after';
   set onbPaywallPosition(String value) => _onbPaywallPosition = value;
 
+  /// Turns the meal plan paywall on or off (`week_paywall_screen`).
+  String get weekPaywallScreen => _weekPaywallScreen ?? 'on';
+  set weekPaywallScreen(String value) => _weekPaywallScreen = value;
+
+  /// Gemini Developer API key (`gemini_api_key`). Empty turns AI plans off.
+  String get geminiApiKey => (_geminiApiKey ?? '').trim();
+  set geminiApiKey(String value) => _geminiApiKey = value;
+
+  /// Gemini model id (`gemini_model`).
+  String get geminiModel {
+    final m = (_geminiModel ?? '').trim();
+    return m.isEmpty ? defaultGeminiModel : m;
+  }
+
+  set geminiModel(String value) => _geminiModel = value;
+
+  /// Backup model id (`gemini_fallback_model`).
+  String get geminiFallbackModel {
+    final m = (_geminiFallbackModel ?? '').trim();
+    return m.isEmpty ? defaultGeminiFallbackModel : m;
+  }
+
+  set geminiFallbackModel(String value) => _geminiFallbackModel = value;
+
+  List<String> get geminiModels =>
+      {geminiModel, geminiFallbackModel, defaultGeminiModel}.toList();
+
+  int get mealPlanWeeks =>
+      (_mealPlanWeeks ?? defaultMealPlanWeeks).clamp(1, 13).toInt();
+  set mealPlanWeeks(int value) => _mealPlanWeeks = value;
+
+  bool get isGeminiMealPlanEnabled => geminiApiKey.isNotEmpty;
+
   RemoteModel({
     this._firstTimeOnboarding,
     this._secondTimeOnboarding,
@@ -218,6 +261,11 @@ class RemoteModel {
     this._onbPaywallScreen,
     this._languageScreen,
     this._onbPaywallPosition,
+    this._weekPaywallScreen,
+    this._geminiApiKey,
+    this._geminiModel,
+    this._geminiFallbackModel,
+    this._mealPlanWeeks,
   });
 
   bool get isFirstTimeOnboarding => _isOn(firstTimeOnboarding);
@@ -250,6 +298,7 @@ class RemoteModel {
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
   bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
   bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
+  bool get isWeekPaywallScreenEnabled => _isOn(weekPaywallScreen);
   bool get isLanguageScreenEnabled => _isOn(languageScreen);
   bool get isPaywallBeforeOnboarding =>
       onbPaywallPosition.trim().toLowerCase() == 'before';
@@ -486,6 +535,27 @@ class RemoteModel {
           remoteConfig['onb_paywall_position'],
           'after',
         ),
+        weekPaywallScreen: _parseString(
+          remoteConfig['week_paywall_screen'],
+          'on',
+        ),
+        geminiApiKey: _parseString(
+          remoteConfig['gemini_api_key'] ?? remoteConfig['geminiApiKey'],
+          '',
+        ),
+        geminiModel: _parseString(
+          remoteConfig['gemini_model'] ?? remoteConfig['geminiModel'],
+          defaultGeminiModel,
+        ),
+        geminiFallbackModel: _parseString(
+          remoteConfig['gemini_fallback_model'] ??
+              remoteConfig['geminiFallbackModel'],
+          defaultGeminiFallbackModel,
+        ),
+        mealPlanWeeks: _parseInt(
+          remoteConfig['meal_plan_weeks'] ?? remoteConfig['mealPlanWeeks'],
+          defaultMealPlanWeeks,
+        ),
       );
     } catch (e, stackTrace) {
       if (kDebugMode || kProfileMode) {
@@ -534,6 +604,11 @@ class RemoteModel {
       onbPaywallScreen: 'on',
       languageScreen: 'on',
       onbPaywallPosition: 'after',
+      weekPaywallScreen: 'on',
+      geminiApiKey: '',
+      geminiModel: defaultGeminiModel,
+      geminiFallbackModel: defaultGeminiFallbackModel,
+      mealPlanWeeks: defaultMealPlanWeeks,
     );
   }
 
@@ -575,6 +650,11 @@ class RemoteModel {
       'onb_paywall_screen': onbPaywallScreen,
       'language_screen': languageScreen,
       'onb_paywall_position': onbPaywallPosition,
+      'week_paywall_screen': weekPaywallScreen,
+      'gemini_api_key': geminiApiKey,
+      'gemini_model': geminiModel,
+      'gemini_fallback_model': geminiFallbackModel,
+      'meal_plan_weeks': mealPlanWeeks,
     };
   }
 }

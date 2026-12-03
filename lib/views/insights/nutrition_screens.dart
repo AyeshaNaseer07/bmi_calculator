@@ -4,11 +4,13 @@ import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
+import '../../core/routes/app_routes.dart';
+import '../../data/services/remote_config_service.dart';
 import '../../core/utils/responsive.dart';
 import '../onboarding/soft_paywall_screen.dart';
+import '../meal_setup/meal_setup_flow.dart';
 import '../widgets/premium_feature_dialog.dart';
 import 'insight_common.dart';
-import 'meal_screens.dart';
 import '../../core/theme/app_palette.dart';
 
 export 'meal_screens.dart';
@@ -19,12 +21,22 @@ class EatBalancedMealsScreen extends StatelessWidget {
   static void openMealPlan() => _openMealPlan();
   static void _openMealPlan() {
     if (Get.find<AppController>().isPremium.value) {
-      Get.to(() => const DailyMealPlanScreen());
+      MealSetupFlow.openPlanOrSetup();
+      return;
+    }
+    final config = RemoteConfigService.to;
+    if (!config.current.isWeekPaywallScreenEnabled) {
+      // Off: as if it had been closed, or else the main paywall.
+      if (config.isSoftPaywallAccessEnabled) {
+        MealSetupFlow.openPlanOrSetup();
+      } else {
+        Get.toNamed(AppRoutes.paywall);
+      }
       return;
     }
     Get.to(
       () => SoftPaywallScreen(
-        onUnlocked: () => Get.to(() => const DailyMealPlanScreen()),
+        onUnlocked: MealSetupFlow.openPlanOrSetup,
         onDismissed: () {
           Future.delayed(const Duration(milliseconds: 300), () {
             PremiumFeatureDialog.show(

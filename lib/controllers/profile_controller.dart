@@ -13,6 +13,8 @@ class ProfileController extends GetxController {
   final RxnString profileImagePath = RxnString();
   final RxBool isUploading = false.obs;
 
+  bool _busy = false;
+
   @override
   void onInit() {
     super.onInit();
@@ -31,22 +33,18 @@ class ProfileController extends GetxController {
     await _storage.saveUserProfile(updated);
   }
 
-  Future<void> updateProfile(UserProfile updated) async {
-    userProfile.value = updated;
-    await _storage.saveUserProfile(updated);
-  }
-
   Future<void> pickProfileImage() async {
-    if (isUploading.value) return;
-    if (!await PhotoPermission.request()) return;
-    isUploading.value = true;
+    if (_busy) return;
+    _busy = true;
     try {
+      if (!await PhotoPermission.request()) return;
       final XFile? picked = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 85,
       );
       if (picked == null) return;
 
+      isUploading.value = true;
       await Future.wait([
         _storage.setProfileImagePath(picked.path),
         Future.delayed(const Duration(milliseconds: 900)),
@@ -55,6 +53,7 @@ class ProfileController extends GetxController {
       AnalyticsService.log(AnalyticsService.profilePhotoUpdated);
     } finally {
       isUploading.value = false;
+      _busy = false;
     }
   }
 }

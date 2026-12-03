@@ -97,6 +97,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
 
   Future<void> _subscribe() async {
     if (_loading) return;
+    AnalyticsService.logPaywallContinueClick(
+      onboarding: false,
+      legacyType: 'week',
+      plan: _plan.name,
+    );
     if (!_offer(_plan).isAvailable) {
       // The splash fetch may still be running; give it a moment, then retry.
       await _loadPrices().timeout(const Duration(seconds: 3), onTimeout: () {});
@@ -110,9 +115,22 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     _inFlow = true;
     var result = PremiumPurchaseResult.failed;
     try {
-      result = await _app.upgradeToPremium(_plan, PaywallType.week);
+      result = await _app.upgradeToPremium(
+        _plan,
+        PaywallType.week,
+      );
     } catch (e) {
       debugPrint('Subscription error: $e');
+    }
+    if (result == PremiumPurchaseResult.purchased) {
+      AnalyticsService.logPaywallPurchase(
+        onboarding: false,
+        productId: _app.remoteConfigService.getProductId(
+          _plan,
+          PaywallType.week,
+        ),
+        plan: _plan.name,
+      );
     }
     if (!mounted) return;
     setState(() => _loading = false);
@@ -153,6 +171,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
   void _close() {
     // Can't leave while a purchase or restore is in progress.
     if (_loading) return;
+    AnalyticsService.log(AnalyticsService.paywallCrossClick, {'type': 'week'});
     InterstitialAdManager.instance.show(
       InterstitialPlacement.weekPaywallCross,
       onDone: () {
