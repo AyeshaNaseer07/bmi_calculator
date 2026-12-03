@@ -114,7 +114,8 @@ class ProfileScreen extends StatelessWidget {
                         : 'start_your_health_journey_by_adding'.tr;
 
                     return CustomCard(
-                      borderRadius: 20.r,
+                      // CustomCard scales this itself.
+                      borderRadius: 20,
                       padding: EdgeInsets.all(16.w),
                       child: Row(
                         children: [
@@ -132,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
                                 children: [
                                   Container(
                                     width: 56.w,
-                                    height: 56.h,
+                                    height: 56.w,
                                     decoration: ShapeDecoration(
                                       color: const Color(0xFF33D2AB)
                                           .withValues(alpha: 0.21),
@@ -143,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                                             child: Image.file(
                                               File(imgPath),
                                               width: 56.w,
-                                              height: 56.h,
+                                              height: 56.w,
                                               fit: BoxFit.cover,
                                             ),
                                           )
@@ -176,7 +177,7 @@ class ProfileScreen extends StatelessWidget {
                                     right: 0,
                                     child: Container(
                                       width: 23.w,
-                                      height: 23.h,
+                                      height: 23.w,
                                       decoration: ShapeDecoration(
                                         color: const Color(0xFF33D2AB)
                                             .withValues(alpha: 0.8),
@@ -283,7 +284,7 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24.r),
+                            borderRadius: BorderRadius.circular(20.r),
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -304,7 +305,7 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24.r),
+                            borderRadius: BorderRadius.circular(20.r),
                             child: Stack(
                               children: [
                                 // Soft decorative glows.
@@ -336,12 +337,12 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.all(18.r),
+                                  padding: EdgeInsets.all(16.w),
                                   child: Row(
                                     children: [
                                       Container(
-                                        width: 52.w,
-                                        height: 52.w,
+                                        width: 56.w,
+                                        height: 56.w,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: Colors.white.withValues(
@@ -429,14 +430,23 @@ class ProfileScreen extends StatelessWidget {
                                               vertical: 9.h,
                                             ),
                                           ),
-                                          child: Text(
-                                            'go_premium'.tr,
-                                            style: TextStyle(
-                                              fontSize: 11.sp,
-                                              fontWeight: FontWeight.w800,
+                                          // Caps the pill so long translations
+                                          // shrink rather than crush the title.
+                                          child: ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxWidth: 96.w,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                'go_premium'.tr,
+                                                style: TextStyle(
+                                                  fontSize: 11.sp,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -452,6 +462,9 @@ class ProfileScreen extends StatelessWidget {
                   }),
 
                   SizedBox(height: 10.h),
+                  // Account List Card
+                  // Wraps its rows (they keep a natural height whether or not the
+                  // premium card is above); scrolls only if the screen is short.
                   _fillUnlessShort(
                     context,
                     Container(
@@ -463,7 +476,7 @@ class ProfileScreen extends StatelessWidget {
                             width: 0.25,
                             color: const Color(0xFF33D2AB),
                           ),
-                          borderRadius: BorderRadius.circular(14.r),
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
                         shadows: [
                           BoxShadow(
@@ -552,12 +565,15 @@ class ProfileScreen extends StatelessWidget {
         ),
         Divider(height: 1, color: AppPalette.surfaceMuted),
 
-        // Share App
-        _buildAccountRow(
-          icon: CupertinoIcons.share,
-          title: 'share_app'.tr,
-          subtitle: 'share_this_app_with_friends_family'.tr,
-          onTap: () => shareApp(context),
+        // Share App. The row's own context: on iPad the share sheet opens
+        // as a popover pointing at it.
+        Builder(
+          builder: (rowContext) => _buildAccountRow(
+            icon: CupertinoIcons.share,
+            title: 'share_app'.tr,
+            subtitle: 'share_this_app_with_friends_family'.tr,
+            onTap: () => shareApp(rowContext),
+          ),
         ),
 
         Obx(() {

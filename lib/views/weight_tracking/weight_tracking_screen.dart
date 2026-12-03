@@ -156,7 +156,7 @@ class WeightTrackingScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'kg',
+                                    'unit_kg'.tr,
                                     style: TextStyle(
                                       color: AppPalette.textPrimary,
                                       fontSize: 11.sp,
@@ -233,19 +233,23 @@ class WeightTrackingScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            SizedBox(
-                              width: 120.w,
-                              child: Text(
-                                'weight_progress'.tr,
-                                style: TextStyle(
-                                  color: AppPalette.textPrimary,
-                                  fontSize: 15.sp,
-                                  fontFamily: 'Inter',
-                                  fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  'weight_progress'.tr,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: AppPalette.textPrimary,
+                                    fontSize: 15.sp,
+                                    fontFamily: 'Inter',
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            SizedBox(width: 8.w),
                             Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -507,8 +511,6 @@ class WeightTrackingScreen extends StatelessWidget {
                                         LineChartBarData(
                                           spots: goalSpots,
                                           isCurved: false,
-                                          // Softened so it doesn't compete
-                                          // with the weight line.
                                           color: const Color(0xFFF97316)
                                               .withValues(alpha: 0.25),
                                           barWidth: 1.8.w,
@@ -523,8 +525,6 @@ class WeightTrackingScreen extends StatelessWidget {
                                                   barData,
                                                   index,
                                                 ) {
-                                                  // Only show a small label at the
-                                                  // right end of the goal line
                                                   if (index ==
                                                       goalSpots.length - 1) {
                                                     return _GoalLabelPainter(
@@ -605,10 +605,6 @@ class WeightTrackingScreen extends StatelessWidget {
         final double available = constraints.maxWidth;
         final double chartWidth = math.max(available, pointCount * minSpacing);
         final bool scrollable = chartWidth > available + 1;
-        // The plot is always drawn left to right (time runs left to right, and
-        // fl_chart isn't RTL-aware). In RTL the scroll view would otherwise
-        // start at the right edge, where the chart has no inset, clipping the
-        // first point and its label.
         final Widget sized = Directionality(
           textDirection: TextDirection.ltr,
           child: SizedBox(

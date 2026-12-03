@@ -1,6 +1,9 @@
 import 'package:bmi_calculator/core/constants/app_assets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/utils/rtl.dart';
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +18,7 @@ import '../widgets/custom_card.dart';
 import 'widgets/calendar_bottom_sheet.dart';
 import '../../core/theme/app_palette.dart';
 import '../../controllers/app_controller.dart';
+import '../widgets/cta_arrow_lottie.dart';
 
 enum HistorySortOption {
   newest('newest_first_date'),
@@ -467,7 +471,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 8.h),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (hasRecords) ...[
                     CustomCard(
@@ -923,65 +927,61 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     // Active Date Filter Chip
                     if (_selectedDate != null) ...[
                       SizedBox(height: 10.h),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 6.h,
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 6.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppPalette.surfaceMint,
+                          borderRadius: BorderRadius.circular(8.r),
+                          border: Border.all(
+                            color: AppPalette.mintBorder,
+                            width: 1.w,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.surfaceMint,
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(
-                              color: AppPalette.mintBorder,
-                              width: 1.w,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              CupertinoIcons.calendar,
+                              size: 13.sp,
+                              color: const Color(0xFF0F766E),
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                CupertinoIcons.calendar,
-                                size: 13.sp,
-                                color: const Color(0xFF0F766E),
+                            SizedBox(width: 6.w),
+                            Flexible(
+                              child: Text(
+                                'date_filter'.trParams({
+                                  'date': DateFormat('dd MMM yyyy')
+                                      .format(_selectedDate!),
+                                }),
+                                style: TextStyle(
+                                  color: const Color(0xFF0F766E),
+                                  fontSize: 12.sp,
+                                  fontFamily: 'Inter',
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              SizedBox(width: 6.w),
-                              Flexible(
-                                child: Text(
-                                  'date_filter'.trParams({
-                                    'date': DateFormat('dd MMM yyyy')
-                                        .format(_selectedDate!),
-                                  }),
-                                  style: TextStyle(
-                                    color: const Color(0xFF0F766E),
-                                    fontSize: 12.sp,
-                                    fontFamily: 'Inter',
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(width: 8.w),
+                            GestureDetector(
+                              onTap: () => setState(() => _selectedDate = null),
+                              child: Container(
+                                padding: EdgeInsets.all(2.r),
+                                decoration: BoxDecoration(
+                                  color: AppPalette.surface,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 12.sp,
+                                  color: const Color(0xFF0F766E),
                                 ),
                               ),
-                              SizedBox(width: 8.w),
-                              GestureDetector(
-                                onTap: () =>
-                                    setState(() => _selectedDate = null),
-                                child: Container(
-                                  padding: EdgeInsets.all(2.r),
-                                  decoration: BoxDecoration(
-                                    color: AppPalette.surface,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 12.sp,
-                                    color: const Color(0xFF0F766E),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -1392,7 +1392,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _buildEmptyHistorySection() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Unlock Premium Banner
         Obx(
@@ -1426,14 +1426,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
             borderRadius: BorderRadius.circular(22.r),
             child: Stack(
               children: [
-                // BMI illustration — anchored to the bottom-right corner
-                Positioned(
-                  right: -30.w,
+                // BMI illustration, anchored to the end corner (bottom-right,
+                // or bottom-left in right-to-left languages, where the text
+                // starts from the right).
+                PositionedDirectional(
+                  end: -30.w,
                   bottom: -50,
-                  child: Image.asset(
-                    AppAssets.historyIcon,
-                    width: 200.w,
-                    fit: BoxFit.contain,
+                  child: MirrorOnRtl(
+                    child: Image.asset(
+                      AppAssets.historyIcon,
+                      width: 200.w,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
                 Padding(
@@ -1492,7 +1496,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                 ),
-                                child: Center(
+                                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                                alignment: Alignment.center,
+                                // Fixed-width button: long translations
+                                // shrink to fit instead of being cut off.
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
                                   child: Text(
                                     'calculate_bmi'.tr,
                                     style: TextStyle(
@@ -1501,7 +1510,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       color: Colors.white,
                                     ),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -1611,18 +1619,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
           borderRadius: BorderRadius.circular(24.r),
           child: Stack(
             children: [
-              Positioned(
-                right: -28.w,
+              PositionedDirectional(
+                end: -28.w,
                 top: -34.h,
                 child: _buildBannerCircle(120.w, 0.10),
               ),
-              Positioned(
-                right: 56.w,
+              PositionedDirectional(
+                end: 56.w,
                 bottom: -46.h,
                 child: _buildBannerCircle(96.w, 0.07),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 18.h),
+                padding: EdgeInsets.fromLTRB(8.w, 18.h, 8.w, 18.h),
                 child: Row(
                   children: [
                     Container(
@@ -1687,7 +1695,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     SizedBox(width: 10.w),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
+                        horizontal: 6.w,
                         vertical: 9.h,
                       ),
                       decoration: BoxDecoration(
@@ -1718,10 +1726,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             ),
                           ),
                           SizedBox(width: 2.w),
-                          Icon(
-                            Icons.chevron_right_rounded,
+                          CtaArrowLottie(
+                            size: 20.w,
                             color: const Color(0xFF00946F),
-                            size: 15.sp,
                           ),
                         ],
                       ),
