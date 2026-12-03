@@ -183,7 +183,7 @@ class SetupScaffold extends StatelessWidget {
   Widget _titleLine(String text, Color color) => FittedBox(
     fit: BoxFit.scaleDown,
     alignment: AlignmentDirectional.centerStart,
-    child: Text(text, maxLines: 1, style: msTitle(28, color: color)),
+    child: Text(text, maxLines: 1, style: msTitle(26, color: color)),
   );
 
   Widget _header() {
@@ -218,9 +218,22 @@ class SetupScaffold extends StatelessWidget {
                 _titleLine(titleTop, kMsNavy),
                 if (titleBottom.isNotEmpty) _titleLine(titleBottom, kMsGreen),
                 SizedBox(height: 8.h),
-                Text(
-                  subtitle,
-                  style: msBody(12, color: kMsSubtitle, height: 1.35),
+                SizedBox(
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      subtitle,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: msBody(
+                        12,
+                        color: kMsSubtitle.withOpacity(.5),
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -516,7 +529,7 @@ class SetupChip extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: msBody(
-                      12.5,
+                      12,
                       color: selected ? kMsGreenDeep : kMsChipText,
                       weight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
@@ -920,8 +933,8 @@ class SetupNoneBanner extends StatelessWidget {
             children: [
               SvgPicture.asset(
                 MealSetupAssets.checkActive,
-                width: 38.w,
-                height: 38.w,
+                width: 32.w,
+                height: 32.w,
               ),
               SizedBox(width: 14.w),
               Expanded(
@@ -932,7 +945,7 @@ class SetupNoneBanner extends StatelessWidget {
                     Text(
                       title,
                       style: msBody(
-                        13.5,
+                        12,
                         color: kMsNavy,
                         weight: FontWeight.w600,
                         height: 1.2,
@@ -940,11 +953,7 @@ class SetupNoneBanner extends StatelessWidget {
                     ),
                     Text(
                       subtitle,
-                      style: msBody(
-                        10.5,
-                        color: kMsTextSecondary,
-                        height: 1.25,
-                      ),
+                      style: msBody(10, color: kMsTextSecondary, height: 1.25),
                     ),
                   ],
                 ),
@@ -990,7 +999,7 @@ class SetupCardTitle extends StatelessWidget {
                 TextSpan(
                   text: ' $titleSuffix',
                   style: msBody(
-                    14,
+                    12.sp,
                     color: AppPalette.textSecondary,
                     weight: FontWeight.w500,
                   ),
@@ -1006,7 +1015,7 @@ class SetupCardTitle extends StatelessWidget {
         ),
         if (subtitle != null) ...[
           SizedBox(height: 2.h),
-          Text(subtitle!, style: msBody(13, color: subtitleColor, height: 1.3)),
+          Text(subtitle!, style: msBody(10, color: subtitleColor, height: 1.3)),
         ],
       ],
     );

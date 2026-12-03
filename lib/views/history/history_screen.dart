@@ -629,40 +629,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             // Select All Checkbox & Label
-                            GestureDetector(
-                              onTap: () {
-                                final allSelected =
-                                    displayedRecords.isNotEmpty &&
-                                    displayedRecords.every(
-                                      (r) => _selectedRecordIds.contains(r.id),
-                                    );
-                                setState(() {
-                                  if (allSelected) {
-                                    _selectedRecordIds.clear();
-                                  } else {
-                                    _selectedRecordIds.addAll(
-                                      displayedRecords.map((r) => r.id),
-                                    );
-                                  }
-                                });
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 22.w,
-                                    height: 22.w,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          (displayedRecords.isNotEmpty &&
-                                              displayedRecords.every(
-                                                (r) => _selectedRecordIds
-                                                    .contains(r.id),
-                                              ))
-                                          ? const Color(0xFF09B389)
-                                          : AppPalette.surface,
-                                      borderRadius: BorderRadius.circular(6.r),
-                                      border: Border.all(
+                            Flexible(
+                              child: GestureDetector(
+                                onTap: () {
+                                  final allSelected =
+                                      displayedRecords.isNotEmpty &&
+                                      displayedRecords.every(
+                                        (r) =>
+                                            _selectedRecordIds.contains(r.id),
+                                      );
+                                  setState(() {
+                                    if (allSelected) {
+                                      _selectedRecordIds.clear();
+                                    } else {
+                                      _selectedRecordIds.addAll(
+                                        displayedRecords.map((r) => r.id),
+                                      );
+                                    }
+                                  });
+                                },
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 22.w,
+                                      height: 22.w,
+                                      decoration: BoxDecoration(
                                         color:
                                             (displayedRecords.isNotEmpty &&
                                                 displayedRecords.every(
@@ -670,63 +662,77 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                       .contains(r.id),
                                                 ))
                                             ? const Color(0xFF09B389)
-                                            : AppPalette.border,
-                                        width: 1.5.w,
-                                      ),
-                                    ),
-                                    child:
-                                        (displayedRecords.isNotEmpty &&
-                                            displayedRecords.every(
-                                              (r) => _selectedRecordIds
-                                                  .contains(r.id),
-                                            ))
-                                        ? Icon(
-                                            Icons.check,
-                                            size: 14.sp,
-                                            color: Colors.white,
-                                          )
-                                        : null,
-                                  ),
-                                  SizedBox(width: 8.w),
-                                  Flexible(
-                                    child: Text(
-                                      'select_all'.tr,
-                                      style: TextStyle(
-                                        color: AppPalette.textPrimary,
-                                        fontSize: 13.sp,
-                                        fontFamily: 'Inter',
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  if (_selectedRecordIds.isNotEmpty) ...[
-                                    SizedBox(width: 6.w),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 6.w,
-                                        vertical: 2.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF09B389),
+                                            : AppPalette.surface,
                                         borderRadius: BorderRadius.circular(
-                                          10.r,
+                                          6.r,
+                                        ),
+                                        border: Border.all(
+                                          color:
+                                              (displayedRecords.isNotEmpty &&
+                                                  displayedRecords.every(
+                                                    (r) => _selectedRecordIds
+                                                        .contains(r.id),
+                                                  ))
+                                              ? const Color(0xFF09B389)
+                                              : AppPalette.border,
+                                          width: 1.5.w,
                                         ),
                                       ),
+                                      child:
+                                          (displayedRecords.isNotEmpty &&
+                                              displayedRecords.every(
+                                                (r) => _selectedRecordIds
+                                                    .contains(r.id),
+                                              ))
+                                          ? Icon(
+                                              Icons.check,
+                                              size: 14.sp,
+                                              color: Colors.white,
+                                            )
+                                          : null,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Flexible(
                                       child: Text(
-                                        '${_selectedRecordIds.length}',
+                                        'select_all'.tr,
                                         style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10.sp,
+                                          color: AppPalette.textPrimary,
+                                          fontSize: 13.sp,
+                                          fontFamily: 'Inter',
                                           fontWeight: FontWeight.w700,
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
+                                    if (_selectedRecordIds.isNotEmpty) ...[
+                                      SizedBox(width: 6.w),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6.w,
+                                          vertical: 2.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF09B389),
+                                          borderRadius: BorderRadius.circular(
+                                            10.r,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${_selectedRecordIds.length}',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10.sp,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ),
+                            SizedBox(width: 8.w),
 
                             // Actions: Delete and Cancel
                             Row(
@@ -1426,9 +1432,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             borderRadius: BorderRadius.circular(22.r),
             child: Stack(
               children: [
-                // BMI illustration, anchored to the end corner (bottom-right,
-                // or bottom-left in right-to-left languages, where the text
-                // starts from the right).
+                // BMI illustration, anchored to the end corner (bottom-right, or bottom-left in right-to-left languages, where the text starts from the right).
                 PositionedDirectional(
                   end: -30.w,
                   bottom: -50,

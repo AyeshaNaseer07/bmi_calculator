@@ -367,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> {
               style: dashboard
                   ? TextStyle(
                       color: _navy.withValues(alpha: 0.7),
-                      fontSize: 15.sp,
+                      fontSize: 12.sp,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w500,
                     )
@@ -489,7 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _navy,
-              fontSize: _fit(20.5).sp,
+              fontSize: _fit(16).sp,
               fontFamily: 'Outfit',
               fontWeight: FontWeight.w700,
             ),
@@ -498,7 +498,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Center(
             child: BMIGaugeWidget(
               bmiValue: record.bmiValue,
-              size: _fit(150).w,
+              size: _fit(170).w,
               showLabels: true,
             ),
           ),
@@ -666,14 +666,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   : SizedBox(
                       width: _fit(22.5).w,
                       height: _fit(20.5).w,
-                      child: OverflowBox(
-                        maxWidth: _fit(39).w,
-                        maxHeight: _fit(26).w,
-                        child: Image.asset(
-                          AppAssets.crownWhite,
-                          width: _fit(39).w,
-                          height: _fit(26).w,
-                          fit: BoxFit.contain,
+                      child: Transform.translate(
+                        offset: Offset(_fit(-10).w, 0),
+                        child: OverflowBox(
+                          maxWidth: _fit(39).w,
+                          maxHeight: _fit(26).w,
+                          child: Image.asset(
+                            AppAssets.crownWhite,
+                            width: _fit(39).w,
+                            height: _fit(26).w,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ),
@@ -716,7 +719,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _navy,
-                    fontSize: _fit(17).sp,
+                    fontSize: _fit(16).sp,
                     fontFamily: 'Outfit',
                     fontWeight: FontWeight.w700,
                   ),

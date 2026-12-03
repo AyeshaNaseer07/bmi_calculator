@@ -82,8 +82,8 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
               children: [
                 SvgPicture.asset(
                   MealSetupAssets.otherDots,
-                  width: 36.w,
-                  height: 36.w,
+                  width: 32.w,
+                  height: 32.w,
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -91,7 +91,7 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
                   child: _label(
                     'ms_other_medical_condition'.tr,
                     'ms_please_specify'.tr,
-                    size: 13.5,
+                    size: 12,
                   ),
                 ),
                 SizedBox(width: 8.w),
@@ -101,6 +101,7 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
                     controller: _other,
                     hint: 'ms_type_here'.tr,
                     hintColor: kMsPlaceholder,
+                    hintSize: 12,
                     maxLength: 80,
                     onChanged: c.setOtherCondition,
                   ),
@@ -131,7 +132,7 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
   }
 
   /// Condition label (13 semibold) with optional grey sub line.
-  Widget _label(String title, String? sub, {double size = 12.5}) {
+  Widget _label(String title, String? sub, {double size = 12}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +147,7 @@ class _MedicalConditionsStepState extends State<MedicalConditionsStep> {
           ),
         ),
         if (sub != null)
-          Text(sub, style: msBody(10.5, color: kMsTextSecondary, height: 1.25)),
+          Text(sub, style: msBody(10, color: kMsTextSecondary, height: 1.25)),
       ],
     );
   }

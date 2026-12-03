@@ -248,7 +248,7 @@ class _OptionTile extends StatelessWidget {
       wordPerLine ? label.replaceAll(' ', '\n') : label,
       textAlign: TextAlign.center,
       style: msBody(
-        big ? 14 : 11.5,
+        big ? 12 : 10.5,
         color: selected ? kMsGreenDeep : kMsNavy,
         weight: big ? FontWeight.w500 : FontWeight.w600,
         height: 1.2,

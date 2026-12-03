@@ -94,7 +94,7 @@ class _FoodAllergiesStepState extends State<FoodAllergiesStep> {
                     controller: _other,
                     hint: 'ms_type_here'.tr,
                     hintColor: kMsPlaceholder,
-                    hintSize: 14,
+                    hintSize: 12,
                     radius: 20,
                     maxLength: 80,
                     onChanged: c.setOtherAllergy,
@@ -126,7 +126,7 @@ class _FoodAllergiesStepState extends State<FoodAllergiesStep> {
 
   TextStyle get _titleStyle => TextStyle(
     color: kMsNavy,
-    fontSize: 15.sp,
+    fontSize: 12.sp,
     fontFamily: 'Outfit',
     fontWeight: FontWeight.w700,
   );
@@ -185,7 +185,7 @@ class _FoodAllergiesStepState extends State<FoodAllergiesStep> {
                         if (o.sub != null)
                           Text(
                             o.sub!.tr,
-                            style: msBody(13, color: kMsSubtitle),
+                            style: msBody(10, color: kMsSubtitle),
                           ),
                       ],
                     ),

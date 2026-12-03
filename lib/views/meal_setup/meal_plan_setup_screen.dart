@@ -124,8 +124,8 @@ class _SectionCard extends StatelessWidget {
                 SizedBox(width: 8.w),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 36.w,
-                  height: 36.w,
+                  width: 32.w,
+                  height: 32.w,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: done ? kMsGreen : kMsMint,
@@ -169,8 +169,8 @@ class _SectionIcon extends StatelessWidget {
     return ExcludeSemantics(
       child: Container(
         width: w,
-        height: w * 0.9,
-        padding: EdgeInsets.symmetric(horizontal: w * 0.13, vertical: w * 0.1),
+        height: w * 0.8,
+        padding: EdgeInsets.symmetric(horizontal: w * 0.18, vertical: w * 0.14),
         decoration: BoxDecoration(
           color: _tile,
           borderRadius: BorderRadius.circular(w * 0.2),

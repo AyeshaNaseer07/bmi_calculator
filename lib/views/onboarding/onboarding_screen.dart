@@ -370,8 +370,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 subtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 14.sp,
+                  color: Colors.black.withOpacity(0.7),
+                  fontSize: 12.sp,
                   fontFamily: 'SF Pro',
                   fontWeight: FontWeight.w400,
                 ),

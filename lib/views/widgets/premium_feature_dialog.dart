@@ -29,6 +29,31 @@ class PremiumFeatureDialog extends StatelessWidget {
   }
 
   static const Color _green = Color(0xFF09B389);
+
+  /// Font size of the unlock CTA at its natural (unshrunk) size.
+  static double get _ctaBaseSize => 18.sp;
+
+  /// The size the CTA label needs so it fits on one line in [innerWidth]
+  /// (the width inside the dialog's horizontal padding).
+  static double _ctaFontSize(BuildContext context, double innerWidth) {
+    final available = innerWidth - 40.w - 22.sp - 30.w; // button padding+icons
+    final painter = TextPainter(
+      text: TextSpan(
+        text: 'unlock_premium'.tr,
+        style: TextStyle(
+          fontSize: _ctaBaseSize,
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      maxLines: 1,
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    if (painter.width <= available || painter.width == 0) return _ctaBaseSize;
+    return _ctaBaseSize * available / painter.width;
+  }
+
   static const List<Color> _gradient = [Color(0xFF1BD19E), Color(0xFF0AA37D)];
 
   @override
@@ -56,62 +81,76 @@ class PremiumFeatureDialog extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'premium_feature'.tr,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppPalette.textPrimary,
-                    fontSize: 21.sp,
-                    fontFamily: 'Instrument Sans',
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: 10.h),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppPalette.textSecondary,
-                    fontSize: 13.5.sp,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w400,
-                    height: 1.5,
-                  ),
-                ),
-                SizedBox(height: 22.h),
-                _UnlockButton(
-                  onTap: () {
-                    Get.back();
-                    onUnlock();
-                  },
-                ),
-                SizedBox(height: 4.h),
-                TextButton(
-                  onPressed: Get.back,
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppPalette.textSecondary,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 10.h,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final ctaSize = _ctaFontSize(context, constraints.maxWidth);
+                final shrunk = ctaSize < _ctaBaseSize;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'premium_feature'.tr,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppPalette.textPrimary,
+                          fontSize: 21.sp,
+                          fontFamily: 'Instrument Sans',
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    'not_now'.tr,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w600,
+                    SizedBox(height: 10.h),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppPalette.textSecondary,
+                        fontSize: 13.5.sp,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+                    SizedBox(height: 22.h),
+                    _UnlockButton(
+                      fontSize: ctaSize,
+                      onTap: () {
+                        Get.back();
+                        onUnlock();
+                      },
+                    ),
+                    SizedBox(height: 4.h),
+                    TextButton(
+                      onPressed: Get.back,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppPalette.textSecondary,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                          vertical: 10.h,
+                        ),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'not_now'.tr,
+                          style: TextStyle(
+                            // Match the CTA when it had to shrink.
+                            fontSize: shrunk ? ctaSize : 16.sp,
+                            fontFamily: 'Inter',
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           _LockBadge(size: badge),
@@ -202,8 +241,9 @@ class _LockBadgeState extends State<_LockBadge>
 
 class _UnlockButton extends StatefulWidget {
   final VoidCallback onTap;
+  final double fontSize;
 
-  const _UnlockButton({required this.onTap});
+  const _UnlockButton({required this.onTap, required this.fontSize});
 
   @override
   State<_UnlockButton> createState() => _UnlockButtonState();
@@ -215,17 +255,20 @@ class _UnlockButtonState extends State<_UnlockButton>
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(28.r);
     final label = Center(
-      child: Text(
-        'unlock_premium'.tr,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18.sp,
-          fontFamily: 'Inter',
-          fontWeight: FontWeight.w700,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          'unlock_premium'.tr,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: widget.fontSize,
+            fontFamily: 'Inter',
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          softWrap: false,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       ),
     );
 
