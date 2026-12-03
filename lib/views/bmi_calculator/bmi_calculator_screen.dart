@@ -13,12 +13,14 @@ import '../widgets/app_background.dart';
 import '../widgets/bordered_slider_thumb_shape.dart';
 import '../widgets/custom_app_bar.dart';
 import '../widgets/custom_card.dart';
+import '../widgets/animated_cta_button.dart';
 import '../widgets/custom_gradient_button.dart';
 import '../widgets/mandatory_label.dart';
 import 'dialogs/calculating_dialog.dart';
 import 'widgets/inline_value_field.dart';
 import '../widgets/number_keypad.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/constants/app_colors.dart';
 
 class BMICalculatorScreen extends StatefulWidget {
   const BMICalculatorScreen({super.key});
@@ -578,15 +580,17 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                         ),
                       ),
                       SizedBox(height: 16.h),
-                      // Calculate BMI Button
-                      CustomGradientButton(
+                      // Calculate BMI Button: animates while it can be used.
+                      AnimatedCtaButton(
                         text: 'calculate_bmi'.tr,
+                        enablePulse: controller.canCalculate,
+                        enableShimmer: controller.canCalculate,
                         leadingIcon: Image.asset(
                           AppAssets.calcilatorIcon,
                           width: 18.w,
                           height: 18.w,
                         ),
-                        solidColor: const Color(0xFF00BD8E),
+                        gradient: AppColors.ctaGradient,
                         borderRadius: BorderRadius.circular(26.r),
                         height: 48.h,
                         textStyle: TextStyle(
