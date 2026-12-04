@@ -22,7 +22,6 @@ abstract class AppAssets {
   static const String selectLanguage = '$_imagesBase/select_language.webp';
   static const String crown = '$_imagesBase/crown.webp';
   static const String preIcon = '$_imagesBase/preicon.png';
-  static const String weekPro = '$_imagesBase/week_pro.webp';
   static const String wreathLeft = '$_imagesBase/wreath_left.webp';
   static const String wreathRight = '$_imagesBase/wreath_right.webp';
   // ── Home dashboard (SVG icons from the BMI dashboard developer kit) ──
@@ -92,7 +91,6 @@ abstract class AppAssets {
   static const String ageicon = '$_imagesBase/age.webp';
   static const String gendericon = '$_imagesBase/gender.webp';
   static const String bmiHearticon = '$_imagesBase/bmi_heart.webp';
-  static const String weightTrackingicon = '$_imagesBase/weight_icon.webp';
   static const String addDataicon = '$_imagesBase/add_my_data.webp';
   static const String sedentaryIcon = '$_imagesBase/sedentary.webp';
   static const String lightActiveIcon = '$_imagesBase/light_active.webp';
