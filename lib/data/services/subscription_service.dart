@@ -75,12 +75,14 @@ class SubscriptionService {
   Future<PremiumPurchaseResult> purchase(
     String productId, {
     VoidCallback? onApprovedLater,
+    bool allowWhileSubscribed = false,
   }) async {
     if (_busy) return PremiumPurchaseResult.failed;
     _busy = true;
     try {
       // 1. Already subscribed on this Apple ID? Restore instead of buying.
-      if (await _entitlement() == _Entitlement.active) {
+      if (!allowWhileSubscribed &&
+          await _entitlement() == _Entitlement.active) {
         debugPrint('[IAP] already subscribed → restoring, no store sheet');
         await _setPremium(true);
         return PremiumPurchaseResult.alreadySubscribed;
@@ -101,7 +103,10 @@ class SubscriptionService {
       );
       if (!started) return PremiumPurchaseResult.failed;
 
-      var result = await _waitForPurchase(productId);
+      var result = await _waitForPurchase(
+        productId,
+        poll: !allowWhileSubscribed,
+      );
 
       if (result == PremiumPurchaseResult.failed &&
           await _entitlement() == _Entitlement.active) {
@@ -131,7 +136,10 @@ class SubscriptionService {
     }
   }
 
-  Future<PremiumPurchaseResult> _waitForPurchase(String productId) {
+  Future<PremiumPurchaseResult> _waitForPurchase(
+    String productId, {
+    bool poll = true,
+  }) {
     final done = Completer<PremiumPurchaseResult>();
     void finish(PremiumPurchaseResult r) {
       if (!done.isCompleted) done.complete(r);
@@ -139,7 +147,7 @@ class SubscriptionService {
 
     _buying!.future.then(finish);
 
-    if (Platform.isIOS) {
+    if (poll && Platform.isIOS) {
       unawaited(() async {
         for (var i = 0; i < 90 && !done.isCompleted; i++) {
           await Future<void>.delayed(const Duration(seconds: 2));

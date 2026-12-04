@@ -4,12 +4,8 @@ import 'package:get/get.dart';
 
 import '../../controllers/app_controller.dart';
 import '../../core/constants/app_assets.dart';
-import '../../core/routes/app_routes.dart';
-import '../../data/services/remote_config_service.dart';
 import '../../core/utils/responsive.dart';
-import '../onboarding/soft_paywall_screen.dart';
 import '../meal_setup/meal_setup_flow.dart';
-import '../widgets/premium_feature_dialog.dart';
 import 'insight_common.dart';
 import '../../core/theme/app_palette.dart';
 
@@ -19,37 +15,7 @@ class EatBalancedMealsScreen extends StatelessWidget {
   const EatBalancedMealsScreen({super.key});
 
   static void openMealPlan() => _openMealPlan();
-  static void _openMealPlan() {
-    if (Get.find<AppController>().isPremium.value) {
-      MealSetupFlow.openPlanOrSetup();
-      return;
-    }
-    final config = RemoteConfigService.to;
-    if (!config.current.isWeekPaywallScreenEnabled) {
-      // Off: as if it had been closed, or else the main paywall.
-      if (config.isSoftPaywallAccessEnabled) {
-        MealSetupFlow.openPlanOrSetup();
-      } else {
-        Get.toNamed(AppRoutes.paywall);
-      }
-      return;
-    }
-    Get.to(
-      () => SoftPaywallScreen(
-        onUnlocked: MealSetupFlow.openPlanOrSetup,
-        onDismissed: () {
-          Future.delayed(const Duration(milliseconds: 300), () {
-            PremiumFeatureDialog.show(
-              message: 'meal_plan_premium_message'.tr,
-              onUnlock: _openMealPlan,
-            );
-          });
-        },
-      ),
-      transition: Transition.downToUp,
-      curve: Curves.easeOutCubic,
-    );
-  }
+  static void _openMealPlan() => MealSetupFlow.openPlanOrSetup();
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +196,7 @@ class _HubCard extends StatelessWidget {
                                       start: 6.w,
                                     ),
                                     child: Image.asset(
-                                      AppAssets.weekPro,
+                                      AppAssets.preIcon,
                                       width: 20.w,
                                       height: 20.w,
                                     ),

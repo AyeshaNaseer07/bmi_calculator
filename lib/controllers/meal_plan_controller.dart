@@ -21,7 +21,14 @@ class MealPlanController extends GetxController {
 
   final StorageService _storage = Get.find<StorageService>();
 
+  /// Weeks one weekly / one monthly purchase unlocks.
+  static const int weeklyWeeks = 1;
+  static const int monthlyWeeks = 4;
+
   final RxSet<String> eaten = <String>{}.obs;
+
+  /// Weeks bought so far. They unlock in order: Week 1, then 2, and so on.
+  final RxInt purchasedWeeks = 0.obs;
 
   BMICategory category = BMICategory.normal;
 
@@ -70,6 +77,7 @@ class MealPlanController extends GetxController {
     super.onInit();
     final saved = _storage.getEatenMeals();
     if (saved.isNotEmpty) eaten.addAll(saved);
+    purchasedWeeks.value = _storage.getUnlockedMealWeeks();
     // Back on the 7-day plan: don't leave a day past its end selected.
     ever<AiMealPlan?>(aiPlan, (_) {
       if (selectedDay.value > totalDays) selectedDay.value = 1;
@@ -164,6 +172,20 @@ class MealPlanController extends GetxController {
   /// Answers the current AI plan is being made with (for the loading copy).
   MealPlanRequest? get planRequest => _request;
 
+  bool isWeekUnlocked(int week) => week >= 1 && week <= purchasedWeeks.value;
+
+  /// Weeks of this plan the user can open.
+  int get unlockedWeeks => purchasedWeeks.value.clamp(0, totalWeeks).toInt();
+
+  /// Days of this plan the user can open.
+  int get unlockedDays => (unlockedWeeks * 7).clamp(0, totalDays).toInt();
+
+  void unlockWeeks(int count) {
+    purchasedWeeks.value = (purchasedWeeks.value + count).clamp(0, 520).toInt();
+    _storage.setUnlockedMealWeeks(purchasedWeeks.value);
+    _ensureAhead();
+  }
+
   bool get isAiPlan => aiPlan.value != null;
   int get totalDays => aiPlan.value?.totalDays ?? MealPlanData.days;
   int get totalWeeks => aiPlan.value?.totalWeeks ?? 1;
@@ -233,7 +255,10 @@ class MealPlanController extends GetxController {
     }
     final tag = '${plan.id}_$week';
     final fix = _unsafe.contains(tag);
-    if (week < 1 || week > plan.totalWeeks || _loading.contains(tag)) {
+    if (week < 1 ||
+        week > plan.totalWeeks ||
+        !isWeekUnlocked(week) ||
+        _loading.contains(tag)) {
       return Future.value();
     }
     if (plan.hasWeek(week) && !fix) {
@@ -509,13 +534,13 @@ class MealPlanController extends GetxController {
   }
 
   int get daysCompleted =>
-      [for (int d = 1; d <= totalDays; d++) eatenOnDay(d)]
+      [for (int d = 1; d <= unlockedDays; d++) eatenOnDay(d)]
           .where((n) => n >= mealsPerDay)
           .length;
 
   int get streak {
     int s = 0;
-    for (int d = 1; d <= totalDays; d++) {
+    for (int d = 1; d <= unlockedDays; d++) {
       if (eatenOnDay(d) >= mealsPerDay) {
         s++;
       } else {
@@ -526,9 +551,9 @@ class MealPlanController extends GetxController {
   }
 
   int get currentDay {
-    for (int d = 1; d <= totalDays; d++) {
+    for (int d = 1; d <= unlockedDays; d++) {
       if (eatenOnDay(d) < mealsPerDay) return d;
     }
-    return totalDays;
+    return unlockedDays < 1 ? 1 : unlockedDays;
   }
 }

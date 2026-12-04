@@ -186,7 +186,7 @@ class MealCompletedScreen extends StatelessWidget {
                               child: Text(
                                 'day_of_total'.trParams({
                                   'day': '${meal.day}',
-                                  'total': '${c.totalDays}',
+                                  'total': '${c.unlockedDays}',
                                 }),
                                 style: bodyStyle(
                                   14,
@@ -388,7 +388,7 @@ class MealProgressScreen extends StatelessWidget {
     return InsightScaffold(
       title: 'your_progress'.tr,
       body: Obx(() {
-        final totalDays = c.totalDays;
+        final totalDays = c.unlockedDays < 1 ? 1 : c.unlockedDays;
         final totalMeals = totalDays * c.mealsPerDay;
         final pct = (c.eatenInPlan / totalMeals * 100).round();
         final cur = c.currentDay;
@@ -437,10 +437,10 @@ class MealProgressScreen extends StatelessWidget {
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            c.totalWeeks <= 1
+                            c.unlockedWeeks <= 1
                                 ? 'n_7_day_living_plan'.tr
                                 : 'n_weeks_living_plan'.trParams({
-                                    'count': '${c.totalWeeks}',
+                                    'count': '${c.unlockedWeeks}',
                                   }),
                             style: bodyStyle(
                               12,

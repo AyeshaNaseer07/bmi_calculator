@@ -979,5 +979,17 @@
   "afternoon_snack": "İkindi Ara Öğünü",
   "milestone_snack": "Harika! Ara öğününü yaptın ve öğünler arasında enerjini korudun.",
   "value_out_of_range": "@field @min ile @max arasında olmalıdır",
+<<<<<<< Updated upstream
   "warning": "Uyarı"
+=======
+  "warning": "Uyarı",
+  "of_goal": "hedefin",
+  "weight_to_go": "@weight kaldı",
+  "legend_your_weight": "Kilonuz",
+  "legend_goal": "Hedef (@weight)",
+  "goal_tag": "Hedef",
+  "week_locked_title": "@n. hafta kilitli",
+  "week_locked_message": "Günlük öğünlerini, tariflerini ve ilerlemeni görmek için bu haftanın kilidini aç.",
+  "unlock_now": "Şimdi aç"
+>>>>>>> Stashed changes
 }

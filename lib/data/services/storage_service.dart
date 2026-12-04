@@ -20,6 +20,7 @@ class StorageService {
   static const String _keyRemoteButtonText = 'rc_button_text';
   static const String _keyLastWeightEntry = 'last_weight_entry';
   static const String _keyEatenMeals = 'eaten_meals';
+  static const String _keyUnlockedMealWeeks = 'unlocked_meal_weeks';
   static const String _keyMealSetup = 'meal_setup';
   static const String _keyAiMealPlan = 'ai_meal_plan';
 
@@ -160,6 +161,11 @@ class StorageService {
   /// Persists the full set of eaten meal keys.
   Future<void> saveEatenMeals(Set<String> keys) =>
       _prefs.setStringList(_keyEatenMeals, keys.toList());
+
+  int getUnlockedMealWeeks() => _prefs.getInt(_keyUnlockedMealWeeks) ?? 0;
+
+  Future<void> setUnlockedMealWeeks(int weeks) =>
+      _prefs.setInt(_keyUnlockedMealWeeks, weeks);
 
   // ── Meal plan setup answers ──
 

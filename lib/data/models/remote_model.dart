@@ -44,7 +44,7 @@ class RemoteModel {
   int? _mealPlanWeeks;
 
   static const String defaultWeeklyProductId = 'com.weekly.bmi.calculator.app';
-  static const String defaultYearlyProductId = 'com.yearly.bmi.calculator.app';
+  static const String defaultYearlyProductId = 'com.monthly.bmi.calculator.app';
   static const String defaultAppOpenAdId = '8912e79bed7e47df';
   static const String defaultSplashInterAdId = '85b22c87e3ca84c2';
   static const String defaultPaywallCrossInterAdId = 'ff833ded57dafd9a';

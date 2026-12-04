@@ -979,5 +979,17 @@
   "afternoon_snack": "Merenda",
   "milestone_snack": "Ottimo! Hai fatto il tuo spuntino e mantenuto l’energia tra un pasto e l’altro.",
   "value_out_of_range": "@field deve essere compreso tra @min e @max",
+<<<<<<< Updated upstream
   "warning": "Attenzione"
+=======
+  "warning": "Attenzione",
+  "of_goal": "dell'obiettivo",
+  "weight_to_go": "mancano @weight",
+  "legend_your_weight": "Il tuo peso",
+  "legend_goal": "Obiettivo (@weight)",
+  "goal_tag": "Obiettivo",
+  "week_locked_title": "La settimana @n è bloccata",
+  "week_locked_message": "Sblocca questa settimana per vedere i pasti giornalieri, le ricette e i progressi.",
+  "unlock_now": "Sblocca ora"
+>>>>>>> Stashed changes
 }

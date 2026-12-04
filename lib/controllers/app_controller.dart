@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 
 import '../data/models/user_profile_model.dart';
+import 'meal_plan_controller.dart';
 import '../data/services/localization_service.dart';
 import '../data/services/remote_config_service.dart';
 import '../data/services/storage_service.dart';
@@ -78,6 +79,7 @@ class AppController extends GetxController {
     SubscriptionPlan plan,
     PaywallType paywall, {
     bool fromOnboarding = false,
+    bool forMealWeeks = false,
   }) async {
     final remoteProductId = remoteConfigService.getProductId(plan, paywall);
     final params = {
@@ -86,15 +88,26 @@ class AppController extends GetxController {
       'product': remoteProductId,
     };
     AnalyticsService.log(AnalyticsService.purchaseStart, params);
-    return subscriptionService.purchase(
+    final weeks = plan == SubscriptionPlan.yearly
+        ? MealPlanController.monthlyWeeks
+        : MealPlanController.weeklyWeeks;
+    final result = await subscriptionService.purchase(
       remoteProductId,
+      allowWhileSubscribed: forMealWeeks,
       // Ask to Buy approved later still counts as this paywall's purchase.
-      onApprovedLater: () => AnalyticsService.logPaywallPurchase(
-        onboarding: fromOnboarding,
-        productId: remoteProductId,
-        plan: plan.name,
-      ),
+      onApprovedLater: () {
+        AnalyticsService.logPaywallPurchase(
+          onboarding: fromOnboarding,
+          productId: remoteProductId,
+          plan: plan.name,
+        );
+        if (forMealWeeks) MealPlanController.to.unlockWeeks(weeks);
+      },
     );
+    if (forMealWeeks && result == PremiumPurchaseResult.purchased) {
+      MealPlanController.to.unlockWeeks(weeks);
+    }
+    return result;
   }
 
   Future<PremiumRestoreResult> restorePurchases() =>

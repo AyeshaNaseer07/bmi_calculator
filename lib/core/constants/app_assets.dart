@@ -21,6 +21,7 @@ abstract class AppAssets {
   static const String splashBg = '$_imagesBase/splash_bg.webp';
   static const String selectLanguage = '$_imagesBase/select_language.webp';
   static const String crown = '$_imagesBase/crown.webp';
+  static const String preIcon = '$_imagesBase/preicon.png';
   static const String weekPro = '$_imagesBase/week_pro.webp';
   static const String wreathLeft = '$_imagesBase/wreath_left.webp';
   static const String wreathRight = '$_imagesBase/wreath_right.webp';

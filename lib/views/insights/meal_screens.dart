@@ -9,6 +9,7 @@ import '../../controllers/meal_plan_controller.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../meal_setup/meal_setup_flow.dart';
+import '../onboarding/soft_paywall_screen.dart';
 import 'insight_common.dart';
 import 'meal_cooking_loader.dart';
 import 'meal_plan_data.dart';
@@ -92,8 +93,14 @@ class DailyMealPlanScreen extends StatelessWidget {
                             message: 'your_progress'.tr,
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
-                              onTap: () =>
-                                  Get.to(() => const StatsLoadingScreen()),
+                              onTap: () {
+                                final c = MealPlanController.to;
+                                if (c.unlockedWeeks < 1) {
+                                  _openWeekPaywall(1);
+                                } else {
+                                  Get.to(() => const StatsLoadingScreen());
+                                }
+                              },
                               child: Container(
                                 width: 36.w,
                                 height: 36.w,
@@ -369,6 +376,74 @@ class _WeekStatus extends StatelessWidget {
   }
 }
 
+/// Opens the paywall that unlocks meal plan weeks, from [week] on.
+void _openWeekPaywall(int week) {
+  Get.to(
+    () => SoftPaywallScreen(
+      mealWeekUnlock: true,
+      onUnlocked: () {
+        final c = MealPlanController.to;
+        if (c.isWeekUnlocked(week)) {
+          c.selectWeek(week);
+        } else if (c.unlockedWeeks > 0) {
+          c.selectWeek(c.unlockedWeeks);
+        }
+      },
+    ),
+    transition: Transition.downToUp,
+    curve: Curves.easeOutCubic,
+  );
+}
+
+/// Shown instead of a week's meals until that week is bought.
+class _LockedWeek extends StatelessWidget {
+  final int week;
+  const _LockedWeek({required this.week});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 14.h),
+      padding: EdgeInsets.fromLTRB(18.w, 22.h, 18.w, 18.h),
+      decoration: BoxDecoration(
+        color: AppPalette.surface,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFDDF4EC)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0x1F33D2AB),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Image.asset(AppAssets.preIcon, width: 72.w, height: 72.w),
+          SizedBox(height: 10.h),
+          Text(
+            'week_locked_title'.trParams({'n': '$week'}),
+            textAlign: TextAlign.center,
+            style: headStyle(17, weight: FontWeight.w700),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            'week_locked_message'.tr,
+            textAlign: TextAlign.center,
+            style: bodyStyle(13, color: AppPalette.textBody),
+          ),
+          SizedBox(height: 16.h),
+          GradientActionButton(
+            text: 'unlock_now'.tr,
+            onTap: () => _openWeekPaywall(week),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Horizontal "Week 1 … Week N" selector for long AI plans.
 class _WeekSelector extends StatefulWidget {
   const _WeekSelector();
@@ -397,8 +472,10 @@ class _WeekSelectorState extends State<_WeekSelector> {
     final c = MealPlanController.to;
     return Obx(() {
       final selected = c.selectedWeek;
+      c.purchasedWeeks.value;
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.only(top: 7.h),
         child: Row(
           children: [
             for (int w = 1; w <= c.totalWeeks; w++)
@@ -413,31 +490,46 @@ class _WeekSelectorState extends State<_WeekSelector> {
     final first = (week - 1) * 7 + 1;
     final done = [for (int d = first; d < first + 7; d++) c.eatenOnDay(d)]
         .every((n) => n >= c.mealsPerDay);
+    final locked = !c.isWeekUnlocked(week);
     return GestureDetector(
       key: key,
       behavior: HitTestBehavior.opaque,
-      onTap: () => c.selectWeek(week),
-      child: Container(
-        margin: EdgeInsetsDirectional.only(end: 6.w),
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
-        decoration: BoxDecoration(
-          color: selected
-              ? _kDeepFill
-              : (done ? const Color(0xFFC9F7E3) : AppPalette.surface),
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(
-            color: selected ? _kDeepFill : const Color(0xFFD5F2E8),
-            width: 1.2,
+      onTap: () {
+        c.selectWeek(week);
+        if (locked) _openWeekPaywall(week);
+      },
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            margin: EdgeInsetsDirectional.only(end: 6.w),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+            decoration: BoxDecoration(
+              color: selected
+                  ? _kDeepFill
+                  : (done ? const Color(0xFFC9F7E3) : AppPalette.surface),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: selected ? _kDeepFill : const Color(0xFFD5F2E8),
+                width: 1.2,
+              ),
+            ),
+            child: Text(
+              'week_n'.trParams({'n': '$week'}),
+              style: bodyStyle(
+                12.5,
+                color: selected ? Colors.white : _kDeep,
+                weight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-        child: Text(
-          'week_n'.trParams({'n': '$week'}),
-          style: bodyStyle(
-            12.5,
-            color: selected ? Colors.white : _kDeep,
-            weight: FontWeight.w700,
-          ),
-        ),
+          if (locked)
+            PositionedDirectional(
+              top: -7.h,
+              end: 0,
+              child: Image.asset(AppAssets.preIcon, width: 20.w, height: 20.w),
+            ),
+        ],
       ),
     );
   }
@@ -516,7 +608,9 @@ class _DayMeals extends StatelessWidget {
     final c = MealPlanController.to;
     return Obx(() {
       final day = c.selectedDay.value.clamp(1, c.totalDays).toInt();
-      return _WeekMeals(week: c.selectedWeek, meals: c.mealsFor(day));
+      final week = c.selectedWeek;
+      if (!c.isWeekUnlocked(week)) return _LockedWeek(week: week);
+      return _WeekMeals(week: week, meals: c.mealsFor(day));
     });
   }
 }
@@ -791,40 +885,53 @@ class _MealCard extends StatelessWidget {
                       SizedBox(width: 8.w),
                       Obx(() {
                         final done = MealPlanController.to.isEaten(meal.key);
-                        return GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () =>
-                              Get.to(() => MealDetailScreen(meal: meal)),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 18.w,
-                              vertical: 7.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: done ? kGreen : _kDeepFill,
-                              borderRadius: BorderRadius.circular(20.r),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0x33006B4E),
-                                  blurRadius: 6,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              'view'.tr,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14.sp,
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontWeight: FontWeight.w600,
-                                height: 1.29,
-                                letterSpacing: 0.14,
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (done) ...[
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 24.sp,
+                                color: kGreen,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              SizedBox(width: 8.w),
+                            ],
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () =>
+                                  Get.to(() => MealDetailScreen(meal: meal)),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 18.w,
+                                  vertical: 7.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _kDeepFill,
+                                  borderRadius: BorderRadius.circular(20.r),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0x33006B4E),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  'view'.tr,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.sp,
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.29,
+                                    letterSpacing: 0.14,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         );
                       }),
                     ],

@@ -26,7 +26,15 @@ class SoftPaywallScreen extends StatefulWidget {
   final VoidCallback? onUnlocked;
   final VoidCallback? onDismissed;
 
-  const SoftPaywallScreen({super.key, this.onUnlocked, this.onDismissed});
+  /// Buying here unlocks meal plan weeks, and closing never grants access.
+  final bool mealWeekUnlock;
+
+  const SoftPaywallScreen({
+    super.key,
+    this.onUnlocked,
+    this.onDismissed,
+    this.mealWeekUnlock = false,
+  });
 
   @override
   State<SoftPaywallScreen> createState() => _SoftPaywallScreenState();
@@ -59,7 +67,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       });
     }
     _premiumWatch = ever<bool>(_app.isPremium, (premium) {
-      if (premium && !_inFlow) _onPurchased();
+      if (premium && !_inFlow && !widget.mealWeekUnlock) _onPurchased();
     });
     _loadPrices();
   }
@@ -110,7 +118,11 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     _inFlow = true;
     var result = PremiumPurchaseResult.failed;
     try {
-      result = await _app.upgradeToPremium(_plan, PaywallType.week);
+      result = await _app.upgradeToPremium(
+        _plan,
+        PaywallType.week,
+        forMealWeeks: widget.mealWeekUnlock,
+      );
     } catch (e) {
       debugPrint('Subscription error: $e');
     }
@@ -166,6 +178,7 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
       InterstitialPlacement.weekPaywallCross,
       onDone: () {
         Get.back();
+        if (widget.mealWeekUnlock) return;
         if (_app.remoteConfigService.isSoftPaywallAccessEnabled) {
           widget.onUnlocked?.call();
         } else {
