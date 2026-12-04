@@ -13,7 +13,7 @@ import '../../firebase_options.dart';
 import '../../notifications/notification_service.dart';
 import '../../views/widgets/ads/app_open_ad_manager.dart';
 import '../../core/routes/launch_flow.dart';
-import '../../views/widgets/ads/applovin_sdk.dart';
+import '../../views/widgets/ads/admob_sdk.dart';
 import '../../views/widgets/ads/interstitial_ad_manager.dart';
 import '../../views/widgets/ads/native_ad_card.dart';
 import 'logger_service.dart';
@@ -29,7 +29,7 @@ class AppStartup {
   static Future<void>? _run;
   static Future<void> run() => _run ??= _start();
   static Future<void> _start() async {
-    AppLovinSdk.initialize();
+    AdMobSdk.initialize();
 
     final storageService = Get.find<StorageService>();
     final remoteConfigService = RemoteConfigService(storageService)

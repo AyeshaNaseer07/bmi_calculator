@@ -10,11 +10,10 @@ import '../../../data/models/remote_model.dart';
 import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
 import '../../../main.dart';
-import 'ad_logger.dart';
 import 'ad_shimmer.dart';
 import 'app_open_ad_manager.dart';
-import 'applovin_sdk.dart';
-import 'max_native_ad.dart';
+import 'admob_sdk.dart';
+import 'admob_native_ad.dart';
 
 const double _kDefaultNativeAdHeight = 350;
 
@@ -23,9 +22,9 @@ enum NativeAdPlacement { language, onboarding, fullScreen }
 class NativeAds {
   NativeAds._();
 
-  static final Map<NativeAdPlacement, MaxNativeAd> _ads = {
+  static final Map<NativeAdPlacement, AdMobNativeAd> _ads = {
     for (final placement in NativeAdPlacement.values)
-      placement: MaxNativeAd(switch (placement) {
+      placement: AdMobNativeAd(switch (placement) {
         NativeAdPlacement.language => 'language_native',
         NativeAdPlacement.onboarding => 'onboarding_native',
         NativeAdPlacement.fullScreen => 'full_screen_native',
@@ -34,7 +33,7 @@ class NativeAds {
 
   static bool _callbacksSet = false;
 
-  static MaxNativeAd of(NativeAdPlacement placement) => _ads[placement]!;
+  static AdMobNativeAd of(NativeAdPlacement placement) => _ads[placement]!;
 
   static RemoteModel get _config => Get.isRegistered<RemoteConfigService>()
       ? RemoteConfigService.to.current
@@ -71,7 +70,7 @@ class NativeAds {
         RemoteModel.defaultFullScreenNativeAdId,
       ),
     };
-    return id.isNotEmpty ? id : fallback;
+    return AdMobSdk.resolveId(id, fallback);
   }
 
   static Future<bool> preload(
@@ -79,16 +78,13 @@ class NativeAds {
     String? adUnitId,
   }) async {
     if (!isEnabled(placement)) return false;
-    if (!await AppLovinSdk.ready) return false;
+    if (!await AdMobSdk.ready) return false;
     _setCallbacks();
 
     final ad = of(placement);
     final id = (adUnitId != null && adUnitId.isNotEmpty)
         ? adUnitId
         : adUnitIdFor(placement);
-    if (!ad.isLoadingOrLoaded) {
-      AdLogHelper.logRequest(tag: 'NativeAd(${placement.name})', adUnitId: id);
-    }
     ad.preload(id);
     return true;
   }
@@ -99,12 +95,12 @@ class NativeAds {
   }) async {
     if (!isEnabled(placement)) return;
     final ad = of(placement);
-    if (ad.state.value == MaxNativeAdState.loaded) return;
+    if (ad.state.value == AdMobNativeAdState.loaded) return;
 
     final done = Completer<void>();
     void onState() {
       final s = ad.state.value;
-      if ((s == MaxNativeAdState.loaded || s == MaxNativeAdState.failed) &&
+      if ((s == AdMobNativeAdState.loaded || s == AdMobNativeAdState.failed) &&
           !done.isCompleted) {
         done.complete();
       }
@@ -123,10 +119,10 @@ class NativeAds {
   static void _setCallbacks() {
     if (_callbacksSet) return;
     _callbacksSet = true;
-    MaxNativeAd.onAdClicked = (_) => AppOpenAdManager.instance.skipNextResume();
-    // MAX reports revenue once per shown impression, which is our "ad shown".
-    MaxNativeAd.onRevenuePaid = (ad, networkName, revenue) {
-      AnalyticsService.logAdImpression('native', ad.adUnitId);
+    AdMobNativeAd.onAdClicked = (_) => AppOpenAdManager.instance.skipNextResume();
+    AdMobNativeAd.onImpression = (ad) =>
+        AnalyticsService.logAdImpression('native', ad.adUnitId);
+    AdMobNativeAd.onRevenuePaid = (ad, networkName, revenue) {
       logAdRevenue(
         networkName: networkName,
         revenue: revenue,
@@ -160,7 +156,7 @@ class NativeAdCard extends StatefulWidget {
 }
 
 class _NativeAdCardState extends State<NativeAdCard> {
-  late final MaxNativeAd _ad = NativeAds.of(widget.placement);
+  late final AdMobNativeAd _ad = NativeAds.of(widget.placement);
   bool _isFailed = false;
   bool _off = false;
   int _retries = 0;
@@ -184,7 +180,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
       if (!mounted) return;
       if (!started) {
         _retryOrFail();
-      } else if (_ad.state.value == MaxNativeAdState.loaded) {
+      } else if (_ad.state.value == AdMobNativeAdState.loaded) {
         _notifyAvailability(true);
       }
     });
@@ -193,13 +189,13 @@ class _NativeAdCardState extends State<NativeAdCard> {
   void _onAdStateChanged() {
     if (!mounted) return;
     switch (_ad.state.value) {
-      case MaxNativeAdState.loaded:
+      case AdMobNativeAdState.loaded:
         _notifyAvailability(true);
         setState(() {});
-      case MaxNativeAdState.failed:
+      case AdMobNativeAdState.failed:
         _retryOrFail();
-      case MaxNativeAdState.idle:
-      case MaxNativeAdState.loading:
+      case AdMobNativeAdState.idle:
+      case AdMobNativeAdState.loading:
         setState(() {});
     }
   }
@@ -251,8 +247,8 @@ class _NativeAdCardState extends State<NativeAdCard> {
     final content = SizedBox(
       width: double.infinity,
       height: effectiveHeight,
-      child: _ad.state.value == MaxNativeAdState.loaded
-          ? MaxNativeAdView(ad: _ad)
+      child: _ad.state.value == AdMobNativeAdState.loaded
+          ? AdMobNativeAdView(ad: _ad)
           : MediumNativeAdShimmer(
               height: effectiveHeight,
               backgroundColor: widget.backgroundColor,

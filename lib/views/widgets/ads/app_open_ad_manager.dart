@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:applovin_max/applovin_max.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart'
-    show AppState, AppStateEventNotifier;
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../controllers/app_controller.dart';
 import '../../../core/routes/app_routes.dart';
@@ -13,7 +11,7 @@ import '../../../data/models/remote_model.dart';
 import '../../../data/services/analytics_service.dart';
 import '../../../data/services/remote_config_service.dart';
 import '../../../main.dart';
-import 'applovin_sdk.dart';
+import 'admob_sdk.dart';
 import 'interstitial_ad_manager.dart';
 
 class AppOpenAdManager with WidgetsBindingObserver {
@@ -30,6 +28,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
   static const Duration _maxRetryDelay = Duration(seconds: 30);
   static const Set<String> _blockedRoutes = {AppRoutes.splash};
 
+  AppOpenAd? _ad;
   bool _started = false;
   bool _isLoading = false;
   bool _isShowing = false;
@@ -71,7 +70,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
   String get _adUnitId {
     if (Get.isRegistered<RemoteConfigService>()) {
       final id = RemoteConfigService.to.appOpenAdId;
-      if (id.isNotEmpty) return id;
+      return AdMobSdk.resolveId(id, RemoteModel.defaultAppOpenAdId);
     }
     return RemoteModel.defaultAppOpenAdId;
   }
@@ -79,60 +78,59 @@ class AppOpenAdManager with WidgetsBindingObserver {
   void start() {
     if (_started) return;
     _started = true;
-    AppLovinMAX.setAppOpenAdListener(
-      AppOpenAdListener(
-        onAdLoadedCallback: (_) {
-          debugPrint('[AppOpenAd] loaded$_loadTime');
-          _retryAttempt = 0;
-          _retryTimer?.cancel();
-          _finishLoad(true);
-          _showIfDue();
-        },
-        onAdLoadFailedCallback: (_, error) {
-          debugPrint(
-            '[AppOpenAd] failed to load$_loadTime: '
-            '${error.code} ${error.message}',
-          );
-          _finishLoad(false);
-          _scheduleRetry();
-        },
-        onAdDisplayedCallback: (ad) {
-          debugPrint('[AppOpenAd] displayed');
-          AnalyticsService.logAdImpression('app_open', ad.adUnitId);
-          _showTimer?.cancel();
-          _isShowing = true;
-        },
-        onAdDisplayFailedCallback: (_, error) {
-          debugPrint(
-            '[AppOpenAd] failed to show: ${error.code} ${error.message}',
-          );
-          _showTimer?.cancel();
-          _isShowing = false;
-          _lastAdClosedAt = DateTime.now();
-          // The return is still owed an ad: try once more with a fresh one.
-          if (!_showRetried) {
-            _showRetried = true;
-            _showDueUntil = DateTime.now().add(_lateShowWindow);
-          }
-          _load(fresh: true);
-        },
-        onAdClickedCallback: (_) {
-          skipNextResume();
-        },
-        onAdHiddenCallback: (_) {
-          debugPrint('[AppOpenAd] hidden, loading the next one');
-          _showTimer?.cancel();
-          _isShowing = false;
-          _lastAdClosedAt = DateTime.now();
-          _load(fresh: true);
-        },
-        onAdRevenuePaidCallback: (ad) =>
-            logMaxAdRevenue(ad, adType: 'AppOpenAd'),
-      ),
-    );
     WidgetsBinding.instance.addObserver(this);
     _listenToRealAppState();
     _load();
+  }
+
+  void _onLoaded(AppOpenAd ad) {
+    debugPrint('[AppOpenAd] loaded$_loadTime');
+    _ad?.dispose();
+    _ad = ad;
+    _retryAttempt = 0;
+    _retryTimer?.cancel();
+    _finishLoad(true);
+    _showIfDue();
+  }
+
+  void _onLoadFailed(LoadAdError error) {
+    debugPrint(
+      '[AppOpenAd] failed to load$_loadTime: ${error.code} ${error.message}',
+    );
+    _finishLoad(false);
+    _scheduleRetry();
+  }
+
+  void _onDisplayed() {
+    debugPrint('[AppOpenAd] displayed');
+    AnalyticsService.logAdImpression('app_open', _adUnitId);
+    _showTimer?.cancel();
+    _isShowing = true;
+  }
+
+  void _onDisplayFailed(AppOpenAd ad, AdError error) {
+    debugPrint('[AppOpenAd] failed to show: ${error.code} ${error.message}');
+    ad.dispose();
+    if (_ad == ad) _ad = null;
+    _showTimer?.cancel();
+    _isShowing = false;
+    _lastAdClosedAt = DateTime.now();
+    // The return is still owed an ad: try once more with a fresh one.
+    if (!_showRetried) {
+      _showRetried = true;
+      _showDueUntil = DateTime.now().add(_lateShowWindow);
+    }
+    _load(fresh: true);
+  }
+
+  void _onHidden(AppOpenAd ad) {
+    debugPrint('[AppOpenAd] hidden, loading the next one');
+    ad.dispose();
+    if (_ad == ad) _ad = null;
+    _showTimer?.cancel();
+    _isShowing = false;
+    _lastAdClosedAt = DateTime.now();
+    _load(fresh: true);
   }
 
   void noteFullScreenAdClosed() => _lastAdClosedAt = DateTime.now();
@@ -280,7 +278,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
     _showDueUntil = null;
     debugPrint('[AppOpenAd] showing');
     _isShowing = true;
-    // Never stay "showing" forever if MAX reports neither displayed nor failed.
+    // Never stay "showing" forever if AdMob reports neither displayed nor failed.
     _showTimer?.cancel();
     _showTimer = Timer(_showTimeout, () {
       if (!_isShowing) return;
@@ -288,7 +286,26 @@ class AppOpenAdManager with WidgetsBindingObserver {
       _isShowing = false;
       _load(fresh: true);
     });
-    AppLovinMAX.showAppOpenAd(_adUnitId);
+    final ad = _ad;
+    if (ad == null) {
+      _isShowing = false;
+      _load(fresh: true);
+      return;
+    }
+    ad.onPaidEvent = (ad, valueMicros, precision, currencyCode) => logAdRevenue(
+      networkName: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
+          'AdMob',
+      revenue: valueMicros / 1000000,
+      adUnitId: _adUnitId,
+      adType: 'AppOpenAd',
+    );
+    ad.fullScreenContentCallback = FullScreenContentCallback<AppOpenAd>(
+      onAdShowedFullScreenContent: (_) => _onDisplayed(),
+      onAdFailedToShowFullScreenContent: _onDisplayFailed,
+      onAdClicked: (_) => skipNextResume(),
+      onAdDismissedFullScreenContent: _onHidden,
+    );
+    ad.show();
   }
 
   /// Whether an ad may appear right now; logs the reason when not.
@@ -307,14 +324,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
     return reason == null;
   }
 
-  Future<bool> _isReady() async {
-    try {
-      return await AppLovinMAX.isAppOpenAdReady(_adUnitId) == true;
-    } catch (e) {
-      debugPrint('[AppOpenAd] ready check error: $e');
-      return false;
-    }
-  }
+  Future<bool> _isReady() async => _ad != null;
 
   void _scheduleRetry() {
     _retryTimer?.cancel();
@@ -347,13 +357,20 @@ class AppOpenAdManager with WidgetsBindingObserver {
     });
     debugPrint('[AppOpenAd] loading${fresh ? ' (fresh)' : ''}');
     try {
-      if (!await AppLovinSdk.ready) throw StateError('SDK not ready');
+      if (!await AdMobSdk.ready) throw StateError('SDK not ready');
       if (!fresh && await _isReady()) {
         _finishLoad(true);
         _showIfDue();
         return;
       }
-      AppLovinMAX.loadAppOpenAd(_adUnitId);
+      await AppOpenAd.load(
+        adUnitId: _adUnitId,
+        request: const AdRequest(),
+        adLoadCallback: AppOpenAdLoadCallback(
+          onAdLoaded: _onLoaded,
+          onAdFailedToLoad: _onLoadFailed,
+        ),
+      );
     } catch (e) {
       debugPrint('[AppOpenAd] load error: $e');
       _finishLoad(false);

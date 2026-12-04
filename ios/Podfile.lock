@@ -1,122 +1,4 @@
 PODS:
-  - Ads-Global (8.4.0.9):
-    - Ads-Global/BUAdSDK (= 8.4.0.9)
-  - Ads-Global/BUAdSDK (8.4.0.9):
-    - Ads-Global/PangleSDK
-    - Ads-Global/TikTokBusinessSDK
-  - Ads-Global/PangleSDK (8.4.0.9)
-  - Ads-Global/TikTokBusinessSDK (8.4.0.9)
-  - applovin_max (4.6.4):
-    - AppLovinSDK (= 13.6.3)
-    - Flutter
-  - AppLovinMediationBigoAdsAdapter (6.2.0.0):
-    - AppLovinSDK (>= 12.4.1)
-    - BigoADS (= 6.2.0)
-  - AppLovinMediationByteDanceAdapter (8.4.0.9.0):
-    - Ads-Global (= 8.4.0.9)
-    - AppLovinSDK (>= 13.0.0)
-  - AppLovinMediationChartboostAdapter (9.14.2.0):
-    - AppLovinSDK (>= 13.0.0)
-    - ChartboostSDK (= 9.14.2)
-  - AppLovinMediationFacebookAdapter (6.22.1.0):
-    - AppLovinSDK (>= 13.0.0)
-    - FBAudienceNetwork (= 6.22.1)
-  - AppLovinMediationFyberAdapter (8.5.2.0):
-    - AppLovinSDK (>= 13.0.0)
-    - Fyber_Marketplace_SDK (= 8.5.2)
-  - AppLovinMediationGoogleAdapter (13.13.0.0):
-    - AppLovinSDK (>= 13.0.0)
-    - Google-Mobile-Ads-SDK (= 13.13.0)
-  - AppLovinMediationInMobiAdapter (11.5.0.0):
-    - AppLovinSDK (>= 13.0.0)
-    - InMobiSDK (= 11.5.0)
-  - AppLovinMediationMintegralAdapter (8.1.9.0.0):
-    - AppLovinSDK (>= 13.0.0)
-    - MintegralAdSDK (= 8.1.9)
-    - MintegralAdSDK/BidSplashAd (= 8.1.9)
-  - AppLovinMediationUnityAdsAdapter (4.22.0.0):
-    - AppLovinSDK (>= 13.0.0)
-    - UnityAds (= 4.22.0)
-  - AppLovinMediationVungleAdapter (7.8.0.0):
-    - AppLovinSDK (>= 13.0.0)
-    - VungleAds (= 7.8.0)
-  - AppLovinMediationYandexAdapter (8.7.1.0):
-    - AppLovinSDK (>= 11.4.0)
-    - YandexMobileAds (= 8.7.1)
-  - AppLovinSDK (13.6.3)
-  - AppMetricaAdSupport (7.0.0):
-    - AppMetricaCore (= 7.0.0)
-    - AppMetricaCoreExtension (= 7.0.0)
-  - AppMetricaCore (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaEncodingUtils (= 7.0.0)
-    - AppMetricaFMDB (= 7.0.0)
-    - AppMetricaHostState (= 7.0.0)
-    - AppMetricaIdentifiers (= 7.0.0)
-    - AppMetricaKeychain (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-    - AppMetricaNetwork (= 7.0.0)
-    - AppMetricaPlatform (= 7.0.0)
-    - AppMetricaProtobuf (= 7.0.0)
-    - AppMetricaProtobufUtils (= 7.0.0)
-    - AppMetricaStorageUtils (= 7.0.0)
-    - AppMetricaSynchronization (= 7.0.0)
-  - AppMetricaCoreExtension (7.0.0):
-    - AppMetricaCore (= 7.0.0)
-    - AppMetricaStorageUtils (= 7.0.0)
-  - AppMetricaCoreUtils (7.0.0):
-    - AppMetricaLog (= 7.0.0)
-  - AppMetricaCrashes (7.0.0):
-    - AppMetricaCore (= 7.0.0)
-    - AppMetricaCoreExtension (= 7.0.0)
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaEncodingUtils (= 7.0.0)
-    - AppMetricaHostState (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-    - AppMetricaPlatform (= 7.0.0)
-    - AppMetricaProtobuf (= 7.0.0)
-    - AppMetricaProtobufUtils (= 7.0.0)
-    - AppMetricaStorageUtils (= 7.0.0)
-    - KSCrash/Recording (< 2.6.0, >= 2.5.1)
-  - AppMetricaEncodingUtils (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-    - AppMetricaPlatform (= 7.0.0)
-  - AppMetricaFMDB (7.0.0)
-  - AppMetricaHostState (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-  - AppMetricaIdentifiers (7.0.0):
-    - AppMetricaKeychain (= 7.0.0)
-    - AppMetricaLogSwift (= 7.0.0)
-    - AppMetricaPlatform (= 7.0.0)
-    - AppMetricaStorageUtils (= 7.0.0)
-    - AppMetricaSynchronization (= 7.0.0)
-  - AppMetricaKeychain (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-    - AppMetricaStorageUtils (= 7.0.0)
-  - AppMetricaLibraryAdapter (7.0.0):
-    - AppMetricaCore (= 7.0.0)
-    - AppMetricaCoreExtension (= 7.0.0)
-  - AppMetricaLog (7.0.0)
-  - AppMetricaLogSwift (7.0.0):
-    - AppMetricaLog (= 7.0.0)
-  - AppMetricaNetwork (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-    - AppMetricaPlatform (= 7.0.0)
-  - AppMetricaPlatform (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-  - AppMetricaProtobuf (7.0.0)
-  - AppMetricaProtobufUtils (7.0.0):
-    - AppMetricaProtobuf (= 7.0.0)
-  - AppMetricaStorageUtils (7.0.0):
-    - AppMetricaCoreUtils (= 7.0.0)
-    - AppMetricaLog (= 7.0.0)
-  - AppMetricaSynchronization (7.0.0):
-    - AppMetricaLogSwift (= 7.0.0)
   - appsflyer_sdk (6.17.7):
     - appsflyer_sdk/Core (= 6.17.7)
     - appsflyer_sdk/PurchaseConnector (= 6.17.7)
@@ -129,9 +11,6 @@ PODS:
   - AppsFlyerFramework (6.17.7):
     - AppsFlyerFramework/Main (= 6.17.7)
   - AppsFlyerFramework/Main (6.17.7)
-  - BigoADS (6.2.0)
-  - ChartboostSDK (9.14.2)
-  - FBAudienceNetwork (6.22.1)
   - Firebase/CoreOnly (12.19.0):
     - FirebaseCore (~> 12.19.0)
   - Firebase/Crashlytics (12.19.0):
@@ -237,7 +116,6 @@ PODS:
     - Flutter
   - flutter_timezone (0.0.1):
     - Flutter
-  - Fyber_Marketplace_SDK (8.5.2)
   - Google-Mobile-Ads-SDK (13.13.0):
     - GoogleUserMessagingPlatform (>= 1.1)
   - google_mobile_ads (9.1.0):
@@ -307,52 +185,6 @@ PODS:
   - in_app_purchase_storekit (0.0.1):
     - Flutter
     - FlutterMacOS
-  - InMobiSDK (11.5.0)
-  - KSCrash/Core (2.5.1)
-  - KSCrash/Recording (2.5.1):
-    - KSCrash/RecordingCore
-  - KSCrash/RecordingCore (2.5.1):
-    - KSCrash/Core
-  - MintegralAdSDK (8.1.9):
-    - MintegralAdSDK/BannerAd (= 8.1.9)
-    - MintegralAdSDK/BidBannerAd (= 8.1.9)
-    - MintegralAdSDK/BidInterstitialVideoAd (= 8.1.9)
-    - MintegralAdSDK/BidNativeAd (= 8.1.9)
-    - MintegralAdSDK/BidNewInterstitialAd (= 8.1.9)
-    - MintegralAdSDK/BidRewardVideoAd (= 8.1.9)
-    - MintegralAdSDK/InterstitialVideoAd (= 8.1.9)
-    - MintegralAdSDK/NativeAd (= 8.1.9)
-    - MintegralAdSDK/NewInterstitialAd (= 8.1.9)
-    - MintegralAdSDK/RewardVideoAd (= 8.1.9)
-  - MintegralAdSDK/BannerAd (8.1.9):
-    - MintegralAdSDK/NativeAd
-  - MintegralAdSDK/BidBannerAd (8.1.9):
-    - MintegralAdSDK/BannerAd
-    - MintegralAdSDK/BidNativeAd
-  - MintegralAdSDK/BidInterstitialVideoAd (8.1.9):
-    - MintegralAdSDK/BidNativeAd
-    - MintegralAdSDK/InterstitialVideoAd
-  - MintegralAdSDK/BidNativeAd (8.1.9):
-    - MintegralAdSDK/NativeAd
-  - MintegralAdSDK/BidNewInterstitialAd (8.1.9):
-    - MintegralAdSDK/BidNativeAd
-    - MintegralAdSDK/NewInterstitialAd
-  - MintegralAdSDK/BidRewardVideoAd (8.1.9):
-    - MintegralAdSDK/BidNativeAd
-    - MintegralAdSDK/RewardVideoAd
-  - MintegralAdSDK/BidSplashAd (8.1.9):
-    - MintegralAdSDK/BidNativeAd
-    - MintegralAdSDK/SplashAd
-  - MintegralAdSDK/InterstitialVideoAd (8.1.9):
-    - MintegralAdSDK/NativeAd
-  - MintegralAdSDK/NativeAd (8.1.9)
-  - MintegralAdSDK/NewInterstitialAd (8.1.9):
-    - MintegralAdSDK/InterstitialVideoAd
-    - MintegralAdSDK/NativeAd
-  - MintegralAdSDK/RewardVideoAd (8.1.9):
-    - MintegralAdSDK/NativeAd
-  - MintegralAdSDK/SplashAd (8.1.9):
-    - MintegralAdSDK/NativeAd
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
     - nanopb/encode (= 3.30910.0)
@@ -372,34 +204,13 @@ PODS:
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
-  - UnityAds (4.22.0):
-    - UnityCoherenceLib (~> 0.3.0)
-  - UnityCoherenceLib (0.3.1)
   - url_launcher_ios (0.0.1):
     - Flutter
-  - VungleAds (7.8.0)
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
-  - YandexMobileAds (8.7.1):
-    - AppMetricaAdSupport (>= 7.0.0, ~> 7.0)
-    - AppMetricaCore (>= 7.0.0, ~> 7.0)
-    - AppMetricaCrashes (>= 7.0.0, ~> 7.0)
-    - AppMetricaLibraryAdapter (>= 7.0.0, ~> 7.0)
 
 DEPENDENCIES:
-  - applovin_max (from `.symlinks/plugins/applovin_max/ios`)
-  - AppLovinMediationBigoAdsAdapter
-  - AppLovinMediationByteDanceAdapter
-  - AppLovinMediationChartboostAdapter
-  - AppLovinMediationFacebookAdapter
-  - AppLovinMediationFyberAdapter
-  - AppLovinMediationGoogleAdapter
-  - AppLovinMediationInMobiAdapter
-  - AppLovinMediationMintegralAdapter
-  - AppLovinMediationUnityAdsAdapter
-  - AppLovinMediationVungleAdapter
-  - AppLovinMediationYandexAdapter
   - appsflyer_sdk (from `.symlinks/plugins/appsflyer_sdk/ios`)
   - firebase_analytics (from `.symlinks/plugins/firebase_analytics/ios`)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
@@ -421,42 +232,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - Ads-Global
-    - AppLovinMediationBigoAdsAdapter
-    - AppLovinMediationByteDanceAdapter
-    - AppLovinMediationChartboostAdapter
-    - AppLovinMediationFacebookAdapter
-    - AppLovinMediationFyberAdapter
-    - AppLovinMediationGoogleAdapter
-    - AppLovinMediationInMobiAdapter
-    - AppLovinMediationMintegralAdapter
-    - AppLovinMediationUnityAdsAdapter
-    - AppLovinMediationVungleAdapter
-    - AppLovinMediationYandexAdapter
-    - AppLovinSDK
-    - AppMetricaAdSupport
-    - AppMetricaCore
-    - AppMetricaCoreExtension
-    - AppMetricaCoreUtils
-    - AppMetricaCrashes
-    - AppMetricaEncodingUtils
-    - AppMetricaFMDB
-    - AppMetricaHostState
-    - AppMetricaIdentifiers
-    - AppMetricaKeychain
-    - AppMetricaLibraryAdapter
-    - AppMetricaLog
-    - AppMetricaLogSwift
-    - AppMetricaNetwork
-    - AppMetricaPlatform
-    - AppMetricaProtobuf
-    - AppMetricaProtobufUtils
-    - AppMetricaStorageUtils
-    - AppMetricaSynchronization
     - AppsFlyerFramework
-    - BigoADS
-    - ChartboostSDK
-    - FBAudienceNetwork
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -470,28 +246,18 @@ SPEC REPOS:
     - FirebaseRemoteConfigInterop
     - FirebaseSessions
     - FirebaseSharedSwift
-    - Fyber_Marketplace_SDK
     - Google-Mobile-Ads-SDK
     - GoogleAdsOnDeviceConversion
     - GoogleAppMeasurement
     - GoogleDataTransport
     - GoogleUserMessagingPlatform
     - GoogleUtilities
-    - InMobiSDK
-    - KSCrash
-    - MintegralAdSDK
     - nanopb
     - PromisesObjC
     - PromisesSwift
     - PurchaseConnector
-    - UnityAds
-    - UnityCoherenceLib
-    - VungleAds
-    - YandexMobileAds
 
 EXTERNAL SOURCES:
-  applovin_max:
-    :path: ".symlinks/plugins/applovin_max/ios"
   appsflyer_sdk:
     :path: ".symlinks/plugins/appsflyer_sdk/ios"
   firebase_analytics:
@@ -528,44 +294,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
-  Ads-Global: 9ac1c6c8caa37246e7b0eb53f4c96de524e9b66a
-  applovin_max: 90f1b944d5772b882ff8714d2c312901209c1289
-  AppLovinMediationBigoAdsAdapter: bb5582273d24ea4150466981e83eceb5053e29f3
-  AppLovinMediationByteDanceAdapter: 3d13d48d8f7b362a5069b08ba1be86011ba2af4b
-  AppLovinMediationChartboostAdapter: 15f0f4eae43e4d19ce6564994ea31d31fcb4997c
-  AppLovinMediationFacebookAdapter: e15f7a64281dbe0d4180d4d847ec9f0c5e8cf23f
-  AppLovinMediationFyberAdapter: 6b8a9e29a7fcd6d0c3285d7b45f71292be18115c
-  AppLovinMediationGoogleAdapter: 4be5943c3bc4d6d714adb47d56ee3ccee63fc143
-  AppLovinMediationInMobiAdapter: c04726d52afa485c4cf93e628ef69b8d4cb42d38
-  AppLovinMediationMintegralAdapter: 09fa27abe1ab1e27442deab025be7cb6f096afb1
-  AppLovinMediationUnityAdsAdapter: 3fdba994e18ec1d1c70059ed6f186daf10fa5b94
-  AppLovinMediationVungleAdapter: e1845324e8bcc20594b1f667238deb9af7d8d313
-  AppLovinMediationYandexAdapter: 2d7b1bd4710f8dc639e6ed88b2e33d1ae2be77c9
-  AppLovinSDK: f3da9503e8193d8c4badc1a9965d73a0779812fa
-  AppMetricaAdSupport: 6e3b2164c2f1c8a3965bc2c3d2f7f79bf81f175b
-  AppMetricaCore: 524d08d9489fc2499787374f6e3ec63e55523d21
-  AppMetricaCoreExtension: c17f06d7eed06302bf92655b9334f3abd4952284
-  AppMetricaCoreUtils: 0b03da99330a5d1d7e8a4e81afe898b7389194c0
-  AppMetricaCrashes: 91143eb2f9646a58cdd2cc668ec8203d8a2786af
-  AppMetricaEncodingUtils: cdc88fc38fa223e70a71c2f41b6afc88108f73a7
-  AppMetricaFMDB: a5601ef8c23cacf6e268856e9ac1af4c702dced2
-  AppMetricaHostState: ce8162c97b5c6bad0bf5afe67cbb3b76cd509674
-  AppMetricaIdentifiers: 6c0a86d1225735e04fcaf9345e13e814f6a06c64
-  AppMetricaKeychain: cfd1faad04facb21968519b39697eebf4c63c209
-  AppMetricaLibraryAdapter: 006f021558ce581abf0cee4ce37c2d53919568e9
-  AppMetricaLog: e8e4a743daeeba031a0fdceacf182d1e32bf8615
-  AppMetricaLogSwift: fc19c2c821fd30599d7d92f000888403afa8d66f
-  AppMetricaNetwork: 9d0dee02681ed4d6eb76cb3ea377d9d9505e200b
-  AppMetricaPlatform: 65588698743d33a67423aa42dce282c830bcce29
-  AppMetricaProtobuf: d3187343d83725b32758bd01737b45adf682073e
-  AppMetricaProtobufUtils: 9d95d81190305b30169fedffbf7de98e2e7fd4d7
-  AppMetricaStorageUtils: cf8f48ef61394dddf95e0e2aa72b25bbefae0783
-  AppMetricaSynchronization: 7fa87dddca6c0077c32039461b3a9d019cb4fdb6
   appsflyer_sdk: 09fed05fe9c4beac4954191f13d9b4185fb89fc3
   AppsFlyerFramework: ae7caf1688348f2d7a742037bd4fc6966d39d362
-  BigoADS: d2d5da07d0793c0d818956d7155efec40cf69576
-  ChartboostSDK: a0a62eeaf756b7315ed53608eb21dcb41c6dcd36
-  FBAudienceNetwork: 983cf7f3fcb37c3cf22125fe7ed74adf61c5ecce
   Firebase: 7ca191e43724142f79fae653547b3382c45413cc
   firebase_analytics: 99133ddb6f6cf89c0b49cafae131070607abbfa5
   firebase_core: 55de508663ceda7d1dc369a32b327a5655019ae2
@@ -587,7 +317,6 @@ SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_local_notifications: 643a3eda1ce1c0599413ca31672536d423dee214
   flutter_timezone: 7c838e17ffd4645d261e87037e5bebf6d38fe544
-  Fyber_Marketplace_SDK: 0c0bd76419751aa4b2d88bcebff7ec6dd34773eb
   Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
   google_mobile_ads: 6b1c16497394528f4a59e76e2fc947cb32b101e2
   GoogleAdsOnDeviceConversion: 41f168313b305040f4af27093d3c0af5ba46a9a3
@@ -597,9 +326,6 @@ SPEC CHECKSUMS:
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
   image_picker_ios: e0ece4aa2a75771a7de3fa735d26d90817041326
   in_app_purchase_storekit: 22cca7d08eebca9babdf4d07d0baccb73325d3c8
-  InMobiSDK: ee7350ea87b96ace338bf4443a0fcb8f9b7b0af3
-  KSCrash: 8c4464fd5da7de520f2ce4a00fdf63f169a80f18
-  MintegralAdSDK: 78ae00f514e672ae47a42bd4c40779cc0db1a4f5
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   permission_handler_apple: 92d754bbaa7361d436db2d6c3c1c2a0fdcec462e
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
@@ -607,13 +333,9 @@ SPEC CHECKSUMS:
   PurchaseConnector: a5314b19fe4eb10401229a0be420f81412f600b6
   share_plus: 50da8cb520a8f0f65671c6c6a99b3617ed10a58a
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
-  UnityAds: 6fcd95d75bfc73806829055e970809f98c1b0758
-  UnityCoherenceLib: 50b24a9d9dc2f985e9b370f46a2b9bbaa607a157
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
-  VungleAds: ae45e67efc4930498b5ce0f6bd635a33fb5ff397
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
-  YandexMobileAds: c181b8634e355faaa22e494710e5b74326fc514c
 
-PODFILE CHECKSUM: 285e7e9f5c2d671ae85f6dc8ab6520e7b2fddd08
+PODFILE CHECKSUM: 5e7812dde9d4d99c3de55b75310aee6d4ade9a2e
 
 COCOAPODS: 1.17.0

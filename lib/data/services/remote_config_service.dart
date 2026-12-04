@@ -38,19 +38,17 @@ class RemoteConfigService extends GetxService {
     }.trim().toLowerCase();
 
     final weeklyId = getProductId(
+      SubscriptionPlan.weekly,
+      type,
+    ).trim().toLowerCase();
+    final monthlyId = getProductId(
       SubscriptionPlan.monthly,
       type,
     ).trim().toLowerCase();
-    final yearlyId = getProductId(
-      SubscriptionPlan.yearly,
-      type,
-    ).trim().toLowerCase();
 
-    if (value.isNotEmpty && value == weeklyId) return SubscriptionPlan.monthly;
-    if (value.isNotEmpty && value == yearlyId) return SubscriptionPlan.yearly;
-    return value == 'weekly' || value == 'monthly'
-        ? SubscriptionPlan.monthly
-        : SubscriptionPlan.yearly;
+    if (value.isNotEmpty && value == weeklyId) return SubscriptionPlan.weekly;
+    if (value.isNotEmpty && value == monthlyId) return SubscriptionPlan.monthly;
+    return value == 'weekly' ? SubscriptionPlan.weekly : SubscriptionPlan.monthly;
   }
 
   int crossDelaySeconds(PaywallType type) => switch (type) {
@@ -63,14 +61,6 @@ class RemoteConfigService extends GetxService {
       return model.value.isSoftPaywallAccessEnabled;
     } catch (_) {
       return true;
-    }
-  }
-
-  bool get isAdsDebuggerEnabled {
-    try {
-      return model.value.isAdsDebuggerEnabled;
-    } catch (_) {
-      return false;
     }
   }
 
@@ -219,7 +209,7 @@ class RemoteConfigService extends GetxService {
     }
     debugPrint('[RemoteConfig] no activated values yet; using cached/defaults');
     if (model.value.onbPaywallWeeklyProductId.isEmpty ||
-        model.value.onbPaywallYearlyProductId.isEmpty) {
+        model.value.onbPaywallMonthlyProductId.isEmpty) {
       final defaults = RemoteModel.defaults();
       model.value = defaults;
       remoteModel = defaults;
@@ -240,7 +230,6 @@ class RemoteConfigService extends GetxService {
       'onb_paywall_default_plan=${m.onbPaywallDefaultPlan}, '
       'week_paywall_default_plan=${m.weekPaywallDefaultPlan}, '
       'soft_paywall_access=${m.softPaywallAccess}, '
-      'show_ads_debugger=${m.showAdsDebugger}, '
       'first_time_splash_inter_ad=${m.firstTimeSplashInterAd}, '
       'second_time_splash_inter_ad=${m.secondTimeSplashInterAd}, '
       'onb_paywall_enable=${m.onbPaywallEnable}, '
@@ -275,10 +264,10 @@ class RemoteConfigService extends GetxService {
     final weekly = type == PaywallType.onboarding
         ? m.onbPaywallWeeklyProductId
         : m.weekPaywallWeeklyProductId;
-    final yearly = type == PaywallType.onboarding
-        ? m.onbPaywallYearlyProductId
-        : m.weekPaywallYearlyProductId;
-    return plan == SubscriptionPlan.yearly ? yearly : weekly;
+    final monthly = type == PaywallType.onboarding
+        ? m.onbPaywallMonthlyProductId
+        : m.weekPaywallMonthlyProductId;
+    return plan == SubscriptionPlan.monthly ? monthly : weekly;
   }
 }
 

@@ -9,7 +9,7 @@ import '../../data/models/remote_model.dart';
 import '../../data/services/analytics_service.dart';
 import '../../data/services/remote_config_service.dart';
 import '../widgets/ads/full_screen_native_ad_page.dart';
-import '../widgets/ads/max_native_ad.dart';
+import '../widgets/ads/admob_native_ad.dart';
 import '../widgets/ads/native_ad_card.dart';
 import '../widgets/app_background.dart';
 import '../widgets/animated_cta_button.dart';
@@ -74,7 +74,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_currentIndex == 0 && _includeAdPage) {
       final state = NativeAds.of(NativeAdPlacement.fullScreen).state.value;
       final hasAd =
-          state == MaxNativeAdState.loaded || state == MaxNativeAdState.loading;
+          state == AdMobNativeAdState.loaded || state == AdMobNativeAdState.loading;
       if (!hasAd) {
         // Drop the ad page, then slide straight to the next content page.
         setState(() => _includeAdPage = false);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'max_native_ad.dart';
+import 'admob_native_ad.dart';
 
 class ShimmerLoading extends StatefulWidget {
   final Widget child;

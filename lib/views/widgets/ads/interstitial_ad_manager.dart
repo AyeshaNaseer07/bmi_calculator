@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:applovin_max/applovin_max.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../../controllers/app_controller.dart';
 import '../../../data/models/remote_model.dart';
@@ -11,7 +11,7 @@ import '../../../data/services/remote_config_service.dart';
 import '../../../data/services/storage_service.dart';
 import '../../../main.dart';
 import 'app_open_ad_manager.dart';
-import 'applovin_sdk.dart';
+import 'admob_sdk.dart';
 
 enum InterstitialPlacement {
   splash,
@@ -28,6 +28,7 @@ class InterstitialAdManager {
   InterstitialAdManager._();
   static final InterstitialAdManager instance = InterstitialAdManager._();
 
+  final Map<String, InterstitialAd> _ads = {};
   bool _listening = false;
   final Map<String, Completer<void>> _loading = {};
   VoidCallback? _onDone;
@@ -109,45 +110,12 @@ class InterstitialAdManager {
         RemoteModel.defaultCalculatorInterAdId,
       ),
     };
-    return id.isNotEmpty ? id : fallback;
+    return AdMobSdk.resolveId(id, fallback);
   }
 
   void initialize() {
     if (_listening) return;
     _listening = true;
-    AppLovinMAX.setInterstitialListener(
-      InterstitialListener(
-        onAdLoadedCallback: (ad) {
-          debugPrint('[InterstitialAd] loaded ${ad.adUnitId}');
-          _loading.remove(ad.adUnitId)?.complete();
-        },
-        onAdLoadFailedCallback: (adUnitId, error) {
-          debugPrint(
-            '[InterstitialAd] failed to load $adUnitId: '
-            '${error.code} ${error.message}',
-          );
-          _loading.remove(adUnitId)?.complete();
-        },
-        onAdDisplayedCallback: (ad) {
-          AnalyticsService.logAdImpression('interstitial', ad.adUnitId);
-          _showWatchdog?.cancel();
-          if (_onDone == null) return;
-          Future.delayed(_navigateBehindAdDelay, _runDone);
-        },
-        onAdDisplayFailedCallback: (ad, error) {
-          debugPrint(
-            '[InterstitialAd] failed to show ${ad.adUnitId}: '
-            '${error.code} ${error.message}',
-          );
-          _finish();
-        },
-        // Leaving for the advertiser shouldn't trigger an app open ad on return.
-        onAdClickedCallback: (_) => AppOpenAdManager.instance.skipNextResume(),
-        onAdHiddenCallback: (_) => _finish(),
-        onAdRevenuePaidCallback: (ad) =>
-            logMaxAdRevenue(ad, adType: 'InterstitialAd'),
-      ),
-    );
   }
 
   /// Starts loading the ad for [placement] if it isn't loaded or loading.
@@ -156,20 +124,33 @@ class InterstitialAdManager {
     final adUnitId = _adUnitId(placement);
     if (_loading.containsKey(adUnitId)) return;
 
+    if (_ads.containsKey(adUnitId)) return;
+
     final completer = Completer<void>();
     _loading[adUnitId] = completer;
     try {
-      if (!await AppLovinSdk.ready) throw StateError('SDK not ready');
-      if (await AppLovinMAX.isInterstitialReady(adUnitId) == true) {
-        _loading.remove(adUnitId);
-        completer.complete();
-        return;
-      }
-      AppLovinMAX.loadInterstitial(adUnitId);
+      if (!await AdMobSdk.ready) throw StateError('SDK not ready');
+      await InterstitialAd.load(
+        adUnitId: adUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            debugPrint('[InterstitialAd] loaded $adUnitId');
+            _ads[adUnitId] = ad;
+            _loading.remove(adUnitId)?.complete();
+          },
+          onAdFailedToLoad: (error) {
+            debugPrint(
+              '[InterstitialAd] failed to load $adUnitId: '
+              '${error.code} ${error.message}',
+            );
+            _loading.remove(adUnitId)?.complete();
+          },
+        ),
+      );
     } catch (e) {
       debugPrint('[InterstitialAd] load error: $e');
-      _loading.remove(adUnitId);
-      completer.complete();
+      _loading.remove(adUnitId)?.complete();
     }
   }
 
@@ -185,14 +166,7 @@ class InterstitialAdManager {
   /// Whether [show] would display an ad for [placement] right now.
   Future<bool> isReady(InterstitialPlacement placement) async {
     if (_showing || !_isEnabled(placement)) return false;
-    try {
-      if (!await AppLovinSdk.ready) return false;
-      return await AppLovinMAX.isInterstitialReady(_adUnitId(placement)) ??
-          false;
-    } catch (e) {
-      debugPrint('[InterstitialAd] ready check error: $e');
-      return false;
-    }
+    return _ads.containsKey(_adUnitId(placement));
   }
 
   Future<void> show(
@@ -221,16 +195,10 @@ class InterstitialAdManager {
       await pending.future.timeout(waitFor, onTimeout: () {});
     }
 
-    var ready = false;
-    if (!_showing && _isEnabled(placement)) {
-      try {
-        if (!await AppLovinSdk.ready) throw StateError('SDK not ready');
-        ready = await AppLovinMAX.isInterstitialReady(adUnitId) ?? false;
-      } catch (e) {
-        debugPrint('[InterstitialAd] ready check error: $e');
-      }
-    }
-    if (!ready) {
+    final ad = (!_showing && _isEnabled(placement))
+        ? _ads.remove(adUnitId)
+        : null;
+    if (ad == null) {
       onDone();
       return;
     }
@@ -242,7 +210,35 @@ class InterstitialAdManager {
       debugPrint('[InterstitialAd] show gave no result, moving on');
       _finish();
     });
-    AppLovinMAX.showInterstitial(adUnitId, placement: placement.name);
+    ad.onPaidEvent = (ad, valueMicros, precision, currencyCode) => logAdRevenue(
+      networkName: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
+          'AdMob',
+      revenue: valueMicros / 1000000,
+      adUnitId: adUnitId,
+      adType: 'InterstitialAd',
+    );
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (_) {
+        AnalyticsService.logAdImpression('interstitial', adUnitId);
+        _showWatchdog?.cancel();
+        if (_onDone == null) return;
+        Future.delayed(_navigateBehindAdDelay, _runDone);
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        debugPrint(
+          '[InterstitialAd] failed to show $adUnitId: '
+          '${error.code} ${error.message}',
+        );
+        ad.dispose();
+        _finish();
+      },
+      onAdClicked: (_) => AppOpenAdManager.instance.skipNextResume(),
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        _finish();
+      },
+    );
+    ad.show();
   }
 
   /// The ad is gone; moves on now if that hasn't already happened behind it.

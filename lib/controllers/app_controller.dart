@@ -88,7 +88,7 @@ class AppController extends GetxController {
       'product': remoteProductId,
     };
     AnalyticsService.log(AnalyticsService.purchaseStart, params);
-    final weeks = plan == SubscriptionPlan.yearly
+    final weeks = plan == SubscriptionPlan.monthly
         ? MealPlanController.monthlyWeeks
         : MealPlanController.weeklyWeeks;
     final result = await subscriptionService.purchase(

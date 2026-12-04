@@ -221,8 +221,5 @@ import FirebaseAnalytics
     if #available(iOS 15.0, *) {
       listenForTransactionUpdates()
     }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MaxNativeAdPlugin") {
-      MaxNativeAdPlugin.register(with: registrar)
-    }
   }
 }

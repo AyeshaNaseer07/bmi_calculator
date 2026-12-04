@@ -12,7 +12,7 @@ import 'price_service.dart';
 import 'remote_config_service.dart';
 import 'storage_service.dart';
 
-enum SubscriptionPlan { weekly, monthly, yearly }
+enum SubscriptionPlan { weekly, monthly }
 
 enum PremiumPurchaseResult {
   purchased,
@@ -277,7 +277,7 @@ class SubscriptionService {
   Set<String> _productIds() {
     final ids = <String>{
       RemoteModel.defaultWeeklyProductId,
-      RemoteModel.defaultYearlyProductId,
+      RemoteModel.defaultMonthlyProductId,
       ?_buyingId,
     };
     try {

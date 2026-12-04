@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_palette.dart';
 import 'ad_shimmer.dart';
-import 'max_native_ad.dart';
+import 'admob_native_ad.dart';
 import 'native_ad_card.dart';
 
 class FullScreenNativeAdPage extends StatefulWidget {
@@ -27,7 +27,7 @@ class FullScreenNativeAdPage extends StatefulWidget {
 class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
   static const NativeAdPlacement _placement = NativeAdPlacement.fullScreen;
 
-  final MaxNativeAd _ad = NativeAds.of(_placement);
+  final AdMobNativeAd _ad = NativeAds.of(_placement);
   bool _isFailed = false;
   static const int _closeDelaySeconds = 4;
   int _remainingSeconds = _closeDelaySeconds;
@@ -37,7 +37,7 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
   Timer? _safetyTimer;
   bool _hasAdvanced = false;
 
-  bool get _isLoaded => _ad.state.value == MaxNativeAdState.loaded;
+  bool get _isLoaded => _ad.state.value == AdMobNativeAdState.loaded;
 
   @override
   void initState() {
@@ -97,7 +97,7 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
 
   void _onAdStateChanged() {
     if (!mounted) return;
-    if (_ad.state.value == MaxNativeAdState.failed) {
+    if (_ad.state.value == AdMobNativeAdState.failed) {
       _fail();
     } else {
       setState(() {});
@@ -130,7 +130,7 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
             left: 0,
             right: 0,
             child: _isLoaded && !_isFailed
-                ? MaxNativeAdView(ad: _ad)
+                ? AdMobNativeAdView(ad: _ad)
                 : const MediumNativeAdShimmer(height: double.infinity),
           ),
 

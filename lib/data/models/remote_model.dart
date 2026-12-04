@@ -6,11 +6,11 @@ class RemoteModel {
   String? _onbPaywallBtnText;
   int? _onbPaywallCrossDelay;
   String? _onbPaywallWeeklyProductId;
-  String? _onbPaywallYearlyProductId;
+  String? _onbPaywallMonthlyProductId;
   String? _weekPaywallBtnText;
   int? _weekPaywallCrossDelay;
   String? _weekPaywallWeeklyProductId;
-  String? _weekPaywallYearlyProductId;
+  String? _weekPaywallMonthlyProductId;
   String? _fullScreenNativeAd;
   String? _languageNativeAd;
   String? _onboardingNativeAd;
@@ -31,7 +31,6 @@ class RemoteModel {
   String? _localNotification;
   String? _notificationFrequency;
   String? _softPaywallAccess;
-  String? _showAdsDebugger;
   String? _onbPaywallDefaultPlan;
   String? _weekPaywallDefaultPlan;
   String? _onbPaywallScreen;
@@ -44,14 +43,22 @@ class RemoteModel {
   int? _mealPlanWeeks;
 
   static const String defaultWeeklyProductId = 'com.weekly.bmi.calculator.app';
-  static const String defaultYearlyProductId = 'com.monthly.bmi.calculator.app';
-  static const String defaultAppOpenAdId = '8912e79bed7e47df';
-  static const String defaultSplashInterAdId = '85b22c87e3ca84c2';
-  static const String defaultPaywallCrossInterAdId = 'ff833ded57dafd9a';
-  static const String defaultCalculatorInterAdId = '0a4481fa2371003a';
-  static const String defaultFullScreenNativeAdId = '2854da2e9e4a2bc5';
-  static const String defaultLanguageNativeAdId = '18189ba9818ddf0a';
-  static const String defaultOnboardingNativeAdId = '99f2f2b2c1b0ca6a';
+  static const String defaultMonthlyProductId =
+      'com.monthly.bmi.calculator.app';
+  static const String defaultAppOpenAdId =
+      'ca-app-pub-8234579426147131/6859548581';
+  static const String defaultSplashInterAdId =
+      'ca-app-pub-8234579426147131/1798793596';
+  static const String defaultPaywallCrossInterAdId =
+      'ca-app-pub-8234579426147131/4233385245';
+  static const String defaultCalculatorInterAdId =
+      'ca-app-pub-8234579426147131/3384879993';
+  static const String defaultFullScreenNativeAdId =
+      'ca-app-pub-8234579426147131/7981058565';
+  static const String defaultLanguageNativeAdId =
+      'ca-app-pub-8234579426147131/4943831684';
+  static const String defaultOnboardingNativeAdId =
+      'ca-app-pub-8234579426147131/5354895227';
   static const String defaultGeminiModel = 'gemini-3.8-flash';
   static const String defaultGeminiFallbackModel = 'gemini-3.5-flash-lite';
   static const int defaultMealPlanWeeks = 12;
@@ -70,10 +77,10 @@ class RemoteModel {
       _onbPaywallWeeklyProductId ?? defaultWeeklyProductId;
   set onbPaywallWeeklyProductId(String value) =>
       _onbPaywallWeeklyProductId = value;
-  String get onbPaywallYearlyProductId =>
-      _onbPaywallYearlyProductId ?? defaultYearlyProductId;
-  set onbPaywallYearlyProductId(String value) =>
-      _onbPaywallYearlyProductId = value;
+  String get onbPaywallMonthlyProductId =>
+      _onbPaywallMonthlyProductId ?? defaultMonthlyProductId;
+  set onbPaywallMonthlyProductId(String value) =>
+      _onbPaywallMonthlyProductId = value;
   String get weekPaywallBtnText => _weekPaywallBtnText ?? '';
   set weekPaywallBtnText(String value) => _weekPaywallBtnText = value;
 
@@ -84,10 +91,10 @@ class RemoteModel {
       _weekPaywallWeeklyProductId ?? defaultWeeklyProductId;
   set weekPaywallWeeklyProductId(String value) =>
       _weekPaywallWeeklyProductId = value;
-  String get weekPaywallYearlyProductId =>
-      _weekPaywallYearlyProductId ?? defaultYearlyProductId;
-  set weekPaywallYearlyProductId(String value) =>
-      _weekPaywallYearlyProductId = value;
+  String get weekPaywallMonthlyProductId =>
+      _weekPaywallMonthlyProductId ?? defaultMonthlyProductId;
+  set weekPaywallMonthlyProductId(String value) =>
+      _weekPaywallMonthlyProductId = value;
   String get fullScreenNativeAd => _fullScreenNativeAd ?? 'on';
   set fullScreenNativeAd(String value) => _fullScreenNativeAd = value;
   String get languageNativeAd => _languageNativeAd ?? 'on';
@@ -132,11 +139,9 @@ class RemoteModel {
   set notificationFrequency(String value) => _notificationFrequency = value;
   String get softPaywallAccess => _softPaywallAccess ?? 'true';
   set softPaywallAccess(String value) => _softPaywallAccess = value;
-  String get showAdsDebugger => _showAdsDebugger ?? 'off';
-  set showAdsDebugger(String value) => _showAdsDebugger = value;
-  String get onbPaywallDefaultPlan => _onbPaywallDefaultPlan ?? 'yearly';
+  String get onbPaywallDefaultPlan => _onbPaywallDefaultPlan ?? 'monthly';
   set onbPaywallDefaultPlan(String value) => _onbPaywallDefaultPlan = value;
-  String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'yearly';
+  String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'monthly';
   set weekPaywallDefaultPlan(String value) => _weekPaywallDefaultPlan = value;
   String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
   set onbPaywallScreen(String value) => _onbPaywallScreen = value;
@@ -177,11 +182,11 @@ class RemoteModel {
     this._onbPaywallBtnText,
     this._onbPaywallCrossDelay,
     this._onbPaywallWeeklyProductId,
-    this._onbPaywallYearlyProductId,
+    this._onbPaywallMonthlyProductId,
     this._weekPaywallBtnText,
     this._weekPaywallCrossDelay,
     this._weekPaywallWeeklyProductId,
-    this._weekPaywallYearlyProductId,
+    this._weekPaywallMonthlyProductId,
     this._fullScreenNativeAd,
     this._languageNativeAd,
     this._onboardingNativeAd,
@@ -202,7 +207,6 @@ class RemoteModel {
     this._localNotification,
     this._notificationFrequency,
     this._softPaywallAccess,
-    this._showAdsDebugger,
     this._onbPaywallDefaultPlan,
     this._weekPaywallDefaultPlan,
     this._onbPaywallScreen,
@@ -235,7 +239,6 @@ class RemoteModel {
   bool get isCalculatorInterAdEnabled => _isOn(calculatorInterAd);
   bool get isLocalNotificationEnabled => _isOn(localNotification);
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
-  bool get isAdsDebuggerEnabled => _isOn(showAdsDebugger);
   bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
   bool get isWeekPaywallScreenEnabled => _isOn(weekPaywallScreen);
   bool get isLanguageScreenEnabled => _isOn(languageScreen);
@@ -308,13 +311,11 @@ class RemoteModel {
               remoteConfig['splash_product_id'],
           defaultWeeklyProductId,
         ),
-        onbPaywallYearlyProductId: _parseString(
-          remoteConfig['onb_paywall_yearly_product_id'] ??
-              remoteConfig['yearly_product_id'] ??
-              remoteConfig['splashYearlyProductId'] ??
-              remoteConfig['splash_yearly_product_id'] ??
-              remoteConfig['yearlyProductId'],
-          defaultYearlyProductId,
+        onbPaywallMonthlyProductId: _parseString(
+          remoteConfig['onb_paywall_monthly_product_id'] ??
+              remoteConfig['monthly_product_id'] ??
+              remoteConfig['monthlyProductId'],
+          defaultMonthlyProductId,
         ),
         weekPaywallBtnText: _parseString(
           remoteConfig['week_paywall_btn_text'] ??
@@ -340,13 +341,11 @@ class RemoteModel {
               remoteConfig['splash_product_id'],
           defaultWeeklyProductId,
         ),
-        weekPaywallYearlyProductId: _parseString(
-          remoteConfig['week_paywall_yearly_product_id'] ??
-              remoteConfig['yearly_product_id'] ??
-              remoteConfig['splashYearlyProductId'] ??
-              remoteConfig['splash_yearly_product_id'] ??
-              remoteConfig['yearlyProductId'],
-          defaultYearlyProductId,
+        weekPaywallMonthlyProductId: _parseString(
+          remoteConfig['week_paywall_monthly_product_id'] ??
+              remoteConfig['monthly_product_id'] ??
+              remoteConfig['monthlyProductId'],
+          defaultMonthlyProductId,
         ),
         languageNativeAd: _parseString(
           remoteConfig['language_native_ad'] ??
@@ -451,17 +450,13 @@ class RemoteModel {
               remoteConfig['softPaywallAccess'],
           'true',
         ),
-        showAdsDebugger: _parseString(
-          remoteConfig['show_ads_debugger'] ?? remoteConfig['showAdsDebugger'],
-          'off',
-        ),
         onbPaywallDefaultPlan: _parseString(
           remoteConfig['onb_paywall_default_plan'],
-          'yearly',
+          'monthly',
         ),
         weekPaywallDefaultPlan: _parseString(
           remoteConfig['week_paywall_default_plan'],
-          'yearly',
+          'monthly',
         ),
         onbPaywallScreen: _parseString(
           remoteConfig['onb_paywall_screen'],
@@ -510,11 +505,11 @@ class RemoteModel {
       onbPaywallBtnText: '',
       onbPaywallCrossDelay: 3,
       onbPaywallWeeklyProductId: defaultWeeklyProductId,
-      onbPaywallYearlyProductId: defaultYearlyProductId,
+      onbPaywallMonthlyProductId: defaultMonthlyProductId,
       weekPaywallBtnText: '',
       weekPaywallCrossDelay: 3,
       weekPaywallWeeklyProductId: defaultWeeklyProductId,
-      weekPaywallYearlyProductId: defaultYearlyProductId,
+      weekPaywallMonthlyProductId: defaultMonthlyProductId,
       languageNativeAd: 'on',
       onboardingNativeAd: 'on',
       fullScreenNativeAd: 'on',
@@ -535,9 +530,8 @@ class RemoteModel {
       localNotification: 'on',
       notificationFrequency: 'd',
       softPaywallAccess: 'true',
-      showAdsDebugger: 'off',
-      onbPaywallDefaultPlan: 'yearly',
-      weekPaywallDefaultPlan: 'yearly',
+      onbPaywallDefaultPlan: 'monthly',
+      weekPaywallDefaultPlan: 'monthly',
       onbPaywallScreen: 'on',
       weekPaywallScreen: 'on',
       languageScreen: 'on',
@@ -556,11 +550,11 @@ class RemoteModel {
       'onb_paywall_btn_text': onbPaywallBtnText,
       'onb_paywall_cross_delay': onbPaywallCrossDelay,
       'onb_paywall_weekly_product_id': onbPaywallWeeklyProductId,
-      'onb_paywall_yearly_product_id': onbPaywallYearlyProductId,
+      'onb_paywall_monthly_product_id': onbPaywallMonthlyProductId,
       'week_paywall_btn_text': weekPaywallBtnText,
       'week_paywall_cross_delay': weekPaywallCrossDelay,
       'week_paywall_weekly_product_id': weekPaywallWeeklyProductId,
-      'week_paywall_yearly_product_id': weekPaywallYearlyProductId,
+      'week_paywall_monthly_product_id': weekPaywallMonthlyProductId,
       'language_native_ad': languageNativeAd,
       'onboarding_native_ad': onboardingNativeAd,
       'full_screen_native_ad': fullScreenNativeAd,
@@ -581,7 +575,6 @@ class RemoteModel {
       'local_notification': localNotification,
       'show_notification_frequency': notificationFrequency,
       'soft_paywall_access': softPaywallAccess,
-      'show_ads_debugger': showAdsDebugger,
       'onb_paywall_default_plan': onbPaywallDefaultPlan,
       'week_paywall_default_plan': weekPaywallDefaultPlan,
       'onb_paywall_screen': onbPaywallScreen,

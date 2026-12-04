@@ -35,7 +35,7 @@ class PaywallScreen extends StatefulWidget {
 
 class _PaywallScreenState extends State<PaywallScreen> {
   final AppController _appController = Get.find<AppController>();
-  SubscriptionPlan _selectedPlan = SubscriptionPlan.yearly;
+  SubscriptionPlan _selectedPlan = SubscriptionPlan.monthly;
   bool _isLoading = false;
   bool _showCloseButton = false;
   Timer? _crossDelayTimer;
@@ -246,9 +246,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
   String _breakdown(PlanOffer o) => o.price == null
       ? '--'
       : switch (o.type) {
-          PlanType.yearly => 'price_per_month'.trParams({
-            'price': o.price!.perMonth(o.type),
-          }),
           PlanType.monthly => 'price_per_week'.trParams({
             'price': o.price!.perWeek(o.type),
           }),
@@ -261,8 +258,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
   @override
   Widget build(BuildContext context) {
     // Card titles follow the product, not the slot it sits in.
-    final left = _offer(SubscriptionPlan.monthly);
-    final right = _offer(SubscriptionPlan.yearly);
+    final left = _offer(SubscriptionPlan.weekly);
+    final right = _offer(SubscriptionPlan.monthly);
     final leftIsBest = left.type.rank > right.type.rank;
     // Both cards size their texts by the longer one.
     final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
@@ -462,7 +459,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       children: [
                         Expanded(
                           child: _buildPlanCard(
-                            plan: SubscriptionPlan.monthly,
+                            plan: SubscriptionPlan.weekly,
                             title: titles[0],
                             price: (left.price?.priceString ?? '--'),
                             period: periods[0],
@@ -477,7 +474,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         SizedBox(width: 15.w),
                         Expanded(
                           child: _buildPlanCard(
-                            plan: SubscriptionPlan.yearly,
+                            plan: SubscriptionPlan.monthly,
                             title: titles[1],
                             price: (right.price?.priceString ?? '--'),
                             period: periods[1],

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:applovin_max/applovin_max.dart';
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:bmi_calculator/core/constants/app_contants.dart';
 import 'package:flutter/material.dart';
@@ -67,16 +66,6 @@ String getDeviceCountry() {
   }
 }
 
-/// Sends an AppLovin MAX impression's revenue (in USD) to AppsFlyer.
-void logMaxAdRevenue(MaxAd ad, {required String adType}) => logAdRevenue(
-  networkName: ad.networkName,
-  revenue: ad.revenue,
-  adUnitId: ad.adUnitId,
-  adType: adType,
-);
-
-/// Same as [logMaxAdRevenue], for ads that don't come as a [MaxAd] (the
-/// natively rendered native ads).
 void logAdRevenue({
   required String networkName,
   required double revenue,
@@ -87,7 +76,7 @@ void logAdRevenue({
     appsflyerSdk?.logAdRevenue(
       AdRevenueData(
         monetizationNetwork: networkName,
-        mediationNetwork: AFMediationNetwork.applovinMax.value,
+        mediationNetwork: AFMediationNetwork.googleAdMob.value,
         currencyIso4217Code: 'USD',
         revenue: revenue,
         additionalParameters: {
@@ -97,9 +86,9 @@ void logAdRevenue({
         },
       ),
     );
-    debugPrint("✅ logMaxAdRevenue: $adType $revenue USD");
+    debugPrint("✅ logAdRevenue: $adType $revenue USD");
   } catch (e, stackTrace) {
-    debugPrint("❌ logMaxAdRevenue failed: $e");
+    debugPrint("❌ logAdRevenue failed: $e");
     debugPrint("📌 Stack trace: $stackTrace");
   }
 }

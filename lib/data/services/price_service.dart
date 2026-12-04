@@ -12,7 +12,6 @@ import 'subscription_service.dart';
 enum PlanType {
   weekly('Weekly', 'week', 1),
   monthly('Monthly', 'month', 52 / 12),
-  yearly('Yearly', 'year', 52),
   lifetime('Lifetime', null, 0);
 
   const PlanType(this.title, this.periodWord, this.weeksPerPeriod);
@@ -42,9 +41,6 @@ class PlanPrice {
   String perDay(PlanType type) => format(amount / type.weeksPerPeriod / 7);
 
   String perWeek(PlanType type) => format(amount / type.weeksPerPeriod);
-
-  String perMonth(PlanType type) =>
-      format(amount / type.weeksPerPeriod * 52 / 12);
 }
 
 class PlanOffer {
@@ -79,7 +75,7 @@ class PriceService {
     PaywallType paywall,
   ) {
     final result = <SubscriptionPlan, PlanPrice>{};
-    for (final slot in [SubscriptionPlan.monthly, SubscriptionPlan.yearly]) {
+    for (final slot in [SubscriptionPlan.weekly, SubscriptionPlan.monthly]) {
       final p = _products[rc.getProductId(slot, paywall)];
       if (p != null) result[slot] = _price(p);
     }
@@ -114,7 +110,7 @@ class PriceService {
         return _pricesFor(rc, paywall);
       }
       final ids = {
-        for (final slot in [SubscriptionPlan.monthly, SubscriptionPlan.yearly])
+        for (final slot in [SubscriptionPlan.weekly, SubscriptionPlan.monthly])
           rc.getProductId(slot, paywall).trim(),
       }..remove('');
       await Future.wait(
@@ -230,14 +226,11 @@ class PriceService {
           return PlanType.weekly;
         case 'M':
           return PlanType.monthly;
-        case 'Y':
-          return PlanType.yearly;
       }
     }
 
     final id = productId.toLowerCase();
     if (id.contains('lifetime')) return PlanType.lifetime;
-    if (id.contains('year') || id.contains('annual')) return PlanType.yearly;
     if (id.contains('month')) return PlanType.monthly;
     if (id.contains('week')) return PlanType.weekly;
     return fallback;
