@@ -979,9 +979,6 @@
   "afternoon_snack": "Middagsnack",
   "milestone_snack": "Goed zo! Je hebt je tussendoortje gehad en houdt je energie op peil tussen de maaltijden.",
   "value_out_of_range": "@field moet tussen @min en @max liggen",
-<<<<<<< Updated upstream
-  "warning": "Waarschuwing"
-=======
   "warning": "Waarschuwing",
   "of_goal": "van doel",
   "weight_to_go": "nog @weight",
@@ -991,5 +988,4 @@
   "week_locked_title": "Week @n is vergrendeld",
   "week_locked_message": "Ontgrendel deze week om je dagelijkse maaltijden, recepten en voortgang te zien.",
   "unlock_now": "Nu ontgrendelen"
->>>>>>> Stashed changes
 }

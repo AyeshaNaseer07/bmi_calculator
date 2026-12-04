@@ -979,9 +979,6 @@
   "afternoon_snack": "शाम का स्नैक",
   "milestone_snack": "बढ़िया! आपने अपना स्नैक ले लिया और खानों के बीच ऊर्जा बनाए रखी।",
   "value_out_of_range": "@field @min और @max के बीच होना चाहिए",
-<<<<<<< Updated upstream
-  "warning": "चेतावनी"
-=======
   "warning": "चेतावनी",
   "of_goal": "लक्ष्य का",
   "weight_to_go": "@weight बाकी",
@@ -991,5 +988,4 @@
   "week_locked_title": "सप्ताह @n लॉक है",
   "week_locked_message": "अपने दैनिक भोजन, रेसिपी और प्रगति देखने के लिए इस सप्ताह को अनलॉक करें।",
   "unlock_now": "अभी अनलॉक करें"
->>>>>>> Stashed changes
 }

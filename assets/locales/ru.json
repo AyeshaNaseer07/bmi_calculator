@@ -979,9 +979,6 @@
   "afternoon_snack": "Полдник",
   "milestone_snack": "Отлично! Вы перекусили и сохранили энергию между приёмами пищи.",
   "value_out_of_range": "@field должно быть от @min до @max",
-<<<<<<< Updated upstream
-  "warning": "Внимание"
-=======
   "warning": "Внимание",
   "of_goal": "от цели",
   "weight_to_go": "осталось @weight",
@@ -991,5 +988,4 @@
   "week_locked_title": "Неделя @n заблокирована",
   "week_locked_message": "Разблокируйте эту неделю, чтобы увидеть ежедневные блюда, рецепты и прогресс.",
   "unlock_now": "Разблокировать"
->>>>>>> Stashed changes
 }

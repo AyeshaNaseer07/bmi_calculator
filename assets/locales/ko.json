@@ -979,9 +979,6 @@
   "afternoon_snack": "오후 간식",
   "milestone_snack": "좋아요! 간식을 먹고 식사 사이에도 에너지를 유지했어요.",
   "value_out_of_range": "@field은(는) @min에서 @max 사이여야 합니다",
-<<<<<<< Updated upstream
-  "warning": "경고"
-=======
   "warning": "경고",
   "of_goal": "목표 달성",
   "weight_to_go": "@weight 남음",
@@ -991,5 +988,4 @@
   "week_locked_title": "@n주차가 잠겨 있어요",
   "week_locked_message": "이 주를 잠금 해제하면 매일의 식단, 레시피, 진행 상황을 볼 수 있어요.",
   "unlock_now": "지금 잠금 해제"
->>>>>>> Stashed changes
 }

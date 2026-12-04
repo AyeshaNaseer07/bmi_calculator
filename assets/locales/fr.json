@@ -979,9 +979,6 @@
   "afternoon_snack": "Goûter",
   "milestone_snack": "Bravo ! Vous avez pris votre collation et gardé votre énergie entre les repas.",
   "value_out_of_range": "@field doit être compris entre @min et @max",
-<<<<<<< Updated upstream
-  "warning": "Attention"
-=======
   "warning": "Attention",
   "of_goal": "de l'objectif",
   "weight_to_go": "@weight restants",
@@ -991,5 +988,4 @@
   "week_locked_title": "La semaine @n est verrouillée",
   "week_locked_message": "Débloquez cette semaine pour voir vos repas quotidiens, recettes et progrès.",
   "unlock_now": "Débloquer maintenant"
->>>>>>> Stashed changes
 }

@@ -979,9 +979,6 @@
   "afternoon_snack": "午後の間食",
   "milestone_snack": "いいですね！間食をとって、食事の合間もエネルギーをキープできました。",
   "value_out_of_range": "@field は @min から @max の間で入力してください",
-<<<<<<< Updated upstream
-  "warning": "警告"
-=======
   "warning": "警告",
   "of_goal": "目標まで",
   "weight_to_go": "あと@weight",
@@ -991,5 +988,4 @@
   "week_locked_title": "第@n週はロック中です",
   "week_locked_message": "この週を解除すると、毎日の食事、レシピ、進捗を確認できます。",
   "unlock_now": "今すぐ解除"
->>>>>>> Stashed changes
 }

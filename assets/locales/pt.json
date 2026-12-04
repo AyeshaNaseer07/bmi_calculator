@@ -979,9 +979,6 @@
   "afternoon_snack": "Lanche da tarde",
   "milestone_snack": "Boa! Comeste o teu lanche e mantiveste a energia entre as refeições.",
   "value_out_of_range": "@field deve estar entre @min e @max",
-<<<<<<< Updated upstream
-  "warning": "Aviso"
-=======
   "warning": "Aviso",
   "of_goal": "da meta",
   "weight_to_go": "faltam @weight",
@@ -991,5 +988,4 @@
   "week_locked_title": "A semana @n está bloqueada",
   "week_locked_message": "Desbloqueie esta semana para ver suas refeições diárias, receitas e progresso.",
   "unlock_now": "Desbloquear agora"
->>>>>>> Stashed changes
 }

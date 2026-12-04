@@ -979,9 +979,6 @@
   "afternoon_snack": "شام کا اسنیک",
   "milestone_snack": "زبردست! آپ نے اپنا اسنیک لے لیا اور کھانوں کے درمیان توانائی برقرار رکھی۔",
   "value_out_of_range": "@field @min اور @max کے درمیان ہونا چاہیے",
-<<<<<<< Updated upstream
-  "warning": "انتباہ"
-=======
   "warning": "انتباہ",
   "of_goal": "ہدف کا",
   "weight_to_go": "@weight باقی",
@@ -991,5 +988,4 @@
   "week_locked_title": "ہفتہ @n مقفل ہے",
   "week_locked_message": "اپنے روزانہ کھانے، ترکیبیں اور پیش رفت دیکھنے کے لیے اس ہفتے کو ان لاک کریں۔",
   "unlock_now": "ابھی ان لاک کریں"
->>>>>>> Stashed changes
 }

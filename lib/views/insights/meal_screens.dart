@@ -505,12 +505,18 @@ class _WeekSelectorState extends State<_WeekSelector> {
             margin: EdgeInsetsDirectional.only(end: 6.w),
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
             decoration: BoxDecoration(
-              color: selected
+              color: locked
+                  ? const Color(0xFFECEDF2)
+                  : selected
                   ? _kDeepFill
                   : (done ? const Color(0xFFC9F7E3) : AppPalette.surface),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: selected ? _kDeepFill : const Color(0xFFD5F2E8),
+                color: locked
+                    ? const Color(0xFFECEDF2)
+                    : selected
+                    ? _kDeepFill
+                    : const Color(0xFFD5F2E8),
                 width: 1.2,
               ),
             ),
@@ -518,7 +524,11 @@ class _WeekSelectorState extends State<_WeekSelector> {
               'week_n'.trParams({'n': '$week'}),
               style: bodyStyle(
                 12.5,
-                color: selected ? Colors.white : _kDeep,
+                color: locked
+                    ? const Color(0xFF6B7280)
+                    : selected
+                    ? Colors.white
+                    : _kDeep,
                 weight: FontWeight.w700,
               ),
             ),
@@ -527,7 +537,7 @@ class _WeekSelectorState extends State<_WeekSelector> {
             PositionedDirectional(
               top: -7.h,
               end: 0,
-              child: Image.asset(AppAssets.preIcon, width: 20.w, height: 20.w),
+              child: Image.asset(AppAssets.preIcon, width: 24.w, height: 24.w),
             ),
         ],
       ),

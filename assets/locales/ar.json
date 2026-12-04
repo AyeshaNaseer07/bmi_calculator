@@ -979,9 +979,6 @@
   "afternoon_snack": "وجبة خفيفة مسائية",
   "milestone_snack": "رائع! تناولت وجبتك الخفيفة وحافظت على طاقتك بين الوجبات.",
   "value_out_of_range": "يجب أن يكون @field بين @min و @max",
-<<<<<<< Updated upstream
-  "warning": "تنبيه"
-=======
   "warning": "تنبيه",
   "of_goal": "من الهدف",
   "weight_to_go": "@weight متبقٍ",
@@ -991,5 +988,4 @@
   "week_locked_title": "الأسبوع @n مقفل",
   "week_locked_message": "افتح هذا الأسبوع لرؤية وجباتك اليومية ووصفاتك وتقدمك.",
   "unlock_now": "افتح الآن"
->>>>>>> Stashed changes
 }

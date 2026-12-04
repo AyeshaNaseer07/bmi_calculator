@@ -979,9 +979,6 @@
   "afternoon_snack": "下午加餐",
   "milestone_snack": "真棒！你吃了加餐，在两餐之间保持了充沛的精力。",
   "value_out_of_range": "@field 必须在 @min 到 @max 之间",
-<<<<<<< Updated upstream
-  "warning": "警告"
-=======
   "warning": "警告",
   "of_goal": "目标进度",
   "weight_to_go": "还差@weight",
@@ -991,5 +988,4 @@
   "week_locked_title": "第@n周已锁定",
   "week_locked_message": "解锁本周即可查看每日餐食、食谱和进度。",
   "unlock_now": "立即解锁"
->>>>>>> Stashed changes
 }

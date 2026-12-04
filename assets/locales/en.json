@@ -979,9 +979,6 @@
   "afternoon_snack": "Afternoon Snack",
   "milestone_snack": "Nice! You’ve had your snack and kept your energy up between meals.",
   "value_out_of_range": "@field must be between @min and @max",
-<<<<<<< Updated upstream
-  "warning": "Warning"
-=======
   "warning": "Warning",
   "of_goal": "of goal",
   "weight_to_go": "@weight to go",
@@ -991,5 +988,4 @@
   "week_locked_title": "Week @n is locked",
   "week_locked_message": "Unlock this week to see your daily meals, recipes and progress.",
   "unlock_now": "Unlock now"
->>>>>>> Stashed changes
 }
