@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:bmi_calculator/core/constants/app_contants.dart';
 import 'package:flutter/material.dart';
+import 'views/widgets/ads/app_open_ad_manager.dart' show appOpenBlackout;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -189,7 +190,21 @@ class BMIApp extends StatelessWidget {
                 ),
               );
             }
-            return content;
+            return Stack(
+              children: [
+                content,
+                ValueListenableBuilder<bool>(
+                  valueListenable: appOpenBlackout,
+                  builder: (context, on, _) => on
+                      ? const AbsorbPointer(
+                          child: SizedBox.expand(
+                            child: ColoredBox(color: Colors.black),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            );
           },
         );
       },

@@ -121,7 +121,9 @@ class _FullScreenNativeAdPageState extends State<FullScreenNativeAdPage> {
     final padding = MediaQuery.of(context).padding;
     final controlTop = math.max(padding.top, 20.0) + 16;
     return Scaffold(
-      backgroundColor: AppPalette.surface,
+      backgroundColor: _isLoaded && !_isFailed
+          ? Colors.black
+          : AppPalette.surface,
       body: Stack(
         children: [
           Positioned.fill(

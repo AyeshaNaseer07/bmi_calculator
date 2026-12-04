@@ -4,6 +4,7 @@ import UserNotifications
 import StoreKit
 import FirebaseCore
 import FirebaseAnalytics
+import google_mobile_ads
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -217,6 +218,16 @@ import FirebaseAnalytics
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    FLTGoogleMobileAdsPlugin.registerNativeAdFactory(
+      engineBridge.pluginRegistry,
+      factoryId: "bmiNative",
+      nativeAdFactory: BmiNativeAdFactory()
+    )
+    FLTGoogleMobileAdsPlugin.registerNativeAdFactory(
+      engineBridge.pluginRegistry,
+      factoryId: "bmiFullScreenNative",
+      nativeAdFactory: BmiFullScreenNativeAdFactory()
+    )
     setupTransactionChannel(messenger: engineBridge.applicationRegistrar.messenger())
     if #available(iOS 15.0, *) {
       listenForTransactionUpdates()

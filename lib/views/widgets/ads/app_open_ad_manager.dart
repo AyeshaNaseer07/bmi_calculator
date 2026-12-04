@@ -14,6 +14,10 @@ import '../../../main.dart';
 import 'admob_sdk.dart';
 import 'interstitial_ad_manager.dart';
 
+/// True while an app open ad is on its way up or on screen: Flutter paints a
+/// black cover so the app never flashes behind the ad.
+final ValueNotifier<bool> appOpenBlackout = ValueNotifier<bool>(false);
+
 class AppOpenAdManager with WidgetsBindingObserver {
   AppOpenAdManager._();
   static final AppOpenAdManager instance = AppOpenAdManager._();
@@ -112,6 +116,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
     debugPrint('[AppOpenAd] failed to show: ${error.code} ${error.message}');
     ad.dispose();
     if (_ad == ad) _ad = null;
+    appOpenBlackout.value = false;
     _showTimer?.cancel();
     _isShowing = false;
     _lastAdClosedAt = DateTime.now();
@@ -127,6 +132,7 @@ class AppOpenAdManager with WidgetsBindingObserver {
     debugPrint('[AppOpenAd] hidden, loading the next one');
     ad.dispose();
     if (_ad == ad) _ad = null;
+    appOpenBlackout.value = false;
     _showTimer?.cancel();
     _isShowing = false;
     _lastAdClosedAt = DateTime.now();
@@ -284,17 +290,19 @@ class AppOpenAdManager with WidgetsBindingObserver {
       if (!_isShowing) return;
       debugPrint('[AppOpenAd] show gave no result, resetting');
       _isShowing = false;
+      appOpenBlackout.value = false;
       _load(fresh: true);
     });
     final ad = _ad;
     if (ad == null) {
       _isShowing = false;
+      appOpenBlackout.value = false;
       _load(fresh: true);
       return;
     }
     ad.onPaidEvent = (ad, valueMicros, precision, currencyCode) => logAdRevenue(
-      networkName: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-          'AdMob',
+      networkName:
+          ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ?? 'AdMob',
       revenue: valueMicros / 1000000,
       adUnitId: _adUnitId,
       adType: 'AppOpenAd',
@@ -303,8 +311,10 @@ class AppOpenAdManager with WidgetsBindingObserver {
       onAdShowedFullScreenContent: (_) => _onDisplayed(),
       onAdFailedToShowFullScreenContent: _onDisplayFailed,
       onAdClicked: (_) => skipNextResume(),
+      onAdWillDismissFullScreenContent: (_) => appOpenBlackout.value = false,
       onAdDismissedFullScreenContent: _onHidden,
     );
+    appOpenBlackout.value = true;
     ad.show();
   }
 

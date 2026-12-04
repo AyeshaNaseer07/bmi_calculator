@@ -8,10 +8,11 @@ enum AdMobNativeAdState { idle, loading, loaded, failed }
 /// Corner radius shared by every native ad card (and its shimmer).
 const double kNativeAdCornerRadius = 18;
 
-const Color _kCtaColor = Color(0xFF2EC4B6);
-
 class AdMobNativeAd {
-  AdMobNativeAd(this.placement);
+  AdMobNativeAd(this.placement, {this.fullScreen = false});
+
+  /// Uses the full-screen layout instead of the card.
+  final bool fullScreen;
 
   /// Unique key for this ad, e.g. 'home'
   final String placement;
@@ -40,7 +41,7 @@ class AdMobNativeAd {
       state.value == AdMobNativeAdState.loaded;
 
   /// Starts loading the ad, ideally a screen or two before it is shown
-  void preload(String adUnitId) {
+  void preload(String adUnitId, {double bottomInset = 0}) {
     if (!Platform.isIOS || isLoadingOrLoaded) return;
 
     _adUnitId = adUnitId;
@@ -48,16 +49,10 @@ class AdMobNativeAd {
     final ad = NativeAd(
       adUnitId: adUnitId,
       request: const AdRequest(),
-      nativeTemplateStyle: NativeTemplateStyle(
-        templateType: TemplateType.medium,
-        mainBackgroundColor: Colors.white,
-        cornerRadius: kNativeAdCornerRadius,
-        callToActionTextStyle: NativeTemplateTextStyle(
-          textColor: Colors.white,
-          backgroundColor: _kCtaColor,
-          style: NativeTemplateFontStyle.bold,
-          size: 15,
-        ),
+      factoryId: fullScreen ? 'bmiFullScreenNative' : 'bmiNative',
+      customOptions: {'bottomInset': bottomInset},
+      nativeAdOptions: NativeAdOptions(
+        adChoicesPlacement: AdChoicesPlacement.topRightCorner,
       ),
       listener: NativeAdListener(
         onAdLoaded: (_) {
@@ -66,7 +61,7 @@ class AdMobNativeAd {
         },
         onAdFailedToLoad: (ad, error) {
           debugPrint(
-            '[NativeAd] ($placement) failed to load: ${error.message} (code ${error.code})',
+            '[NativeAd] ($placement) failed to load $adUnitId: ${error.message} (code ${error.code})',
           );
           ad.dispose();
           if (_nativeAd == ad) _nativeAd = null;
@@ -109,10 +104,9 @@ class AdMobNativeAdView extends StatelessWidget {
       valueListenable: ad.state,
       builder: (context, state, _) {
         if (state != AdMobNativeAdState.loaded) return const SizedBox.shrink();
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(kNativeAdCornerRadius),
-          child: AdWidget(key: ObjectKey(native), ad: native),
-        );
+        // No Flutter clip: the native card rounds itself, and clipping here
+        // would crop the AdChoices icon in the corner.
+        return AdWidget(key: ObjectKey(native), ad: native);
       },
     );
   }

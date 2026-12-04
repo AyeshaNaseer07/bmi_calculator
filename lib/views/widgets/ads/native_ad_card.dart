@@ -28,7 +28,7 @@ class NativeAds {
         NativeAdPlacement.language => 'language_native',
         NativeAdPlacement.onboarding => 'onboarding_native',
         NativeAdPlacement.fullScreen => 'full_screen_native',
-      }),
+      }, fullScreen: placement == NativeAdPlacement.fullScreen),
   };
 
   static bool _callbacksSet = false;
@@ -85,7 +85,13 @@ class NativeAds {
     final id = (adUnitId != null && adUnitId.isNotEmpty)
         ? adUnitId
         : adUnitIdFor(placement);
-    ad.preload(id);
+    // The card runs to the screen's bottom edge: keep its button clear of the
+    // home indicator (the full-screen page already insets itself).
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    final bottomInset = placement == NativeAdPlacement.fullScreen
+        ? 0.0
+        : view.padding.bottom / view.devicePixelRatio;
+    ad.preload(id, bottomInset: bottomInset);
     return true;
   }
 
