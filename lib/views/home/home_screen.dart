@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../controllers/app_controller.dart';
@@ -475,6 +476,16 @@ class _HomeScreenState extends State<HomeScreen> {
     BMICategory.obese: Color(0xFFFF2020),
   };
 
+  String _lastUpdatedText(DateTime date) {
+    final locale = Get.locale?.toString();
+    final time = DateFormat.jm(locale).format(date);
+    final now = DateTime.now();
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
+    final day = isToday ? 'today'.tr : DateFormat.yMMMd(locale).format(date);
+    return '$day, $time';
+  }
+
   Widget _buildBmiSummaryCard(BMIRecord record) {
     final color = record.category.color;
     return CustomCard(
@@ -483,16 +494,50 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'your_bmi'.tr,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: _navy,
-              fontSize: _fit(16).sp,
-              fontFamily: 'Outfit',
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  'your_bmi'.tr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _navy,
+                    fontSize: _fit(16).sp,
+                    fontFamily: 'Outfit',
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'last_updated'.tr,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: const Color(0xFF9AA5AB),
+                      fontSize: _fit(11).sp,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    _lastUpdatedText(record.date),
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: _navy,
+                      fontSize: _fit(9.5).sp,
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
           SizedBox(height: 2.h),
           Center(
@@ -514,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     record.bmiValue.toStringAsFixed(1),
                     style: TextStyle(
                       color: color,
-                      fontSize: _fit(38).sp,
+                      fontSize: _fit(32).sp,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w800,
                       height: 1.0,
@@ -534,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   style: TextStyle(
                     color: Color.lerp(color, Colors.black, 0.1),
-                    fontSize: _fit(15).sp,
+                    fontSize: _fit(14).sp,
                     fontFamily: 'Outfit',
                     fontWeight: FontWeight.w700,
                   ),
