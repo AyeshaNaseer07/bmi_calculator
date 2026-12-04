@@ -33,11 +33,11 @@ abstract class AppAssets {
   static const String dashWeight = '$_dashIcons/ic_stat_weight.svg';
   static const String dashHeight = '$_dashIcons/ic_stat_height.svg';
 
-  static const String homeAvatar = '$_imagesBase/home_img.webp';
+  static const String homeAvatar = '$_imagesBase/home_img.png';
   static const String homeAvatarDefault = '$_imagesBase/home_avatar.webp';
   static const String homeMale = '$_imagesBase/home_male.webp';
   static const String homeFemale = '$_imagesBase/home_female.webp';
-  static const String homeImgFemale = '$_imagesBase/home_img_1.webp';
+  static const String homeImgFemale = '$_imagesBase/home_img_1.png';
   static const String btnRectangle = '$_imagesBase/btn.webp';
   static const String calcilatorIcon = '$_imagesBase/calculator.webp';
   static const String resetIcon = '$_imagesBase/reset.webp';
@@ -102,7 +102,7 @@ abstract class AppAssets {
   static const String buildMuscleIcon = '$_imagesBase/build_muscle.webp';
   static const String maintainWeightIcon = '$_imagesBase/maintain_weight.webp';
   static const String improveHealthIcon = '$_imagesBase/improve_health.webp';
-  static const String historyIcon = '$_imagesBase/history_bg.webp';
+  static const String historyIcon = '$_imagesBase/history_bg.png';
   static const String historyUp = '$_imagesBase/history_up.webp';
   static const String up = '$_imagesBase/up.webp';
   static const String historyCalander = '$_imagesBase/calander_history.webp';

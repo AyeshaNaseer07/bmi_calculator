@@ -515,12 +515,6 @@ class WeightTrackingScreen extends StatelessWidget {
                                                   barData,
                                                   index,
                                                 ) {
-                                                  if (index == 0) {
-                                                    return _GoalLabelPainter(
-                                                      label:
-                                                          '${'goal_tag'.tr} ${spot.y.toStringAsFixed(1)}',
-                                                    );
-                                                  }
                                                   return FlDotCirclePainter(
                                                     radius: 0,
                                                     color: Colors.transparent,
@@ -727,65 +721,27 @@ class _WeightDotPainter extends FlDotPainter {
     // 2. Draw label above the dot
     final valueStr = spot.y.toStringAsFixed(1);
 
-    if (isLast) {
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: '$valueStr ${'unit_kg'.tr}',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 10.0.sp,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w700,
-          ),
+    final isNearTop = offset.dy < 10.0;
+    final textY = isNearTop ? offset.dy + 10.0 : offset.dy - 14.0;
+
+    // Draw normal floating text above dot
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: valueStr,
+        style: TextStyle(
+          color: AppPalette.textPrimary,
+          fontSize: 9.0.sp,
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w500,
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
 
-      final badgeWidth = textPainter.width + 18.0;
-      final badgeHeight = textPainter.height + 8.0;
-      // Below the dot, right edge kept close to the dot so it never clips.
-      final badgeRect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(
-          offset.dx + 14.0 - badgeWidth,
-          offset.dy + radius + 6.0,
-          badgeWidth,
-          badgeHeight,
-        ),
-        Radius.circular(badgeHeight / 2),
-      );
-
-      canvas.drawRRect(badgeRect, Paint()..color = const Color(0xFF33D2AB));
-
-      textPainter.paint(
-        canvas,
-        Offset(
-          badgeRect.center.dx - textPainter.width / 2,
-          badgeRect.center.dy - textPainter.height / 2,
-        ),
-      );
-    } else {
-      final isNearTop = offset.dy < 10.0;
-      final textY = isNearTop ? offset.dy + 10.0 : offset.dy - 14.0;
-
-      // Draw normal floating text above dot
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: valueStr,
-          style: TextStyle(
-            color: AppPalette.textPrimary,
-            fontSize: 9.0.sp,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      textPainter.paint(
-        canvas,
-        Offset(offset.dx - (textPainter.width / 2), textY),
-      );
-    }
+    textPainter.paint(
+      canvas,
+      Offset(offset.dx - (textPainter.width / 2), textY),
+    );
   }
 
   @override
@@ -802,75 +758,6 @@ class _WeightDotPainter extends FlDotPainter {
     strokeWidth,
     isLast,
   ];
-
-  @override
-  FlDotPainter lerp(FlDotPainter a, FlDotPainter b, double t) => b;
-}
-
-/// Draws a soft orange pill above the start of the goal weight line.
-class _GoalLabelPainter extends FlDotPainter {
-  final String label;
-
-  _GoalLabelPainter({required this.label});
-
-  @override
-  void draw(Canvas canvas, FlSpot spot, Offset offset) {
-    const orange = Color(0xFFF97316);
-    final textPainter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(
-          color: orange,
-          fontSize: 10.sp,
-          fontFamily: 'Inter',
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    final badgeWidth = textPainter.width + 18.0;
-    final badgeHeight = textPainter.height + 8.0;
-    final left = offset.dx + 4.0;
-    final badgeRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        left,
-        offset.dy - badgeHeight - 8.0,
-        badgeWidth,
-        badgeHeight,
-      ),
-      Radius.circular(badgeHeight / 2),
-    );
-
-    canvas.drawRRect(
-      badgeRect,
-      Paint()..color = orange.withValues(alpha: 0.12),
-    );
-    canvas.drawRRect(
-      badgeRect,
-      Paint()
-        ..color = orange.withValues(alpha: 0.25)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
-    );
-
-    textPainter.paint(
-      canvas,
-      Offset(
-        left + (badgeWidth - textPainter.width) / 2,
-        badgeRect.center.dy - textPainter.height / 2,
-      ),
-    );
-  }
-
-  @override
-  Size getSize(FlSpot spot) => const Size(50, 20);
-
-  @override
-  Color get mainColor => const Color(0xFFF97316);
-
-  @override
-  List<Object?> get props => [label];
 
   @override
   FlDotPainter lerp(FlDotPainter a, FlDotPainter b, double t) => b;
