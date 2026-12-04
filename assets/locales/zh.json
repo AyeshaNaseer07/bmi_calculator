@@ -979,5 +979,10 @@
   "afternoon_snack": "下午加餐",
   "milestone_snack": "真棒！你吃了加餐，在两餐之间保持了充沛的精力。",
   "value_out_of_range": "@field 必须在 @min 到 @max 之间",
-  "warning": "警告"
+  "warning": "警告",
+  "of_goal": "目标进度",
+  "weight_to_go": "还差@weight",
+  "legend_your_weight": "你的体重",
+  "legend_goal": "目标 (@weight)",
+  "goal_tag": "目标"
 }

@@ -979,5 +979,10 @@
   "afternoon_snack": "شام کا اسنیک",
   "milestone_snack": "زبردست! آپ نے اپنا اسنیک لے لیا اور کھانوں کے درمیان توانائی برقرار رکھی۔",
   "value_out_of_range": "@field @min اور @max کے درمیان ہونا چاہیے",
-  "warning": "انتباہ"
+  "warning": "انتباہ",
+  "of_goal": "ہدف کا",
+  "weight_to_go": "@weight باقی",
+  "legend_your_weight": "آپ کا وزن",
+  "legend_goal": "ہدف (@weight)",
+  "goal_tag": "ہدف"
 }

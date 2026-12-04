@@ -979,5 +979,10 @@
   "afternoon_snack": "Goûter",
   "milestone_snack": "Bravo ! Vous avez pris votre collation et gardé votre énergie entre les repas.",
   "value_out_of_range": "@field doit être compris entre @min et @max",
-  "warning": "Attention"
+  "warning": "Attention",
+  "of_goal": "de l'objectif",
+  "weight_to_go": "@weight restants",
+  "legend_your_weight": "Votre poids",
+  "legend_goal": "Objectif (@weight)",
+  "goal_tag": "Objectif"
 }

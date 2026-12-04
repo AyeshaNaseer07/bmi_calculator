@@ -979,5 +979,10 @@
   "afternoon_snack": "Lanche da tarde",
   "milestone_snack": "Boa! Comeste o teu lanche e mantiveste a energia entre as refeições.",
   "value_out_of_range": "@field deve estar entre @min e @max",
-  "warning": "Aviso"
+  "warning": "Aviso",
+  "of_goal": "da meta",
+  "weight_to_go": "faltam @weight",
+  "legend_your_weight": "Seu peso",
+  "legend_goal": "Meta (@weight)",
+  "goal_tag": "Meta"
 }

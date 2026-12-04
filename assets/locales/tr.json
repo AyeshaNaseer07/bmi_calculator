@@ -979,5 +979,10 @@
   "afternoon_snack": "İkindi Ara Öğünü",
   "milestone_snack": "Harika! Ara öğününü yaptın ve öğünler arasında enerjini korudun.",
   "value_out_of_range": "@field @min ile @max arasında olmalıdır",
-  "warning": "Uyarı"
+  "warning": "Uyarı",
+  "of_goal": "hedefin",
+  "weight_to_go": "@weight kaldı",
+  "legend_your_weight": "Kilonuz",
+  "legend_goal": "Hedef (@weight)",
+  "goal_tag": "Hedef"
 }

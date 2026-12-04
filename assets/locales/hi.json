@@ -979,5 +979,10 @@
   "afternoon_snack": "शाम का स्नैक",
   "milestone_snack": "बढ़िया! आपने अपना स्नैक ले लिया और खानों के बीच ऊर्जा बनाए रखी।",
   "value_out_of_range": "@field @min और @max के बीच होना चाहिए",
-  "warning": "चेतावनी"
+  "warning": "चेतावनी",
+  "of_goal": "लक्ष्य का",
+  "weight_to_go": "@weight बाकी",
+  "legend_your_weight": "आपका वज़न",
+  "legend_goal": "लक्ष्य (@weight)",
+  "goal_tag": "लक्ष्य"
 }

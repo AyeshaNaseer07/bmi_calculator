@@ -49,27 +49,18 @@ class WeightTrackingScreen extends StatelessWidget {
               final goalStr = hasRecords
                   ? '${goal.toStringAsFixed(1)}${'unit_kg'.tr}'
                   : '00.0${'unit_kg'.tr}';
-              final centerValStr = hasRecords
-                  ? current.toStringAsFixed(1)
-                  : '00.0';
+              final toGoStr = 'weight_to_go'.trParams({
+                'weight':
+                    '${(hasRecords ? (goal - current).abs() : 0.0).toStringAsFixed(1)} ${'unit_kg'.tr}',
+              });
               final progressVal = hasRecords
                   ? (goal > 0
                         ? (current / goal).clamp(0.0, 1.0)
                         : (current / 60.0).clamp(0.0, 1.0))
                   : 0.05;
 
-              final pWeek = controller.progressThisWeek.value;
-              final pMonth = controller.progressThisMonth.value;
-              final pTotal = controller.progressTotal.value;
-              final weekStr = pWeek == 0.0
-                  ? '-0.0${'unit_kg'.tr}'
-                  : '${pWeek > 0 ? '+' : ''}${pWeek.toStringAsFixed(1)}${'unit_kg'.tr}';
-              final monthStr = pMonth == 0.0
-                  ? '-0.0${'unit_kg'.tr}'
-                  : '${pMonth > 0 ? '+' : ''}${pMonth.toStringAsFixed(1)}${'unit_kg'.tr}';
-              final totalStr = pTotal == 0.0
-                  ? '-0.0${'unit_kg'.tr}'
-                  : '${pTotal > 0 ? '+' : ''}${pTotal.toStringAsFixed(1)}${'unit_kg'.tr}';
+              final percentStr = '${(progressVal * 100).round()}%';
+
               const double calculatedMinY = 0.0;
               const double calculatedMaxY = 140.0;
               const double calculatedInterval = 20.0;
@@ -119,56 +110,66 @@ class WeightTrackingScreen extends StatelessWidget {
                         ),
 
                         // Center Ring Gauge
-                        SizedBox(
-                          width: 90.w,
-                          height: 90.w,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: 80.w,
-                                height: 80.w,
-                                child: CustomPaint(
-                                  painter: _GradientCircularProgressPainter(
-                                    progress: progressVal,
-                                    strokeWidth: 8.w,
-                                    backgroundColor: AppPalette.surfaceMint,
-                                  ),
-                                ),
-                              ),
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 90.w,
+                              height: 90.w,
+                              child: Stack(
+                                alignment: Alignment.center,
                                 children: [
-                                  Image.asset(
-                                    AppAssets.weightTrackingicon,
-                                    height: 24.h,
-                                    width: 24.w,
-                                  ),
-                                  SizedBox(height: 2.h),
-                                  Text(
-                                    centerValStr,
-                                    style: TextStyle(
-                                      color: AppPalette.textPrimary,
-                                      fontSize: 15.sp,
-                                      fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.30,
+                                  SizedBox(
+                                    width: 80.w,
+                                    height: 80.w,
+                                    child: CustomPaint(
+                                      painter: _GradientCircularProgressPainter(
+                                        progress: progressVal,
+                                        strokeWidth: 8.w,
+                                        backgroundColor: AppPalette.surfaceMint,
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    'unit_kg'.tr,
-                                    style: TextStyle(
-                                      color: AppPalette.textPrimary,
-                                      fontSize: 11.sp,
-                                      fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.30,
-                                    ),
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        percentStr,
+                                        style: TextStyle(
+                                          color: AppPalette.textPrimary,
+                                          fontSize: 17.sp,
+                                          fontFamily: 'Inter',
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                      Text(
+                                        'of_goal'.tr,
+                                        style: TextStyle(
+                                          color: AppPalette.textPrimary,
+                                          fontSize: 10.sp,
+                                          fontFamily: 'Inter',
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Text(
+                              toGoStr,
+                              style: TextStyle(
+                                color: AppPalette.textPrimary,
+                                fontSize: 11.sp,
+                                fontFamily: 'Inter',
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ],
                         ),
 
                         // Goal Weight
@@ -327,19 +328,14 @@ class WeightTrackingScreen extends StatelessWidget {
                         // Legend row
                         Row(
                           children: [
-                            // Current weight legend
-                            Container(
-                              width: 10.w,
-                              height: 10.w,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF2FD1A6),
-                                shape: BoxShape.circle,
-                              ),
+                            _legendLineMarker(
+                              color: const Color(0xFF2FD1A6),
+                              dashed: false,
                             ),
-                            SizedBox(width: 5.w),
+                            SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                'current_weight'.tr,
+                                'legend_your_weight'.tr,
                                 style: TextStyle(
                                   color: AppPalette.textBody,
                                   fontSize: 11.sp,
@@ -350,20 +346,15 @@ class WeightTrackingScreen extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 14.w),
-                            // Goal weight legend
-                            Container(
-                              width: 10.w,
-                              height: 10.w,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF97316),
-                                shape: BoxShape.circle,
-                              ),
+                            SizedBox(width: 16.w),
+                            _legendLineMarker(
+                              color: const Color(0xFFF97316),
+                              dashed: true,
                             ),
-                            SizedBox(width: 5.w),
+                            SizedBox(width: 6.w),
                             Flexible(
                               child: Text(
-                                'goal_weight'.tr,
+                                'legend_goal'.trParams({'weight': goalStr}),
                                 style: TextStyle(
                                   color: AppPalette.textBody,
                                   fontSize: 11.sp,
@@ -511,8 +502,7 @@ class WeightTrackingScreen extends StatelessWidget {
                                         LineChartBarData(
                                           spots: goalSpots,
                                           isCurved: false,
-                                          color: const Color(0xFFF97316)
-                                              .withValues(alpha: 0.25),
+                                          color: const Color(0xFFF97316),
                                           barWidth: 1.8.w,
                                           isStrokeCapRound: false,
                                           dashArray: [6, 4],
@@ -525,11 +515,10 @@ class WeightTrackingScreen extends StatelessWidget {
                                                   barData,
                                                   index,
                                                 ) {
-                                                  if (index ==
-                                                      goalSpots.length - 1) {
+                                                  if (index == 0) {
                                                     return _GoalLabelPainter(
                                                       label:
-                                                          '${spot.y.toStringAsFixed(1)}${'unit_kg'.tr}',
+                                                          '${'goal_tag'.tr} ${spot.y.toStringAsFixed(1)}',
                                                     );
                                                   }
                                                   return FlDotCirclePainter(
@@ -547,38 +536,6 @@ class WeightTrackingScreen extends StatelessWidget {
                                         ),
                                     ],
                             ),
-                          ),
-                        ),
-                        SizedBox(height: 16.h),
-
-                        // Bottom Progress Metrics Summary
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 12.h,
-                            horizontal: 8.w,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.surfaceMint,
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              _buildProgressMetric(
-                                value: weekStr,
-                                label: 'this_week'.tr,
-                              ),
-                              _buildProgressDivider(),
-                              _buildProgressMetric(
-                                value: monthStr,
-                                label: 'this_month'.tr,
-                              ),
-                              _buildProgressDivider(),
-                              _buildProgressMetric(
-                                value: totalStr,
-                                label: 'total_progress'.tr,
-                              ),
-                            ],
                           ),
                         ),
                       ],
@@ -609,7 +566,7 @@ class WeightTrackingScreen extends StatelessWidget {
           textDirection: TextDirection.ltr,
           child: SizedBox(
             width: chartWidth,
-            height: 185.h,
+            height: 250.h,
             child: Padding(
               // Room so the last dot / goal label isn't clipped at the edge.
               padding: EdgeInsets.only(right: scrollable ? 24.w : 0),
@@ -663,34 +620,14 @@ class WeightTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressMetric({required String value, required String label}) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            color: AppPalette.textPrimary,
-            fontSize: 13.sp,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Text(
-          label,
-          style: TextStyle(
-            color: AppPalette.textPrimary,
-            fontSize: 11.sp,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
+  Widget _legendLineMarker({required Color color, required bool dashed}) {
+    return SizedBox(
+      width: 24.w,
+      height: 10.w,
+      child: CustomPaint(
+        painter: _LegendMarkerPainter(color: color, dashed: dashed),
+      ),
     );
-  }
-
-  Widget _buildProgressDivider() {
-    return Container(height: 28.h, width: 1.w, color: Colors.grey);
   }
 }
 
@@ -791,16 +728,12 @@ class _WeightDotPainter extends FlDotPainter {
     final valueStr = spot.y.toStringAsFixed(1);
 
     if (isLast) {
-      final isNearTop = offset.dy < 10.0;
-      final badgeCenterY = isNearTop ? offset.dy + 18.0 : offset.dy - 16.0;
-
-      // Draw highlighted teal pill badge with downward pointer
       final textPainter = TextPainter(
         text: TextSpan(
-          text: valueStr,
+          text: '$valueStr ${'unit_kg'.tr}',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 9.0.sp,
+            fontSize: 10.0.sp,
             fontFamily: 'Inter',
             fontWeight: FontWeight.w700,
           ),
@@ -808,47 +741,26 @@ class _WeightDotPainter extends FlDotPainter {
         textDirection: TextDirection.ltr,
       )..layout();
 
-      final badgeWidth = textPainter.width + 10.0;
-      final badgeHeight = textPainter.height + 4.0;
+      final badgeWidth = textPainter.width + 18.0;
+      final badgeHeight = textPainter.height + 8.0;
+      // Below the dot, right edge kept close to the dot so it never clips.
       final badgeRect = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(offset.dx, badgeCenterY),
-          width: badgeWidth,
-          height: badgeHeight,
+        Rect.fromLTWH(
+          offset.dx + 14.0 - badgeWidth,
+          offset.dy + radius + 6.0,
+          badgeWidth,
+          badgeHeight,
         ),
-        Radius.circular(3.0.r),
+        Radius.circular(badgeHeight / 2),
       );
 
-      final badgePaint = Paint()
-        ..color = const Color(0xFF33D2AB)
-        ..style = PaintingStyle.fill;
+      canvas.drawRRect(badgeRect, Paint()..color = const Color(0xFF33D2AB));
 
-      // Draw rounded rectangle badge
-      canvas.drawRRect(badgeRect, badgePaint);
-
-      // Draw pointer (pointing down if badge above dot, pointing up if below dot)
-      final pointerPath = Path();
-      if (isNearTop) {
-        pointerPath
-          ..moveTo(offset.dx - 3.0, badgeCenterY - (badgeHeight / 2))
-          ..lineTo(offset.dx + 3.0, badgeCenterY - (badgeHeight / 2))
-          ..lineTo(offset.dx, offset.dy + 4.5)
-          ..close();
-      } else {
-        pointerPath
-          ..moveTo(offset.dx - 3.0, badgeCenterY + (badgeHeight / 2))
-          ..lineTo(offset.dx + 3.0, badgeCenterY + (badgeHeight / 2))
-          ..lineTo(offset.dx, offset.dy - 4.5)
-          ..close();
-      }
-      canvas.drawPath(pointerPath, badgePaint);
-
-      // Draw text inside badge
       textPainter.paint(
         canvas,
         Offset(
-          offset.dx - (textPainter.width / 2),
-          badgeCenterY - (textPainter.height / 2),
+          badgeRect.center.dx - textPainter.width / 2,
+          badgeRect.center.dy - textPainter.height / 2,
         ),
       );
     } else {
@@ -895,7 +807,7 @@ class _WeightDotPainter extends FlDotPainter {
   FlDotPainter lerp(FlDotPainter a, FlDotPainter b, double t) => b;
 }
 
-/// Draws a small orange pill badge at the end of the goal weight line.
+/// Draws a soft orange pill above the start of the goal weight line.
 class _GoalLabelPainter extends FlDotPainter {
   final String label;
 
@@ -903,52 +815,50 @@ class _GoalLabelPainter extends FlDotPainter {
 
   @override
   void draw(Canvas canvas, FlSpot spot, Offset offset) {
+    const orange = Color(0xFFF97316);
     final textPainter = TextPainter(
       text: TextSpan(
         text: label,
         style: TextStyle(
-          color: Colors.white,
-          fontSize: 8.5.sp,
+          color: orange,
+          fontSize: 10.sp,
           fontFamily: 'Inter',
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
 
-    final badgeWidth = textPainter.width + 8.0;
-    final badgeHeight = textPainter.height + 4.0;
-    // Always show badge ABOVE the line
-    final badgeCenterY = offset.dy - badgeHeight / 2 - 4.0;
-
+    final badgeWidth = textPainter.width + 18.0;
+    final badgeHeight = textPainter.height + 8.0;
+    final left = offset.dx + 4.0;
     final badgeRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(offset.dx, badgeCenterY),
-        width: badgeWidth,
-        height: badgeHeight,
+      Rect.fromLTWH(
+        left,
+        offset.dy - badgeHeight - 8.0,
+        badgeWidth,
+        badgeHeight,
       ),
-      Radius.circular(4.0.r),
+      Radius.circular(badgeHeight / 2),
     );
 
-    final paint = Paint()
-      ..color = const Color(0xFFF97316)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawRRect(badgeRect, paint);
-
-    // Tiny downward pointer triangle
-    final pointer = Path()
-      ..moveTo(offset.dx - 3.0, badgeCenterY + badgeHeight / 2)
-      ..lineTo(offset.dx + 3.0, badgeCenterY + badgeHeight / 2)
-      ..lineTo(offset.dx, offset.dy - 1.0)
-      ..close();
-    canvas.drawPath(pointer, paint);
+    canvas.drawRRect(
+      badgeRect,
+      Paint()..color = orange.withValues(alpha: 0.12),
+    );
+    canvas.drawRRect(
+      badgeRect,
+      Paint()
+        ..color = orange.withValues(alpha: 0.25)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
 
     textPainter.paint(
       canvas,
       Offset(
-        offset.dx - textPainter.width / 2,
-        badgeCenterY - textPainter.height / 2,
+        left + (badgeWidth - textPainter.width) / 2,
+        badgeRect.center.dy - textPainter.height / 2,
       ),
     );
   }
@@ -964,4 +874,38 @@ class _GoalLabelPainter extends FlDotPainter {
 
   @override
   FlDotPainter lerp(FlDotPainter a, FlDotPainter b, double t) => b;
+}
+
+class _LegendMarkerPainter extends CustomPainter {
+  final Color color;
+  final bool dashed;
+
+  const _LegendMarkerPainter({required this.color, required this.dashed});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    final y = size.height / 2;
+    if (dashed) {
+      double x = 0;
+      while (x < size.width) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset((x + 4).clamp(0, size.width), y),
+          paint,
+        );
+        x += 7;
+      }
+    } else {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      canvas.drawCircle(Offset(size.width / 2, y), 3.5, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LegendMarkerPainter old) =>
+      old.color != color || old.dashed != dashed;
 }

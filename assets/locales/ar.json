@@ -979,5 +979,10 @@
   "afternoon_snack": "وجبة خفيفة مسائية",
   "milestone_snack": "رائع! تناولت وجبتك الخفيفة وحافظت على طاقتك بين الوجبات.",
   "value_out_of_range": "يجب أن يكون @field بين @min و @max",
-  "warning": "تنبيه"
+  "warning": "تنبيه",
+  "of_goal": "من الهدف",
+  "weight_to_go": "@weight متبقٍ",
+  "legend_your_weight": "وزنك",
+  "legend_goal": "الهدف (@weight)",
+  "goal_tag": "الهدف"
 }

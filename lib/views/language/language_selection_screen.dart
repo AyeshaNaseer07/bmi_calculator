@@ -59,8 +59,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
         .indexWhere((l) => l.code == _selectedLang)
         .clamp(0, LocalizationService.supportedLanguages.length - 1);
     if (widget.fromProfile) _handPhase = _HandPhase.hidden;
-    // Opened again with a language chosen earlier: it may be far down the
-    // list, so scroll it into view.
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToSelected());
 
     _handController = AnimationController(
@@ -88,8 +86,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen>
     }
   }
 
-  /// Puts the selected language in the middle of the list (or as near as the
-  /// list's ends allow). Each row is 48 tall with a 12 gap.
   void _scrollToSelected() {
     if (!mounted || !_scrollController.hasClients || _selectedIndex == 0) {
       return;
