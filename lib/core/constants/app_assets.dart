@@ -34,7 +34,7 @@ abstract class AppAssets {
   static const String dashHeight = '$_dashIcons/ic_stat_height.svg';
 
   static const String homeAvatar = '$_imagesBase/home_img.png';
-  static const String homeAvatarDefault = '$_imagesBase/home_avatar.webp';
+  static const String homeAvatarDefault = '$_imagesBase/home_avatar.png';
   static const String homeMale = '$_imagesBase/home_male.webp';
   static const String homeFemale = '$_imagesBase/home_female.webp';
   static const String homeImgFemale = '$_imagesBase/home_img_1.png';
