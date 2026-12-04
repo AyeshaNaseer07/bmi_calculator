@@ -226,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         final profile = profileController.userProfile.value;
                         return SingleChildScrollView(
                           physics: const BouncingScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(18.w, 2.h, 18.w, 14.h),
+                          padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 4.h),
                           child: _buildDashboard(latest, profile),
                         );
                       }),
@@ -347,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     maxLines: 1,
                     style: TextStyle(
                       color: dashboard ? _navy : const Color(0xFF63C9B7),
-                      fontSize: dashboard ? 28.sp : 24.sp,
+                      fontSize: dashboard ? 24.sp : 24.sp,
                       fontFamily: dashboard ? 'Outfit' : 'Instrument Sans',
                       fontWeight: FontWeight.w700,
                     ),
@@ -355,7 +355,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               SizedBox(width: 8.w),
-              Text('👋', style: TextStyle(fontSize: dashboard ? 26.sp : 24.sp)),
+              Text('👋', style: TextStyle(fontSize: dashboard ? 24.sp : 24.sp)),
             ],
           ),
           SizedBox(height: dashboard ? 10.h : 8.h),
@@ -368,13 +368,13 @@ class _HomeScreenState extends State<HomeScreen> {
               style: dashboard
                   ? TextStyle(
                       color: _navy.withValues(alpha: 0.7),
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       fontFamily: 'Outfit',
                       fontWeight: FontWeight.w500,
                     )
                   : TextStyle(
                       color: AppPalette.textSecondary,
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       fontFamily: 'Inter',
                       fontWeight: FontWeight.w400,
                     ),
