@@ -743,10 +743,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       ? () => _confirmDeleteSelected(context)
                                       : null,
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 12.w,
-                                      vertical: 6.h,
-                                    ),
+                                    width: 32.w,
+                                    height: 32.w,
                                     decoration: BoxDecoration(
                                       color: _selectedRecordIds.isNotEmpty
                                           ? const Color(0xFF09B389)
@@ -755,29 +753,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             ),
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.trash,
-                                          size: 13.sp,
-                                          color: Colors.white,
-                                        ),
-                                        SizedBox(width: 4.w),
-                                        Flexible(
-                                          child: Text(
-                                            'delete'.tr,
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w700,
-                                              fontFamily: 'Inter',
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
+                                    child: Center(
+                                      child: Icon(
+                                        CupertinoIcons.trash,
+                                        size: 15.sp,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -790,10 +771,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     });
                                   },
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 6.h,
-                                    ),
+                                    width: 32.w,
+                                    height: 32.w,
                                     decoration: BoxDecoration(
                                       color: AppPalette.surface,
                                       borderRadius: BorderRadius.circular(8.r),
@@ -801,16 +780,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         color: AppPalette.border,
                                       ),
                                     ),
-                                    child: Text(
-                                      'cancel'.tr,
-                                      style: TextStyle(
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.close_rounded,
+                                        size: 16.sp,
                                         color: AppPalette.textSecondary,
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.w600,
-                                        fontFamily: 'Inter',
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ),

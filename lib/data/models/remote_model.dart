@@ -139,9 +139,11 @@ class RemoteModel {
   set notificationFrequency(String value) => _notificationFrequency = value;
   String get softPaywallAccess => _softPaywallAccess ?? 'true';
   set softPaywallAccess(String value) => _softPaywallAccess = value;
-  String get onbPaywallDefaultPlan => _onbPaywallDefaultPlan ?? 'monthly';
+  String get onbPaywallDefaultPlan =>
+      _onbPaywallDefaultPlan ?? defaultMonthlyProductId;
   set onbPaywallDefaultPlan(String value) => _onbPaywallDefaultPlan = value;
-  String get weekPaywallDefaultPlan => _weekPaywallDefaultPlan ?? 'monthly';
+  String get weekPaywallDefaultPlan =>
+      _weekPaywallDefaultPlan ?? defaultMonthlyProductId;
   set weekPaywallDefaultPlan(String value) => _weekPaywallDefaultPlan = value;
   String get onbPaywallScreen => _onbPaywallScreen ?? 'on';
   set onbPaywallScreen(String value) => _onbPaywallScreen = value;
@@ -452,11 +454,11 @@ class RemoteModel {
         ),
         onbPaywallDefaultPlan: _parseString(
           remoteConfig['onb_paywall_default_plan'],
-          'monthly',
+          defaultMonthlyProductId,
         ),
         weekPaywallDefaultPlan: _parseString(
           remoteConfig['week_paywall_default_plan'],
-          'monthly',
+          defaultMonthlyProductId,
         ),
         onbPaywallScreen: _parseString(
           remoteConfig['onb_paywall_screen'],
@@ -530,8 +532,8 @@ class RemoteModel {
       localNotification: 'on',
       notificationFrequency: 'd',
       softPaywallAccess: 'true',
-      onbPaywallDefaultPlan: 'monthly',
-      weekPaywallDefaultPlan: 'monthly',
+      onbPaywallDefaultPlan: defaultMonthlyProductId,
+      weekPaywallDefaultPlan: defaultMonthlyProductId,
       onbPaywallScreen: 'on',
       weekPaywallScreen: 'on',
       languageScreen: 'on',

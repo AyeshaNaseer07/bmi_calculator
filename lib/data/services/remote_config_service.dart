@@ -48,7 +48,7 @@ class RemoteConfigService extends GetxService {
 
     if (value.isNotEmpty && value == weeklyId) return SubscriptionPlan.weekly;
     if (value.isNotEmpty && value == monthlyId) return SubscriptionPlan.monthly;
-    return value == 'weekly' ? SubscriptionPlan.weekly : SubscriptionPlan.monthly;
+    return SubscriptionPlan.monthly;
   }
 
   int crossDelaySeconds(PaywallType type) => switch (type) {
