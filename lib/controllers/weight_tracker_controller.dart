@@ -86,6 +86,14 @@ class WeightTrackerController extends GetxController {
     }
   }
 
+  /// The earliest logged weight (by date), where goal progress starts from.
+  double get startWeight {
+    if (weightHistory.isEmpty) return 0.0;
+    return weightHistory
+        .reduce((a, b) => a.date.isAfter(b.date) ? b : a)
+        .weightKg;
+  }
+
   void setTimeframe(String timeframe) {
     selectedTimeframe.value = timeframe;
   }

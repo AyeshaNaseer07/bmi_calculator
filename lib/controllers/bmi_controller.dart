@@ -11,6 +11,14 @@ class BMIController extends GetxController {
   static const int minAge = 1;
   static const int maxAge = 120;
 
+  /// Allowed height: 119–221 cm, i.e. 3 ft 11 in – 7 ft 3 in.
+  static const double minHeightCm = 119.0;
+  static const double maxHeightCm = 221.0;
+
+  /// Allowed weight: 30–130 kg, i.e. 66.1–286.6 lb.
+  static const double minWeightKg = 30.0;
+  static const double maxWeightKg = 130.0;
+
   final StorageService _storage = Get.find<StorageService>();
 
   final Rx<Gender> selectedGender = Gender.male.obs;
@@ -104,11 +112,11 @@ class BMIController extends GetxController {
   }
 
   void setHeightFromInput(double cm) {
-    setHeight(cm.clamp(120.0, 220.0));
+    setHeight(cm.clamp(minHeightCm, maxHeightCm));
   }
 
   void setWeightFromInput(double kg) {
-    setWeight(kg.clamp(30.0, 130.0));
+    setWeight(kg.clamp(minWeightKg, maxWeightKg));
   }
 
   void toggleHeightUnit(bool useCm) {

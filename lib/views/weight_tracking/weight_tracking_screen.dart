@@ -49,17 +49,41 @@ class WeightTrackingScreen extends StatelessWidget {
               final goalStr = hasRecords
                   ? '${goal.toStringAsFixed(1)}${'unit_kg'.tr}'
                   : '00.0${'unit_kg'.tr}';
-              final toGoStr = 'weight_to_go'.trParams({
-                'weight':
-                    '${(hasRecords ? (goal - current).abs() : 0.0).toStringAsFixed(1)} ${'unit_kg'.tr}',
-              });
-              final progressVal = hasRecords
-                  ? (goal > 0
-                        ? (current / goal).clamp(0.0, 1.0)
-                        : (current / 60.0).clamp(0.0, 1.0))
-                  : 0.05;
+              // Progress runs from the first logged weight to the goal.
+              // Direction comes from where the current weight sits:
+              // above the goal = losing, below = gaining.
+              final double progressVal;
+              final String toGoStr;
+              final diff = current - goal;
+              final reached = hasRecords && goal > 0 && diff.abs() < 0.05;
+              if (!hasRecords || goal <= 0) {
+                progressVal = 0.0;
+                toGoStr = 'weight_to_go'.trParams({
+                  'weight': '0.0 ${'unit_kg'.tr}',
+                });
+              } else if (reached) {
+                progressVal = 1.0;
+                toGoStr = 'goal_weight_achieved'.tr;
+              } else {
+                final losing = diff > 0;
+                final start = controller.startWeight;
+                final total = (start - goal).abs();
+                final done = losing ? start - current : current - start;
+                final startedOnRightSide = losing ? start > goal : start < goal;
+                progressVal = startedOnRightSide && total > 0
+                    ? (done / total).clamp(0.0, 1.0)
+                    : 0.0;
+                toGoStr =
+                    (losing ? 'weight_more_to_lose' : 'weight_more_to_gain')
+                        .trParams({
+                          'weight':
+                              '${diff.abs().toStringAsFixed(1)} ${'unit_kg'.tr}',
+                        });
+              }
 
-              final percentStr = '${(progressVal * 100).round()}%';
+              // Only show 100% once the goal is actually reached.
+              final percentInt = (progressVal * 100).round();
+              final percentStr = '${reached ? 100 : percentInt.clamp(0, 99)}%';
 
               const double calculatedMinY = 0.0;
               const double calculatedMaxY = 140.0;
@@ -159,15 +183,25 @@ class WeightTrackingScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 4.h),
-                            Text(
-                              toGoStr,
-                              style: TextStyle(
-                                color: AppPalette.textPrimary,
-                                fontSize: 11.sp,
-                                fontFamily: 'Inter',
-                                fontWeight: FontWeight.w500,
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: 130.w),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  toGoStr,
+                                  style: TextStyle(
+                                    color: reached
+                                        ? const Color(0xFF08B289)
+                                        : AppPalette.textPrimary,
+                                    fontSize: 11.sp,
+                                    fontFamily: 'Inter',
+                                    fontWeight: reached
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                  maxLines: 1,
+                                ),
                               ),
-                              maxLines: 1,
                             ),
                           ],
                         ),
@@ -787,8 +821,18 @@ class _LegendMarkerPainter extends CustomPainter {
         x += 7;
       }
     } else {
+      // Same marker as the chart: white dot with a coloured ring.
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-      canvas.drawCircle(Offset(size.width / 2, y), 3.5, Paint()..color = color);
+      final c = Offset(size.width / 2, y);
+      canvas.drawCircle(c, 3.5, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        c,
+        3.5,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
   }
 

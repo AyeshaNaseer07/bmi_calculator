@@ -64,8 +64,12 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
     final isCm = Get.find<BMIController>().isCm.value;
     _warnRange(
       'height'.tr,
-      isCm ? '120 ${'unit_cm'.tr}' : '3 ${'unit_ft'.tr} 11 ${'unit_in'.tr}',
-      isCm ? '220 ${'unit_cm'.tr}' : '7 ${'unit_ft'.tr} 3 ${'unit_in'.tr}',
+      isCm
+          ? '${BMIController.minHeightCm.round()} ${'unit_cm'.tr}'
+          : '3 ${'unit_ft'.tr} 11 ${'unit_in'.tr}',
+      isCm
+          ? '${BMIController.maxHeightCm.round()} ${'unit_cm'.tr}'
+          : '7 ${'unit_ft'.tr} 3 ${'unit_in'.tr}',
     );
   }
 
@@ -176,24 +180,24 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
 
                   // Slider min/max range labels based on selected units
                   final (minFt, minInches) = BMIService.cmToFeetAndInches(
-                    120.0,
+                    BMIController.minHeightCm,
                   );
                   final (maxFt, maxInches) = BMIService.cmToFeetAndInches(
-                    220.0,
+                    BMIController.maxHeightCm,
                   );
                   final minHeightText = isCm
-                      ? '120 ${'unit_cm'.tr}'
+                      ? '${BMIController.minHeightCm.round()} ${'unit_cm'.tr}'
                       : '$minFt ${'unit_ft'.tr} $minInches ${'unit_in'.tr}';
                   final maxHeightText = isCm
-                      ? '220 ${'unit_cm'.tr}'
+                      ? '${BMIController.maxHeightCm.round()} ${'unit_cm'.tr}'
                       : '$maxFt ${'unit_ft'.tr} $maxInches ${'unit_in'.tr}';
 
                   final minWeightText = isKg
                       ? '30 ${'unit_kg'.tr}'
-                      : '${BMIService.kgToLbs(30.0).round()} ${'unit_lb'.tr}';
+                      : '${BMIService.kgToLbs(BMIController.minWeightKg).toStringAsFixed(1)} ${'unit_lb'.tr}';
                   final maxWeightText = isKg
                       ? '130 ${'unit_kg'.tr}'
-                      : '${BMIService.kgToLbs(130.0).round()} ${'unit_lb'.tr}';
+                      : '${BMIService.kgToLbs(BMIController.maxWeightKg).toStringAsFixed(1)} ${'unit_lb'.tr}';
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,8 +370,8 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                                     key: const ValueKey('h_cm'),
                                     value: hasHeight ? heightCm : null,
                                     unit: 'unit_cm'.tr,
-                                    min: 120,
-                                    max: 220,
+                                    min: BMIController.minHeightCm,
+                                    max: BMIController.maxHeightCm,
                                     showEdit: true,
                                     onChanged: controller.setHeight,
                                     onCommitted: controller.setHeightFromInput,
@@ -444,10 +448,13 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                               ),
                               child: Slider(
                                 value: hasHeight
-                                    ? heightCm.clamp(120.0, 220.0)
-                                    : 120.0,
-                                min: 120.0,
-                                max: 220.0,
+                                    ? heightCm.clamp(
+                                        BMIController.minHeightCm,
+                                        BMIController.maxHeightCm,
+                                      )
+                                    : BMIController.minHeightCm,
+                                min: BMIController.minHeightCm,
+                                max: BMIController.maxHeightCm,
                                 onChanged: (val) => controller.setHeight(
                                   isCm
                                       ? val.roundToDouble()
@@ -569,10 +576,13 @@ class _BMICalculatorScreenState extends State<BMICalculatorScreen> {
                               ),
                               child: Slider(
                                 value: hasWeight
-                                    ? weightKg.clamp(30.0, 130.0)
-                                    : 30.0,
-                                min: 30.0,
-                                max: 130.0,
+                                    ? weightKg.clamp(
+                                        BMIController.minWeightKg,
+                                        BMIController.maxWeightKg,
+                                      )
+                                    : BMIController.minWeightKg,
+                                min: BMIController.minWeightKg,
+                                max: BMIController.maxWeightKg,
                                 onChanged: (val) => controller.setWeight(val),
                               ),
                             ),

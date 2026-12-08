@@ -34,7 +34,6 @@ class RemoteModel {
   String? _onbPaywallDefaultPlan;
   String? _weekPaywallDefaultPlan;
   String? _onbPaywallScreen;
-  String? _weekPaywallScreen;
   String? _languageScreen;
   String? _onbPaywallPosition;
   String? _geminiApiKey;
@@ -149,8 +148,6 @@ class RemoteModel {
   set onbPaywallScreen(String value) => _onbPaywallScreen = value;
   String get languageScreen => _languageScreen ?? 'on';
   set languageScreen(String value) => _languageScreen = value;
-  String get weekPaywallScreen => _weekPaywallScreen ?? 'on';
-  set weekPaywallScreen(String value) => _weekPaywallScreen = value;
   String get onbPaywallPosition => _onbPaywallPosition ?? 'after';
   set onbPaywallPosition(String value) => _onbPaywallPosition = value;
   String get geminiApiKey => (_geminiApiKey ?? '').trim();
@@ -212,7 +209,6 @@ class RemoteModel {
     this._onbPaywallDefaultPlan,
     this._weekPaywallDefaultPlan,
     this._onbPaywallScreen,
-    this._weekPaywallScreen,
     this._languageScreen,
     this._onbPaywallPosition,
     this._geminiApiKey,
@@ -242,7 +238,6 @@ class RemoteModel {
   bool get isLocalNotificationEnabled => _isOn(localNotification);
   bool get isSoftPaywallAccessEnabled => _isOn(softPaywallAccess);
   bool get isOnbPaywallScreenEnabled => _isOn(onbPaywallScreen);
-  bool get isWeekPaywallScreenEnabled => _isOn(weekPaywallScreen);
   bool get isLanguageScreenEnabled => _isOn(languageScreen);
   bool get isPaywallBeforeOnboarding =>
       onbPaywallPosition.trim().toLowerCase() == 'before';
@@ -464,10 +459,6 @@ class RemoteModel {
           remoteConfig['onb_paywall_screen'],
           'on',
         ),
-        weekPaywallScreen: _parseString(
-          remoteConfig['week_paywall_screen'],
-          'on',
-        ),
         languageScreen: _parseString(remoteConfig['language_screen'], 'on'),
         onbPaywallPosition: _parseString(
           remoteConfig['onb_paywall_position'],
@@ -535,7 +526,6 @@ class RemoteModel {
       onbPaywallDefaultPlan: defaultMonthlyProductId,
       weekPaywallDefaultPlan: defaultMonthlyProductId,
       onbPaywallScreen: 'on',
-      weekPaywallScreen: 'on',
       languageScreen: 'on',
       onbPaywallPosition: 'after',
       geminiApiKey: '',
@@ -580,7 +570,6 @@ class RemoteModel {
       'onb_paywall_default_plan': onbPaywallDefaultPlan,
       'week_paywall_default_plan': weekPaywallDefaultPlan,
       'onb_paywall_screen': onbPaywallScreen,
-      'week_paywall_screen': weekPaywallScreen,
       'language_screen': languageScreen,
       'onb_paywall_position': onbPaywallPosition,
       'gemini_api_key': geminiApiKey,

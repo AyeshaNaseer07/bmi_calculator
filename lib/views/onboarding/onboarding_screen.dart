@@ -55,17 +55,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int get _adPageIndex => _includeAdPage ? 1 : -1;
   int get _firstContentIndex => _includeAdPage ? 2 : 1;
 
-  /// Dots stay as first laid out, so none appears or vanishes mid-flow.
-  int get _dotCount => _showFullScreenAd ? 4 : 3;
-  int get _activeDot =>
-      _showFullScreenAd && !_includeAdPage && _currentIndex >= 1
-      ? _currentIndex + 1
+  /// One dot per content page; the full-screen ad page has no dot (the
+  /// dots are hidden while it shows).
+  static const int _dotCount = 3;
+  int get _activeDot => _includeAdPage && _currentIndex > _adPageIndex
+      ? _currentIndex - 1
       : _currentIndex;
+
+  /// Step number for analytics, unchanged from before: when the ad page is
+  /// enabled it still counts as step 2, so content pages log 1, 3, 4.
+  int get _analyticsStep =>
+      _showFullScreenAd && _activeDot >= 1 ? _activeDot + 2 : _activeDot + 1;
 
   /// The Next button was tapped: logged by the step it is on (1, 2, 3 ...).
   void _onCtaTap() {
     AnalyticsService.log(AnalyticsService.obCtaClick, {
-      'step': '${_activeDot + 1}',
+      'step': '$_analyticsStep',
     });
     _onNext();
   }
@@ -74,7 +79,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_currentIndex == 0 && _includeAdPage) {
       final state = NativeAds.of(NativeAdPlacement.fullScreen).state.value;
       final hasAd =
-          state == AdMobNativeAdState.loaded || state == AdMobNativeAdState.loading;
+          state == AdMobNativeAdState.loaded ||
+          state == AdMobNativeAdState.loading;
       if (!hasAd) {
         // Drop the ad page, then slide straight to the next content page.
         setState(() => _includeAdPage = false);
@@ -175,7 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Dot Indicator (4 dots matching Figma)
+                        // Dot Indicator (one per content page)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(_dotCount, (index) {
@@ -262,13 +268,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           SizedBox(height: 10.h),
 
-          // Controls Row: 4 Indicator Dots on Left & NextButton on Right
+          // Controls Row: Indicator Dots on Left & NextButton on Right
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.w),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Dot Indicator (4 circular dots)
+                // Dot Indicator (one per content page)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(_dotCount, (index) {

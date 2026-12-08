@@ -507,11 +507,19 @@ class _AddWeightScreenState extends State<AddWeightScreen> {
           color: isError ? const Color(0xFFDC2626) : AppColors.textDark,
         ),
         decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: TextStyle(
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w400,
-            color: AppColors.textLight,
+          // Scales down instead of truncating in narrow fields (e.g. height).
+          hint: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              hint,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textLight,
+              ),
+            ),
           ),
           border: InputBorder.none,
           isDense: true,

@@ -38,6 +38,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  /// The empty BMI card, measured so the default couple art can sit behind it.
+  final GlobalKey _emptyCardKey = GlobalKey();
+  final RxnDouble _emptyCardTop = RxnDouble();
+
+  /// `home_avatar.png` is 1125 x 2748 and the couple ends in a straight cut
+  /// at row 507; that cut is tucked this far under the card's top edge.
+  static const double _avatarAspect = 2748 / 1125;
+  static const double _avatarCut = 507 / 2748;
+  static const double _avatarTuck = -1;
+
+  void _measureEmptyCard() {
+    final box = _emptyCardKey.currentContext?.findRenderObject() as RenderBox?;
+    final top = (box != null && box.attached && box.hasSize)
+        ? box.localToGlobal(Offset.zero).dy
+        : null;
+    final old = _emptyCardTop.value;
+    if (top == null ? old != null : (old == null || (old - top).abs() > 0.5)) {
+      _emptyCardTop.value = top;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +75,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final BMIController bmiController = Get.find<BMIController>();
     final ProfileController profileController = Get.find<ProfileController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _measureEmptyCard();
+    });
 
     return AppBackground(
       child: Scaffold(
@@ -108,9 +132,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
 
-                  final artTop = isTablet(context)
+                  var artTop = isTablet(context)
                       ? 10.h + MediaQuery.paddingOf(context).top - 44.h
                       : MediaQuery.paddingOf(context).top;
+                  final cardTop = _emptyCardTop.value;
+                  if (bgImage == AppAssets.homeAvatarDefault &&
+                      cardTop != null) {
+                    // Push the couple down so the straight cut at their waist is
+                    // hidden behind the card, as if they stand behind it.
+                    final cutY = 375.w * _avatarAspect * _avatarCut;
+                    artTop = math.max(artTop, cardTop + _avatarTuck - cutY);
+                  }
                   final gap = math.max(0.0, artTop);
                   return Stack(
                     children: [
@@ -200,24 +232,26 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Flexible(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
+                                    // Both cards scale together, so they
+                                    // always end up the same width.
                                     child: SizedBox(
-                                      width:
-                                          MediaQuery.of(context).size.width -
-                                          0 * side,
-                                      child: _buildEmptyBmiCard(),
+                                      width: MediaQuery.of(context).size.width,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          KeyedSubtree(
+                                            key: _emptyCardKey,
+                                            child: _buildEmptyBmiCard(),
+                                          ),
+                                          if (!isPremium) ...[
+                                            SizedBox(height: 16.h),
+                                            const _RemoveAdsCard(),
+                                          ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                if (!isPremium) ...[
-                                  SizedBox(height: 16.h),
-                                  // Keeps the page's usual 18-point margin.
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                    ),
-                                    child: const _RemoveAdsCard(),
-                                  ),
-                                ],
                               ],
                             ),
                           );
@@ -331,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final dashboard = hasData && category != null;
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: dashboard ? 215.w : 260.w),
+      constraints: BoxConstraints(maxWidth: dashboard ? 215.w : 205.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -360,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SizedBox(height: dashboard ? 10.h : 8.h),
           SizedBox(
-            width: dashboard ? null : 240.w,
+            width: dashboard ? null : 200.w,
             child: Text(
               dashboard
                   ? _categoryHeadline(category)
@@ -378,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontFamily: 'Inter',
                       fontWeight: FontWeight.w400,
                     ),
-              maxLines: 2,
+              maxLines: dashboard ? 2 : 3,
               overflow: TextOverflow.ellipsis,
             ),
           ),
