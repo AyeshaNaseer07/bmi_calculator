@@ -784,25 +784,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontFamily: 'Inter',
                 fontWeight: FontWeight.w800,
               ),
-              leadingIcon: isPremium
-                  ? null
-                  : SizedBox(
-                      width: _fit(22.5).w,
-                      height: _fit(20.5).w,
-                      child: Transform.translate(
-                        offset: Offset(_fit(-10).w, 0),
-                        child: OverflowBox(
-                          maxWidth: _fit(39).w,
-                          maxHeight: _fit(26).w,
-                          child: Image.asset(
-                            AppAssets.crownWhite,
-                            width: _fit(39).w,
-                            height: _fit(26).w,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ),
               trailingIcon: CtaArrowLottie(size: _fit(26).w),
               centerBesideTrailing: true,
               onPressed: EatBalancedMealsScreen.openMealPlan,

@@ -43,6 +43,9 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  // Delete / cancel controls in selection mode and its confirm dialog.
+  static const Color _kDeleteRed = Color(0xFFEF4444);
+  static const Color _kDeleteRedSoft = Color(0xFFFEE2E2);
   // Header buttons match the calendar icon asset (translucent teal circle).
   static const Color _headerButtonFill = Color(0x3634D0AD);
   static const Color _headerButtonIcon = Color(0xFF003A29);
@@ -105,10 +108,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: OutlinedButton.styleFrom(
+                    backgroundColor: AppPalette.surfaceMuted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    side: BorderSide(color: AppPalette.border),
+                    side: BorderSide(color: AppPalette.textMuted),
                     padding: EdgeInsets.symmetric(vertical: 10.h),
                   ),
                   child: Text(
@@ -116,7 +120,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppPalette.textSecondary,
+                      color: AppPalette.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -148,7 +152,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF09B389),
+                    backgroundColor: _kDeleteRed,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -217,10 +221,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: OutlinedButton.styleFrom(
+                    backgroundColor: AppPalette.surfaceMuted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    side: BorderSide(color: AppPalette.border),
+                    side: BorderSide(color: AppPalette.textMuted),
                     padding: EdgeInsets.symmetric(vertical: 10.h),
                   ),
                   child: Text(
@@ -228,7 +233,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppPalette.textSecondary,
+                      color: AppPalette.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -261,7 +266,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF09B389),
+                    backgroundColor: _kDeleteRed,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -745,19 +750,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   child: Container(
                                     width: 32.w,
                                     height: 32.w,
+                                    // Red when something is selected; a
+                                    // pale red with a visible icon otherwise.
                                     decoration: BoxDecoration(
                                       color: _selectedRecordIds.isNotEmpty
-                                          ? const Color(0xFF09B389)
-                                          : AppPalette.border.withValues(
-                                              alpha: 0.99,
-                                            ),
+                                          ? _kDeleteRed
+                                          : _kDeleteRedSoft,
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
                                     child: Center(
                                       child: Icon(
                                         CupertinoIcons.trash,
-                                        size: 15.sp,
-                                        color: Colors.white,
+                                        size: 16.sp,
+                                        color: _selectedRecordIds.isNotEmpty
+                                            ? Colors.white
+                                            : _kDeleteRed.withValues(
+                                                alpha: 0.55,
+                                              ),
                                       ),
                                     ),
                                   ),
@@ -774,17 +783,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     width: 32.w,
                                     height: 32.w,
                                     decoration: BoxDecoration(
-                                      color: AppPalette.surface,
+                                      color: AppPalette.surfaceMuted,
                                       borderRadius: BorderRadius.circular(8.r),
                                       border: Border.all(
-                                        color: AppPalette.border,
+                                        color: AppPalette.textMuted,
                                       ),
                                     ),
                                     child: Center(
                                       child: Icon(
                                         Icons.close_rounded,
-                                        size: 16.sp,
-                                        color: AppPalette.textSecondary,
+                                        size: 18.sp,
+                                        color: AppPalette.textPrimary,
                                       ),
                                     ),
                                   ),
