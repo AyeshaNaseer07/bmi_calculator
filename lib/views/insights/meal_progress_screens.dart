@@ -406,20 +406,18 @@ class MealProgressScreen extends StatelessWidget {
         return Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            // Description and plan badge, vertically centred on each other.
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: SizedBox(
-                    width: 200.w,
-                    child: Text(
-                      'consistent_nourishment_balance'.tr,
-                      style: bodyStyle(13.5, color: AppPalette.textBody),
-                    ),
+                  child: Text(
+                    'consistent_nourishment_balance'.tr,
+                    textAlign: TextAlign.start,
+                    style: bodyStyle(13.5, color: AppPalette.textBody),
                   ),
                 ),
+                SizedBox(width: 10.w),
                 Flexible(
                   child: Container(
                     padding: EdgeInsets.symmetric(
@@ -829,6 +827,8 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 16.0;
+    final p = progress.isNaN ? 0.0 : progress.clamp(0.0, 1.0);
+    final done = p >= 1.0;
     final rect =
         Offset(stroke / 2, stroke / 2) &
         Size(size.width - stroke, size.height - stroke);
@@ -843,11 +843,33 @@ class _RingPainter extends CustomPainter {
       ..shader = SweepGradient(
         startAngle: -math.pi / 2,
         endAngle: math.pi * 1.5,
-        colors: [const Color(0xFF006B4E), Color(0xFF2FD4A8)],
+        colors: done
+            // Full ring: ends on the start colour, so there is no seam.
+            ? const [_kRingStart, _kRingEnd, _kRingStart]
+            : const [_kRingStart, _kRingEnd],
       ).createShader(rect);
     canvas.drawArc(rect, 0, math.pi * 2, false, bg);
-    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * progress, false, fg);
+    if (p <= 0) return;
+    if (done) {
+      // Butt caps: round caps would overlap at the top and show a line.
+      fg.strokeCap = StrokeCap.butt;
+      canvas.drawArc(rect, 0, math.pi * 2, false, fg);
+      return;
+    }
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * p, false, fg);
+    // The round start cap pokes back past 12 o'clock, where the sweep
+    // gradient is at its light end colour; that showed as a light line
+    // across the start. Repaint the cap in the start colour.
+    final r = rect.width / 2;
+    canvas.drawCircle(
+      Offset(rect.center.dx, rect.center.dy - r),
+      stroke / 2,
+      Paint()..color = _kRingStart,
+    );
   }
+
+  static const _kRingStart = Color(0xFF006B4E);
+  static const _kRingEnd = Color(0xFF2FD4A8);
 
   @override
   bool shouldRepaint(covariant _RingPainter old) => old.progress != progress;

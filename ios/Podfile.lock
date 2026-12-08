@@ -1,11 +1,46 @@
 PODS:
-  - Ads-Global (8.4.0.5):
-    - Ads-Global/BUAdSDK (= 8.4.0.5)
-  - Ads-Global/BUAdSDK (8.4.0.5):
+  - Ads-Global (8.4.0.9):
+    - Ads-Global/BUAdSDK (= 8.4.0.9)
+  - Ads-Global/BUAdSDK (8.4.0.9):
     - Ads-Global/PangleSDK
     - Ads-Global/TikTokBusinessSDK
-  - Ads-Global/PangleSDK (8.4.0.5)
-  - Ads-Global/TikTokBusinessSDK (8.4.0.5)
+  - Ads-Global/PangleSDK (8.4.0.9)
+  - Ads-Global/TikTokBusinessSDK (8.4.0.9)
+  - AppLovinMediationBigoAdsAdapter (6.2.0.0):
+    - AppLovinSDK (>= 12.4.1)
+    - BigoADS (= 6.2.0)
+  - AppLovinMediationByteDanceAdapter (8.4.0.9.0):
+    - Ads-Global (= 8.4.0.9)
+    - AppLovinSDK (>= 13.0.0)
+  - AppLovinMediationChartboostAdapter (9.14.2.0):
+    - AppLovinSDK (>= 13.0.0)
+    - ChartboostSDK (= 9.14.2)
+  - AppLovinMediationFacebookAdapter (6.22.1.0):
+    - AppLovinSDK (>= 13.0.0)
+    - FBAudienceNetwork (= 6.22.1)
+  - AppLovinMediationFyberAdapter (8.5.2.0):
+    - AppLovinSDK (>= 13.0.0)
+    - Fyber_Marketplace_SDK (= 8.5.2)
+  - AppLovinMediationGoogleAdapter (13.12.0.0):
+    - AppLovinSDK (>= 13.0.0)
+    - Google-Mobile-Ads-SDK (= 13.12.0)
+  - AppLovinMediationInMobiAdapter (11.5.0.0):
+    - AppLovinSDK (>= 13.0.0)
+    - InMobiSDK (= 11.5.0)
+  - AppLovinMediationMintegralAdapter (8.1.9.0.0):
+    - AppLovinSDK (>= 13.0.0)
+    - MintegralAdSDK (= 8.1.9)
+    - MintegralAdSDK/BidSplashAd (= 8.1.9)
+  - AppLovinMediationUnityAdsAdapter (4.22.0.0):
+    - AppLovinSDK (>= 13.0.0)
+    - UnityAds (= 4.22.0)
+  - AppLovinMediationVungleAdapter (7.8.0.0):
+    - AppLovinSDK (>= 13.0.0)
+    - VungleAds (= 7.8.0)
+  - AppLovinMediationYandexAdapter (8.7.1.0):
+    - AppLovinSDK (>= 11.4.0)
+    - YandexMobileAds (= 8.7.1)
+  - AppLovinSDK (13.7.1)
   - AppMetricaAdSupport (7.0.0):
     - AppMetricaCore (= 7.0.0)
     - AppMetricaCoreExtension (= 7.0.0)
@@ -200,30 +235,6 @@ PODS:
   - flutter_timezone (0.0.1):
     - Flutter
   - Fyber_Marketplace_SDK (8.5.2)
-  - gma_mediation_chartboost (1.8.1):
-    - Flutter
-    - GoogleMobileAdsMediationChartboost (~> 9.14.2.0)
-  - gma_mediation_dtexchange (1.4.2):
-    - Flutter
-    - GoogleMobileAdsMediationFyber (~> 8.5.2.0)
-  - gma_mediation_inmobi (2.4.1):
-    - Flutter
-    - GoogleMobileAdsMediationInMobi (~> 11.5.0.0)
-  - gma_mediation_liftoffmonetize (1.6.0):
-    - Flutter
-    - GoogleMobileAdsMediationVungle (~> 7.8.0.0)
-  - gma_mediation_meta (1.7.2):
-    - Flutter
-    - GoogleMobileAdsMediationFacebook (~> 6.22.1.0)
-  - gma_mediation_mintegral (2.2.0):
-    - Flutter
-    - GoogleMobileAdsMediationMintegral (~> 8.1.9.0)
-  - gma_mediation_pangle (4.3.0):
-    - Flutter
-    - GoogleMobileAdsMediationPangle (~> 8.4.0.5.0)
-  - gma_mediation_unity (1.12.1):
-    - Flutter
-    - GoogleMobileAdsMediationUnity (~> 4.21.0.0)
   - Google-Mobile-Ads-SDK (13.12.0):
     - GoogleUserMessagingPlatform (>= 1.1)
   - google_mobile_ads (9.1.0):
@@ -260,33 +271,6 @@ PODS:
   - GoogleDataTransport (10.1.1):
     - nanopb (~> 3.30910.0)
     - PromisesObjC (~> 2.4)
-  - GoogleMobileAdsMediationBigo (6.2.0.0):
-    - BigoADS (= 6.2.0)
-    - Google-Mobile-Ads-SDK (~> 13.3)
-  - GoogleMobileAdsMediationChartboost (9.14.2.0):
-    - ChartboostSDK (= 9.14.2)
-    - Google-Mobile-Ads-SDK (~> 13.3)
-  - GoogleMobileAdsMediationFacebook (6.22.1.0):
-    - FBAudienceNetwork (= 6.22.1)
-    - Google-Mobile-Ads-SDK (~> 13.3)
-  - GoogleMobileAdsMediationFyber (8.5.2.0):
-    - Fyber_Marketplace_SDK (= 8.5.2)
-    - Google-Mobile-Ads-SDK (~> 13.3)
-  - GoogleMobileAdsMediationInMobi (11.5.0.0):
-    - Google-Mobile-Ads-SDK (~> 13.3)
-    - InMobiSDK (= 11.5.0)
-  - GoogleMobileAdsMediationMintegral (8.1.9.0):
-    - Google-Mobile-Ads-SDK (~> 13.3)
-    - MintegralAdSDK/All (= 8.1.9)
-  - GoogleMobileAdsMediationPangle (8.4.0.5.0):
-    - Ads-Global (= 8.4.0.5)
-    - Google-Mobile-Ads-SDK (~> 13.6)
-  - GoogleMobileAdsMediationUnity (4.21.0.0):
-    - Google-Mobile-Ads-SDK (~> 13.3)
-    - UnityAds (= 4.21.0)
-  - GoogleMobileAdsMediationVungle (7.8.0.0):
-    - Google-Mobile-Ads-SDK (~> 13.3)
-    - VungleAds (= 7.8.0)
   - GoogleUserMessagingPlatform (3.1.0)
   - GoogleUtilities/AppDelegateSwizzler (8.1.5):
     - GoogleUtilities/Environment
@@ -326,24 +310,39 @@ PODS:
     - KSCrash/RecordingCore
   - KSCrash/RecordingCore (2.5.1):
     - KSCrash/Core
-  - MintegralAdSDK/All (8.1.9):
-    - MintegralAdSDK/BannerAd
-    - MintegralAdSDK/BidNativeAd
-    - MintegralAdSDK/InterstitialVideoAd
-    - MintegralAdSDK/NativeAd
-    - MintegralAdSDK/NativeAdvancedAd
-    - MintegralAdSDK/NewInterstitialAd
-    - MintegralAdSDK/RewardVideoAd
-    - MintegralAdSDK/SplashAd
+  - MintegralAdSDK (8.1.9):
+    - MintegralAdSDK/BannerAd (= 8.1.9)
+    - MintegralAdSDK/BidBannerAd (= 8.1.9)
+    - MintegralAdSDK/BidInterstitialVideoAd (= 8.1.9)
+    - MintegralAdSDK/BidNativeAd (= 8.1.9)
+    - MintegralAdSDK/BidNewInterstitialAd (= 8.1.9)
+    - MintegralAdSDK/BidRewardVideoAd (= 8.1.9)
+    - MintegralAdSDK/InterstitialVideoAd (= 8.1.9)
+    - MintegralAdSDK/NativeAd (= 8.1.9)
+    - MintegralAdSDK/NewInterstitialAd (= 8.1.9)
+    - MintegralAdSDK/RewardVideoAd (= 8.1.9)
   - MintegralAdSDK/BannerAd (8.1.9):
     - MintegralAdSDK/NativeAd
+  - MintegralAdSDK/BidBannerAd (8.1.9):
+    - MintegralAdSDK/BannerAd
+    - MintegralAdSDK/BidNativeAd
+  - MintegralAdSDK/BidInterstitialVideoAd (8.1.9):
+    - MintegralAdSDK/BidNativeAd
+    - MintegralAdSDK/InterstitialVideoAd
   - MintegralAdSDK/BidNativeAd (8.1.9):
     - MintegralAdSDK/NativeAd
+  - MintegralAdSDK/BidNewInterstitialAd (8.1.9):
+    - MintegralAdSDK/BidNativeAd
+    - MintegralAdSDK/NewInterstitialAd
+  - MintegralAdSDK/BidRewardVideoAd (8.1.9):
+    - MintegralAdSDK/BidNativeAd
+    - MintegralAdSDK/RewardVideoAd
+  - MintegralAdSDK/BidSplashAd (8.1.9):
+    - MintegralAdSDK/BidNativeAd
+    - MintegralAdSDK/SplashAd
   - MintegralAdSDK/InterstitialVideoAd (8.1.9):
     - MintegralAdSDK/NativeAd
   - MintegralAdSDK/NativeAd (8.1.9)
-  - MintegralAdSDK/NativeAdvancedAd (8.1.9):
-    - MintegralAdSDK/NativeAd
   - MintegralAdSDK/NewInterstitialAd (8.1.9):
     - MintegralAdSDK/InterstitialVideoAd
     - MintegralAdSDK/NativeAd
@@ -370,25 +369,33 @@ PODS:
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
-  - UnityAds (4.21.0):
-    - UnityCoherenceLib (~> 0.2.0)
-  - UnityCoherenceLib (0.2.1)
+  - UnityAds (4.22.0):
+    - UnityCoherenceLib (~> 0.3.0)
+  - UnityCoherenceLib (0.3.1)
   - url_launcher_ios (0.0.1):
     - Flutter
   - VungleAds (7.8.0)
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
-  - YandexMobileAds (8.8.0):
+  - YandexMobileAds (8.7.1):
     - AppMetricaAdSupport (>= 7.0.0, ~> 7.0)
     - AppMetricaCore (>= 7.0.0, ~> 7.0)
     - AppMetricaCrashes (>= 7.0.0, ~> 7.0)
     - AppMetricaLibraryAdapter (>= 7.0.0, ~> 7.0)
-  - YandexMobileAdsAdMobAdapters (8.8.0.0):
-    - Google-Mobile-Ads-SDK (~> 13.12.0)
-    - YandexMobileAds (~> 8.8.0)
 
 DEPENDENCIES:
+  - AppLovinMediationBigoAdsAdapter
+  - AppLovinMediationByteDanceAdapter
+  - AppLovinMediationChartboostAdapter
+  - AppLovinMediationFacebookAdapter
+  - AppLovinMediationFyberAdapter
+  - AppLovinMediationGoogleAdapter
+  - AppLovinMediationInMobiAdapter
+  - AppLovinMediationMintegralAdapter
+  - AppLovinMediationUnityAdsAdapter
+  - AppLovinMediationVungleAdapter
+  - AppLovinMediationYandexAdapter
   - appsflyer_sdk (from `.symlinks/plugins/appsflyer_sdk/ios`)
   - firebase_analytics (from `.symlinks/plugins/firebase_analytics/ios`)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
@@ -398,17 +405,8 @@ DEPENDENCIES:
   - Flutter (from `Flutter`)
   - flutter_local_notifications (from `.symlinks/plugins/flutter_local_notifications/ios`)
   - flutter_timezone (from `.symlinks/plugins/flutter_timezone/ios`)
-  - gma_mediation_chartboost (from `.symlinks/plugins/gma_mediation_chartboost/ios`)
-  - gma_mediation_dtexchange (from `.symlinks/plugins/gma_mediation_dtexchange/ios`)
-  - gma_mediation_inmobi (from `.symlinks/plugins/gma_mediation_inmobi/ios`)
-  - gma_mediation_liftoffmonetize (from `.symlinks/plugins/gma_mediation_liftoffmonetize/ios`)
-  - gma_mediation_meta (from `.symlinks/plugins/gma_mediation_meta/ios`)
-  - gma_mediation_mintegral (from `.symlinks/plugins/gma_mediation_mintegral/ios`)
-  - gma_mediation_pangle (from `.symlinks/plugins/gma_mediation_pangle/ios`)
-  - gma_mediation_unity (from `.symlinks/plugins/gma_mediation_unity/ios`)
   - google_mobile_ads (from `.symlinks/plugins/google_mobile_ads/ios`)
   - GoogleAdsOnDeviceConversion
-  - GoogleMobileAdsMediationBigo
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - in_app_purchase_storekit (from `.symlinks/plugins/in_app_purchase_storekit/darwin`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
@@ -416,11 +414,22 @@ DEPENDENCIES:
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
-  - YandexMobileAdsAdMobAdapters (~> 8.8.0)
 
 SPEC REPOS:
   trunk:
     - Ads-Global
+    - AppLovinMediationBigoAdsAdapter
+    - AppLovinMediationByteDanceAdapter
+    - AppLovinMediationChartboostAdapter
+    - AppLovinMediationFacebookAdapter
+    - AppLovinMediationFyberAdapter
+    - AppLovinMediationGoogleAdapter
+    - AppLovinMediationInMobiAdapter
+    - AppLovinMediationMintegralAdapter
+    - AppLovinMediationUnityAdsAdapter
+    - AppLovinMediationVungleAdapter
+    - AppLovinMediationYandexAdapter
+    - AppLovinSDK
     - AppMetricaAdSupport
     - AppMetricaCore
     - AppMetricaCoreExtension
@@ -462,15 +471,6 @@ SPEC REPOS:
     - GoogleAdsOnDeviceConversion
     - GoogleAppMeasurement
     - GoogleDataTransport
-    - GoogleMobileAdsMediationBigo
-    - GoogleMobileAdsMediationChartboost
-    - GoogleMobileAdsMediationFacebook
-    - GoogleMobileAdsMediationFyber
-    - GoogleMobileAdsMediationInMobi
-    - GoogleMobileAdsMediationMintegral
-    - GoogleMobileAdsMediationPangle
-    - GoogleMobileAdsMediationUnity
-    - GoogleMobileAdsMediationVungle
     - GoogleUserMessagingPlatform
     - GoogleUtilities
     - InMobiSDK
@@ -484,7 +484,6 @@ SPEC REPOS:
     - UnityCoherenceLib
     - VungleAds
     - YandexMobileAds
-    - YandexMobileAdsAdMobAdapters
 
 EXTERNAL SOURCES:
   appsflyer_sdk:
@@ -505,22 +504,6 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/flutter_local_notifications/ios"
   flutter_timezone:
     :path: ".symlinks/plugins/flutter_timezone/ios"
-  gma_mediation_chartboost:
-    :path: ".symlinks/plugins/gma_mediation_chartboost/ios"
-  gma_mediation_dtexchange:
-    :path: ".symlinks/plugins/gma_mediation_dtexchange/ios"
-  gma_mediation_inmobi:
-    :path: ".symlinks/plugins/gma_mediation_inmobi/ios"
-  gma_mediation_liftoffmonetize:
-    :path: ".symlinks/plugins/gma_mediation_liftoffmonetize/ios"
-  gma_mediation_meta:
-    :path: ".symlinks/plugins/gma_mediation_meta/ios"
-  gma_mediation_mintegral:
-    :path: ".symlinks/plugins/gma_mediation_mintegral/ios"
-  gma_mediation_pangle:
-    :path: ".symlinks/plugins/gma_mediation_pangle/ios"
-  gma_mediation_unity:
-    :path: ".symlinks/plugins/gma_mediation_unity/ios"
   google_mobile_ads:
     :path: ".symlinks/plugins/google_mobile_ads/ios"
   image_picker_ios:
@@ -539,7 +522,19 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
-  Ads-Global: 9522a223870ade435033e8857fb99393cf98b2ce
+  Ads-Global: 9ac1c6c8caa37246e7b0eb53f4c96de524e9b66a
+  AppLovinMediationBigoAdsAdapter: bb5582273d24ea4150466981e83eceb5053e29f3
+  AppLovinMediationByteDanceAdapter: 3d13d48d8f7b362a5069b08ba1be86011ba2af4b
+  AppLovinMediationChartboostAdapter: 15f0f4eae43e4d19ce6564994ea31d31fcb4997c
+  AppLovinMediationFacebookAdapter: e15f7a64281dbe0d4180d4d847ec9f0c5e8cf23f
+  AppLovinMediationFyberAdapter: 6b8a9e29a7fcd6d0c3285d7b45f71292be18115c
+  AppLovinMediationGoogleAdapter: 4f8dbdd9bac165c29f19152f2499691ca701809f
+  AppLovinMediationInMobiAdapter: c04726d52afa485c4cf93e628ef69b8d4cb42d38
+  AppLovinMediationMintegralAdapter: 09fa27abe1ab1e27442deab025be7cb6f096afb1
+  AppLovinMediationUnityAdsAdapter: 3fdba994e18ec1d1c70059ed6f186daf10fa5b94
+  AppLovinMediationVungleAdapter: e1845324e8bcc20594b1f667238deb9af7d8d313
+  AppLovinMediationYandexAdapter: 2d7b1bd4710f8dc639e6ed88b2e33d1ae2be77c9
+  AppLovinSDK: 8996248a852d489350b4c44aa99f76a038538410
   AppMetricaAdSupport: 6e3b2164c2f1c8a3965bc2c3d2f7f79bf81f175b
   AppMetricaCore: 524d08d9489fc2499787374f6e3ec63e55523d21
   AppMetricaCoreExtension: c17f06d7eed06302bf92655b9334f3abd4952284
@@ -586,28 +581,11 @@ SPEC CHECKSUMS:
   flutter_local_notifications: 643a3eda1ce1c0599413ca31672536d423dee214
   flutter_timezone: 7c838e17ffd4645d261e87037e5bebf6d38fe544
   Fyber_Marketplace_SDK: 0c0bd76419751aa4b2d88bcebff7ec6dd34773eb
-  gma_mediation_chartboost: 986945bef64d6382906e599cf082ac87aa7d0838
-  gma_mediation_dtexchange: d899740198e02e0aded51b1b54335dffc1d4ad89
-  gma_mediation_inmobi: efcce4be507cf326869e6036f8f954bdea54b55d
-  gma_mediation_liftoffmonetize: a6c79559b7e17ebb305908486f155f05174509f3
-  gma_mediation_meta: 61a81ecb8a726e3d957ddf0b5eb087a4139c2cde
-  gma_mediation_mintegral: 751e9452fc31357d9f6e9fbe8b95b182b772635a
-  gma_mediation_pangle: 5453949ee759efd77e2c47c6dd8cf54c3e03f633
-  gma_mediation_unity: 0afde2ecdc57d3d58ae93392e460fff3ad71c87a
   Google-Mobile-Ads-SDK: cbfc0aa6883afbad2ff3dcccce75b673ff8d3f65
   google_mobile_ads: 6b1c16497394528f4a59e76e2fc947cb32b101e2
   GoogleAdsOnDeviceConversion: 41f168313b305040f4af27093d3c0af5ba46a9a3
   GoogleAppMeasurement: f2f676480e4c97936df934aa181bc29caea46975
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
-  GoogleMobileAdsMediationBigo: b311181c6c8513694653c1a65e65debad07ed58a
-  GoogleMobileAdsMediationChartboost: 205e27102dcdeb7343771a0e618369b144de833d
-  GoogleMobileAdsMediationFacebook: a48700800d2c3a7fe4fb51d8dca14dc564b49c45
-  GoogleMobileAdsMediationFyber: be807720320be897dd3206e0c5509381d2c65feb
-  GoogleMobileAdsMediationInMobi: cd21b189aa7f72945482fd990914fc5705a083d6
-  GoogleMobileAdsMediationMintegral: 676e26e82873ba437a0557cde396c5bc1e284314
-  GoogleMobileAdsMediationPangle: b9f0636897c2ca8cb26ac72d7b74375c5f0f7b32
-  GoogleMobileAdsMediationUnity: 788c57963a25f7b55be54052d79ab8a6d152528d
-  GoogleMobileAdsMediationVungle: cd14acdd9109dec7e10b3728f8ef68ce09afa419
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
   image_picker_ios: e0ece4aa2a75771a7de3fa735d26d90817041326
@@ -622,14 +600,13 @@ SPEC CHECKSUMS:
   PurchaseConnector: a5314b19fe4eb10401229a0be420f81412f600b6
   share_plus: 50da8cb520a8f0f65671c6c6a99b3617ed10a58a
   shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
-  UnityAds: caaccd3367f77a9a64b061404c5cc8eb2df20103
-  UnityCoherenceLib: 80ffdc0e3f22c741761dcc1ecb0f5eb6fff3262e
+  UnityAds: 6fcd95d75bfc73806829055e970809f98c1b0758
+  UnityCoherenceLib: 50b24a9d9dc2f985e9b370f46a2b9bbaa607a157
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   VungleAds: ae45e67efc4930498b5ce0f6bd635a33fb5ff397
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
-  YandexMobileAds: d6fd3ef4c85f0d5cba3cc23604a723d7069f28b0
-  YandexMobileAdsAdMobAdapters: 2697e84c3b0ff34301286de3e209bb84e0294bf0
+  YandexMobileAds: c181b8634e355faaa22e494710e5b74326fc514c
 
-PODFILE CHECKSUM: 5e7812dde9d4d99c3de55b75310aee6d4ade9a2e
+PODFILE CHECKSUM: d1ab3b50a05539abc84086024887f28a9d5985cc
 
 COCOAPODS: 1.17.0

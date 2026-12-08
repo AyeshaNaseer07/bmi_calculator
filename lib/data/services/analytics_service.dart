@@ -23,6 +23,14 @@ class AnalyticsService {
   static const obPurchase = 'OB_IAP_Count';
   static const innerPaywallPurchase = 'inner_paywall_purchase';
   static const purchaseStart = 'purchase_start';
+  static const onbPremiumContinueTap = 'onb_premium_continue_tap';
+  static const innerPremiumContinueTap = 'inner_premium_continue_tap';
+  static const onbPremiumPurchase = 'onb_premium_purchase';
+  static const innerPremiumPurchase = 'inner_premium_purchase';
+  static const onbWeeklyPurchased = 'onb_weekly_purchased';
+  static const onbMonthlyPurchased = 'onb_monthly_purchased';
+  static const innerWeeklyPurchased = 'inner_weekly_purchased';
+  static const innerMonthlyPurchased = 'inner_monthly_purchased';
   static const bmiCalculated = 'bmi_calculated';
   static const weightLogged = 'weight_logged';
   static const insightsGenerated = 'insights_generated';
@@ -53,20 +61,41 @@ class AnalyticsService {
     String? plan,
   }) async {
     unawaited(log(paywallContinueClick, {'type': legacyType}));
+    unawaited(
+      _logWithAppsFlyer(
+        onboarding ? onbPremiumContinueTap : innerPremiumContinueTap,
+        {'plan': plan},
+      ),
+    );
     await _logWithAppsFlyer(
       onboarding ? obPaywallContinueClick : innerPaywallContinueClick,
       {'plan': plan},
     );
   }
 
+  /// A paywall purchase: the existing per-paywall event, plus
+  /// `onb_/inner_premium_purchase` and `onb_/inner_{weekly|monthly}_purchased`.
   static Future<void> logPaywallPurchase({
     required bool onboarding,
     required String productId,
     required String plan,
-  }) => _logWithAppsFlyer(onboarding ? obPurchase : innerPaywallPurchase, {
-    'product_id': productId,
-    'plan': plan,
-  });
+  }) async {
+    final params = {'product_id': productId, 'plan': plan};
+    final planEvent = switch (plan) {
+      'weekly' => onboarding ? onbWeeklyPurchased : innerWeeklyPurchased,
+      'monthly' => onboarding ? onbMonthlyPurchased : innerMonthlyPurchased,
+      _ => null,
+    };
+    await Future.wait([
+      _logWithAppsFlyer(onboarding ? obPurchase : innerPaywallPurchase, params),
+      _logWithAppsFlyer(
+        onboarding ? onbPremiumPurchase : innerPremiumPurchase,
+        params,
+      ),
+      if (planEvent != null) _logWithAppsFlyer(planEvent, params),
+    ]);
+  }
+
   static Future<void> logPurchase(String productId) =>
       _logWithAppsFlyer(iap, {'product_id': productId});
   static Future<void> _logWithAppsFlyer(

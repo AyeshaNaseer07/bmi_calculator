@@ -41,6 +41,10 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The empty BMI card, measured so the default couple art can sit behind it.
   final GlobalKey _emptyCardKey = GlobalKey();
   final RxnDouble _emptyCardTop = RxnDouble();
+  final RxnDouble _emptyCardWidth = RxnDouble();
+
+  /// On phones the art (375 wide) spans the card plus its 8-point margins.
+  static const double _artPerCardWidth = 375 / 359;
 
   /// `home_avatar.png` is 1125 x 2748 and the couple ends in a straight cut
   /// at row 507; that cut is tucked this far under the card's top edge.
@@ -56,6 +60,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final old = _emptyCardTop.value;
     if (top == null ? old != null : (old == null || (old - top).abs() > 0.5)) {
       _emptyCardTop.value = top;
+    }
+    // Rendered width, after the FittedBox has scaled the card down.
+    double? width;
+    if (top != null) {
+      final right = box!.localToGlobal(Offset(box.size.width, 0)).dx;
+      width = right - box.localToGlobal(Offset.zero).dx;
+    }
+    final oldW = _emptyCardWidth.value;
+    if (width == null
+        ? oldW != null
+        : (oldW == null || (oldW - width).abs() > 0.5)) {
+      _emptyCardWidth.value = width;
     }
   }
 
@@ -110,37 +126,65 @@ class _HomeScreenState extends State<HomeScreen> {
                     bgImage = AppAssets.homeAvatarDefault;
                   }
 
+                  final tablet = isTablet(context);
+                  final cardTop = _emptyCardTop.value;
+                  final cardWidth = _emptyCardWidth.value;
+                  // iPad: the empty card is scaled down and centred, so the
+                  // couple is sized and centred to the card (as on phones);
+                  // otherwise part of them sticks out past the card and the
+                  // straight cut at their waist shows.
+                  final fitToCard =
+                      tablet &&
+                      bgImage == AppAssets.homeAvatarDefault &&
+                      cardTop != null &&
+                      cardWidth != null;
+                  final artWidth = fitToCard
+                      ? cardWidth * _artPerCardWidth
+                      : 375.w;
+
                   Widget art = Image.asset(
                     bgImage,
                     fit: BoxFit.fitWidth,
                     alignment: Alignment.topRight,
                   );
-                  if (isTablet(context)) {
+                  if (tablet) {
                     art = ShaderMask(
                       blendMode: BlendMode.dstIn,
-                      shaderCallback: (rect) => const LinearGradient(
-                        colors: [Colors.transparent, Colors.black],
-                        stops: [0.0, 0.5],
+                      shaderCallback: (rect) => LinearGradient(
+                        colors: fitToCard
+                            // Also fade the right edge: it no longer
+                            // reaches the side of the screen.
+                            ? const [
+                                Colors.transparent,
+                                Colors.black,
+                                Colors.black,
+                                Colors.transparent,
+                              ]
+                            : const [Colors.transparent, Colors.black],
+                        stops: fitToCard
+                            ? const [0.0, 0.5, 0.93, 1.0]
+                            : const [0.0, 0.5],
                       ).createShader(rect),
                       child: art,
                     );
                   }
                   Widget artBox() => MirrorOnRtl(
                     child: Align(
-                      alignment: Alignment.topRight,
-                      child: SizedBox(width: 375.w, child: art),
+                      alignment: fitToCard
+                          ? Alignment.topCenter
+                          : Alignment.topRight,
+                      child: SizedBox(width: artWidth, child: art),
                     ),
                   );
 
-                  var artTop = isTablet(context)
+                  var artTop = tablet
                       ? 10.h + MediaQuery.paddingOf(context).top - 44.h
                       : MediaQuery.paddingOf(context).top;
-                  final cardTop = _emptyCardTop.value;
                   if (bgImage == AppAssets.homeAvatarDefault &&
                       cardTop != null) {
                     // Push the couple down so the straight cut at their waist is
                     // hidden behind the card, as if they stand behind it.
-                    final cutY = 375.w * _avatarAspect * _avatarCut;
+                    final cutY = artWidth * _avatarAspect * _avatarCut;
                     artTop = math.max(artTop, cardTop + _avatarTuck - cutY);
                   }
                   final gap = math.max(0.0, artTop);
