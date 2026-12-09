@@ -7,17 +7,20 @@ import google_mobile_ads
 /// "Ad" badge over the media.
 class BmiNativeAdFactory: NSObject, FLTNativeAdFactory {
 
-  private static let accent = UIColor(red: 0x2E / 255, green: 0xC4 / 255, blue: 0xB6 / 255, alpha: 1)
   private static let headlineColor = UIColor(red: 0x1A / 255, green: 0x1A / 255, blue: 0x1A / 255, alpha: 1)
   private static let mutedText = UIColor(red: 0x6B / 255, green: 0x72 / 255, blue: 0x80 / 255, alpha: 1)
   private static let cornerRadius: CGFloat = 18
+  private static let ctaSideInset: CGFloat = 6
+  private static let ctaBottomInset: CGFloat = 8
   /// AdChoices distance from the top/right edges; >= 0.3 x corner radius so the curve never crops it.
   private static let adChoicesInset: CGFloat = 8
 
   func createNativeAd(_ nativeAd: NativeAd, customOptions: [AnyHashable: Any]?) -> NativeAdView? {
     // The ad view stays square and unclipped so the AdChoices icon is never
     // cropped. Rounded corners, background and clipping live on `card`.
-    let bottomInset = CGFloat((customOptions?["bottomInset"] as? NSNumber)?.doubleValue ?? 0)
+    // Flutter passes the home-indicator height; the indicator only needs
+    // ~13pt of clearance, so the button keeps just over half of it.
+    let bottomInset = CGFloat((customOptions?["bottomInset"] as? NSNumber)?.doubleValue ?? 0) * 0.55
     let adView = NativeAdView()
     adView.backgroundColor = .clear
     adView.clipsToBounds = false
@@ -91,8 +94,9 @@ class BmiNativeAdFactory: NSObject, FLTNativeAdFactory {
     badge.translatesAutoresizingMaskIntoConstraints = false
     badge.text = "Ad"
     badge.font = .systemFont(ofSize: 10, weight: .semibold)
+    // Translucent grey (not the teal accent): readable over any media.
     badge.textColor = .white
-    badge.backgroundColor = Self.accent
+    badge.backgroundColor = UIColor(white: 0.35, alpha: 0.6)
     badge.layer.cornerRadius = 6
     badge.clipsToBounds = true
 
@@ -133,9 +137,10 @@ class BmiNativeAdFactory: NSObject, FLTNativeAdFactory {
       textStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
 
       ctaButton.topAnchor.constraint(equalTo: iconView.bottomAnchor, constant: 12),
-      ctaButton.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-      ctaButton.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
-      ctaButton.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -(14 + bottomInset)),
+      // Wider button: smaller side insets than the text above it.
+      ctaButton.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: Self.ctaSideInset),
+      ctaButton.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -Self.ctaSideInset),
+      ctaButton.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -(Self.ctaBottomInset + bottomInset)),
       ctaButton.heightAnchor.constraint(equalToConstant: 44),
 
       badge.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),

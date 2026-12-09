@@ -107,7 +107,6 @@ abstract class AppAssets {
   static const String historyCalander = '$_imagesBase/calander_history.webp';
   static const String historyRestart = '$_imagesBase/history_restart.webp';
   static const String premiumCrown = '$_imagesBase/premium_crown.webp';
-  static const String crownWhite = '$_imagesBase/white_crown.webp';
   static const String mealProtein = '$_imagesBase/meal_protein.webp';
   static const String categoryCross = '$_imagesBase/category_cross.webp';
 

@@ -2,18 +2,20 @@ import Foundation
 import UIKit
 import google_mobile_ads
 
-/// Full-screen native ad (factoryId "bmiFullScreenNative"): black canvas with
+/// Full-screen native ad (factoryId "bmiFullScreenNative"): white canvas with
 /// the media filling the screen, then [icon] [headline / body] and a
 /// full-width call to action pinned to the bottom, with an "Ad" badge.
 class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
 
-  private static let accent = UIColor(red: 0x2E / 255, green: 0xC4 / 255, blue: 0xB6 / 255, alpha: 1)
+  // Same text colours as the app's other native ad (BmiNativeAdFactory).
+  private static let headlineColor = UIColor(red: 0x1A / 255, green: 0x1A / 255, blue: 0x1A / 255, alpha: 1)
+  private static let mutedText = UIColor(red: 0x6B / 255, green: 0x72 / 255, blue: 0x80 / 255, alpha: 1)
   /// AdChoices distance from the top/right edges, so it is never flush or cropped.
   private static let adChoicesInset: CGFloat = 10
 
   func createNativeAd(_ nativeAd: NativeAd, customOptions: [AnyHashable: Any]?) -> NativeAdView? {
     let adView = NativeAdView()
-    adView.backgroundColor = .black
+    adView.backgroundColor = .white
     adView.clipsToBounds = false
     adView.layer.masksToBounds = false
 
@@ -30,7 +32,7 @@ class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
 
     let info = UIView()
     info.translatesAutoresizingMaskIntoConstraints = false
-    info.backgroundColor = .black
+    info.backgroundColor = .white
     adView.addSubview(info)
 
     let iconView = UIImageView()
@@ -49,7 +51,7 @@ class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
     let headlineLabel = UILabel()
     headlineLabel.text = nativeAd.headline
     headlineLabel.font = .boldSystemFont(ofSize: 18)
-    headlineLabel.textColor = .white
+    headlineLabel.textColor = Self.headlineColor
     headlineLabel.numberOfLines = 1
     headlineLabel.lineBreakMode = .byTruncatingTail
     adView.headlineView = headlineLabel
@@ -57,7 +59,7 @@ class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
     let bodyLabel = UILabel()
     bodyLabel.text = nativeAd.body
     bodyLabel.font = .systemFont(ofSize: 13)
-    bodyLabel.textColor = UIColor.white.withAlphaComponent(0.7)
+    bodyLabel.textColor = Self.mutedText
     bodyLabel.numberOfLines = 2
     bodyLabel.lineBreakMode = .byTruncatingTail
     bodyLabel.isHidden = (nativeAd.body ?? "").isEmpty
@@ -67,8 +69,9 @@ class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
     badge.translatesAutoresizingMaskIntoConstraints = false
     badge.text = "Ad"
     badge.font = .systemFont(ofSize: 10, weight: .semibold)
-    badge.textColor = .white
-    badge.backgroundColor = Self.accent
+    // Light translucent grey with grey text, to suit the white canvas.
+    badge.textColor = Self.mutedText
+    badge.backgroundColor = UIColor(white: 0, alpha: 0.08)
     badge.layer.cornerRadius = 6
     badge.clipsToBounds = true
     badge.setContentHuggingPriority(.required, for: .horizontal)

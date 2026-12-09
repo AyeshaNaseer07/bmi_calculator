@@ -785,7 +785,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontWeight: FontWeight.w800,
               ),
               trailingIcon: CtaArrowLottie(size: _fit(26).w),
-              centerBesideTrailing: true,
               onPressed: EatBalancedMealsScreen.openMealPlan,
             );
           }),

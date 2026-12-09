@@ -139,6 +139,12 @@ class AppOpenAdManager with WidgetsBindingObserver {
     _load(fresh: true);
   }
 
+  /// The onboarding full-screen native ad page is on screen: coming back
+  /// from the background must not stack an app open ad on top of it.
+  bool _fullScreenNativeAdShowing = false;
+  void setFullScreenNativeAdShowing(bool showing) =>
+      _fullScreenNativeAdShowing = showing;
+
   void noteFullScreenAdClosed() => _lastAdClosedAt = DateTime.now();
   void skipNextResume() => _skipRequestedAt = DateTime.now();
 
@@ -325,6 +331,8 @@ class AppOpenAdManager with WidgetsBindingObserver {
       reason = 'disabled or premium';
     } else if (_isShowing || InterstitialAdManager.instance.isShowing) {
       reason = 'another ad is showing';
+    } else if (_fullScreenNativeAdShowing) {
+      reason = 'full-screen native ad is on screen';
     } else if (_blockedRoutes.contains(Get.currentRoute)) {
       reason = 'on ${Get.currentRoute}';
     } else if (_episodeActive) {

@@ -8,6 +8,7 @@ import '../../core/routes/launch_flow.dart';
 import '../../data/models/remote_model.dart';
 import '../../data/services/analytics_service.dart';
 import '../../data/services/remote_config_service.dart';
+import '../widgets/ads/app_open_ad_manager.dart';
 import '../widgets/ads/full_screen_native_ad_page.dart';
 import '../widgets/ads/admob_native_ad.dart';
 import '../widgets/ads/native_ad_card.dart';
@@ -84,6 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (!hasAd) {
         // Drop the ad page, then slide straight to the next content page.
         setState(() => _includeAdPage = false);
+        _syncAppOpenAdBlock();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _onNext();
         });
@@ -106,8 +108,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _leaveOnboarding() => LaunchFlow.afterOnboarding();
 
+  /// No app open ad on return from the background while the full-screen
+  /// native ad page is showing.
+  void _syncAppOpenAdBlock() {
+    AppOpenAdManager.instance.setFullScreenNativeAdShowing(
+      _includeAdPage && _currentIndex == _adPageIndex,
+    );
+  }
+
   @override
   void dispose() {
+    AppOpenAdManager.instance.setFullScreenNativeAdShowing(false);
     _pageController.dispose();
     super.dispose();
   }
@@ -125,6 +136,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               physics: const NeverScrollableScrollPhysics(),
               onPageChanged: (index) {
                 setState(() => _currentIndex = index);
+                _syncAppOpenAdBlock();
               },
               children: [
                 AnimatedSwitcher(
@@ -266,7 +278,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 4.h),
 
           // Controls Row: Indicator Dots on Left & NextButton on Right
           Padding(
@@ -298,13 +310,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
 
-          // Bottom Native Ad (full-width light grey strip)
+          // Bottom Native Ad (full-width light grey strip), directly under
+          // the controls: no padding above the ad.
           Container(
             width: double.infinity,
             color: const Color(0xFFF7F7F7),
-            padding: EdgeInsets.only(top: 12.h),
             // Runs to the bottom edge of the screen. The extra height is the
             // home indicator's area, which the ad keeps clear itself.
             child: NativeAdCard(
