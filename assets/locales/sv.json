@@ -979,5 +979,7 @@
   "legend_goal": "Mål (@weight)",
   "week_locked_title": "Vecka @n är låst",
   "week_locked_message": "Lås upp den här veckan för att se dina dagliga måltider, recept och framsteg.",
-  "unlock_now": "Lås upp nu"
+  "unlock_now": "Lås upp nu",
+  "weekly_plan": "Veckoplan",
+  "monthly_plan": "Månadsplan"
 }

@@ -979,5 +979,7 @@
   "legend_goal": "Meta (@weight)",
   "week_locked_title": "A semana @n está bloqueada",
   "week_locked_message": "Desbloqueie esta semana para ver suas refeições diárias, receitas e progresso.",
-  "unlock_now": "Desbloquear agora"
+  "unlock_now": "Desbloquear agora",
+  "weekly_plan": "Plano semanal",
+  "monthly_plan": "Plano mensal"
 }

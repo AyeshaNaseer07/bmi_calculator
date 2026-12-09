@@ -979,5 +979,7 @@
   "legend_goal": "ہدف (@weight)",
   "week_locked_title": "ہفتہ @n مقفل ہے",
   "week_locked_message": "اپنے روزانہ کھانے، ترکیبیں اور پیش رفت دیکھنے کے لیے اس ہفتے کو ان لاک کریں۔",
-  "unlock_now": "ابھی ان لاک کریں"
+  "unlock_now": "ابھی ان لاک کریں",
+  "weekly_plan": "ہفتہ وار منصوبہ",
+  "monthly_plan": "ماہانہ منصوبہ"
 }

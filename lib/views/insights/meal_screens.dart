@@ -390,6 +390,7 @@ void _openWeekPaywall(int week) {
     ),
     transition: Transition.downToUp,
     curve: Curves.easeOutCubic,
+    popGesture: false,
   );
 }
 
@@ -443,7 +444,7 @@ class _LockedWeek extends StatelessWidget {
               fontFamily: 'Inter',
               fontWeight: FontWeight.w600,
             ),
-            alignTrailingToEnd: false,
+            // Arrow pinned to the right corner, text centred.
             trailingIcon: CtaArrowLottie(size: 28.w),
             onPressed: () => _openWeekPaywall(week),
           ),

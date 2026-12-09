@@ -979,5 +979,7 @@
   "legend_goal": "目標 (@weight)",
   "week_locked_title": "第@n週はロック中です",
   "week_locked_message": "この週を解除すると、毎日の食事、レシピ、進捗を確認できます。",
-  "unlock_now": "今すぐ解除"
+  "unlock_now": "今すぐ解除",
+  "weekly_plan": "週間プラン",
+  "monthly_plan": "月間プラン"
 }

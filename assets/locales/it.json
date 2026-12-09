@@ -979,5 +979,7 @@
   "legend_goal": "Obiettivo (@weight)",
   "week_locked_title": "La settimana @n è bloccata",
   "week_locked_message": "Sblocca questa settimana per vedere i pasti giornalieri, le ricette e i progressi.",
-  "unlock_now": "Sblocca ora"
+  "unlock_now": "Sblocca ora",
+  "weekly_plan": "Piano Settimanale",
+  "monthly_plan": "Piano Mensile"
 }

@@ -979,5 +979,7 @@
   "legend_goal": "目标 (@weight)",
   "week_locked_title": "第@n周已锁定",
   "week_locked_message": "解锁本周即可查看每日餐食、食谱和进度。",
-  "unlock_now": "立即解锁"
+  "unlock_now": "立即解锁",
+  "weekly_plan": "周度方案",
+  "monthly_plan": "月度方案"
 }

@@ -979,5 +979,7 @@
   "legend_goal": "लक्ष्य (@weight)",
   "week_locked_title": "सप्ताह @n लॉक है",
   "week_locked_message": "अपने दैनिक भोजन, रेसिपी और प्रगति देखने के लिए इस सप्ताह को अनलॉक करें।",
-  "unlock_now": "अभी अनलॉक करें"
+  "unlock_now": "अभी अनलॉक करें",
+  "weekly_plan": "साप्ताहिक प्लान",
+  "monthly_plan": "मासिक प्लान"
 }

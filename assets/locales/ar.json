@@ -979,5 +979,7 @@
   "legend_goal": "الهدف (@weight)",
   "week_locked_title": "الأسبوع @n مقفل",
   "week_locked_message": "افتح هذا الأسبوع لرؤية وجباتك اليومية ووصفاتك وتقدمك.",
-  "unlock_now": "افتح الآن"
+  "unlock_now": "افتح الآن",
+  "weekly_plan": "الخطة الأسبوعية",
+  "monthly_plan": "الخطة الشهرية"
 }

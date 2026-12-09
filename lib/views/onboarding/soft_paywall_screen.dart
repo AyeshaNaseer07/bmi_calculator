@@ -241,7 +241,9 @@ class _SoftPaywallScreenState extends State<SoftPaywallScreen> {
     final titles = ['${left.type.name}_plan'.tr, '${right.type.name}_plan'.tr];
     final periods = [_period(left), _period(right)];
     return PopScope(
-      canPop: !_loading,
+      // Only the cross button leaves this screen (it pops directly): no
+      // back swipe and no system back.
+      canPop: false,
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Stack(

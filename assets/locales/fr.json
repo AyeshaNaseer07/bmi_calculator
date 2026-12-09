@@ -979,5 +979,7 @@
   "legend_goal": "Objectif (@weight)",
   "week_locked_title": "La semaine @n est verrouillée",
   "week_locked_message": "Débloquez cette semaine pour voir vos repas quotidiens, recettes et progrès.",
-  "unlock_now": "Débloquer maintenant"
+  "unlock_now": "Débloquer maintenant",
+  "weekly_plan": "Abonnement hebdomadaire",
+  "monthly_plan": "Abonnement mensuel"
 }

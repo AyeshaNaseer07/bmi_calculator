@@ -979,5 +979,7 @@
   "legend_goal": "Doel (@weight)",
   "week_locked_title": "Week @n is vergrendeld",
   "week_locked_message": "Ontgrendel deze week om je dagelijkse maaltijden, recepten en voortgang te zien.",
-  "unlock_now": "Nu ontgrendelen"
+  "unlock_now": "Nu ontgrendelen",
+  "weekly_plan": "Wekelijks abonnement",
+  "monthly_plan": "Maandelijks abonnement"
 }

@@ -979,5 +979,7 @@
   "legend_goal": "Goal (@weight)",
   "week_locked_title": "Week @n is locked",
   "week_locked_message": "Unlock this week to see your daily meals, recipes and progress.",
-  "unlock_now": "Unlock now"
+  "unlock_now": "Unlock now",
+  "weekly_plan": "Weekly Plan",
+  "monthly_plan": "Monthly Plan"
 }

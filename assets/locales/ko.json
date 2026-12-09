@@ -979,5 +979,7 @@
   "legend_goal": "목표 (@weight)",
   "week_locked_title": "@n주차가 잠겨 있어요",
   "week_locked_message": "이 주를 잠금 해제하면 매일의 식단, 레시피, 진행 상황을 볼 수 있어요.",
-  "unlock_now": "지금 잠금 해제"
+  "unlock_now": "지금 잠금 해제",
+  "weekly_plan": "주간 플랜",
+  "monthly_plan": "월간 플랜"
 }

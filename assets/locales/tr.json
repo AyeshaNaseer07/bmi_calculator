@@ -979,5 +979,7 @@
   "legend_goal": "Hedef (@weight)",
   "week_locked_title": "@n. hafta kilitli",
   "week_locked_message": "Günlük öğünlerini, tariflerini ve ilerlemeni görmek için bu haftanın kilidini aç.",
-  "unlock_now": "Şimdi aç"
+  "unlock_now": "Şimdi aç",
+  "weekly_plan": "Haftalık Plan",
+  "monthly_plan": "Aylık Plan"
 }
