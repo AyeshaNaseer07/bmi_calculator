@@ -10,6 +10,8 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_colors.dart';
 import '../meal_setup/meal_setup_flow.dart';
 import '../onboarding/soft_paywall_screen.dart';
+import '../widgets/animated_cta_button.dart';
+import '../widgets/cta_arrow_lottie.dart';
 import 'insight_common.dart';
 import 'meal_cooking_loader.dart';
 import 'meal_plan_data.dart';
@@ -56,8 +58,6 @@ class DailyMealPlanScreen extends StatelessWidget {
           ),
         ),
       ),
-      // Until every week is in the selected language, just the loader, in the
-      // middle of the screen.
       scroll: false,
       body: translating
           ? const _PlanTranslating()
@@ -157,8 +157,6 @@ class DailyMealPlanScreen extends StatelessWidget {
   }
 }
 
-/// Shown in place of the plan while its weeks are put into the language that
-/// was just selected: the loading animation in the middle of the screen.
 class _PlanTranslating extends StatelessWidget {
   const _PlanTranslating();
 
@@ -434,9 +432,20 @@ class _LockedWeek extends StatelessWidget {
             style: bodyStyle(13, color: AppPalette.textBody),
           ),
           SizedBox(height: 16.h),
-          GradientActionButton(
+          AnimatedCtaButton(
             text: 'unlock_now'.tr,
-            onTap: () => _openWeekPaywall(week),
+            height: 52.h,
+            borderRadius: BorderRadius.circular(28.r),
+            gradient: AppColors.ctaGradient,
+            textStyle: TextStyle(
+              color: Colors.white,
+              fontSize: 16.sp,
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w600,
+            ),
+            alignTrailingToEnd: false,
+            trailingIcon: CtaArrowLottie(size: 28.w),
+            onPressed: () => _openWeekPaywall(week),
           ),
         ],
       ),
@@ -625,8 +634,6 @@ class _DayMeals extends StatelessWidget {
   }
 }
 
-/// Week selector (long plans) and the days of the selected week. Pinned at the
-/// top of the screen while the meals scroll under it.
 class _DayBars extends StatelessWidget {
   const _DayBars();
 
@@ -742,214 +749,179 @@ class _MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
-      child: Container(
-        padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 12.w, 12.h),
-        decoration: BoxDecoration(
-          color: AppPalette.surface,
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: const Color(0xFFDDF4EC)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0x1F33D2AB),
-              blurRadius: 10,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 86.w,
-              height: 86.w,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: AssetOrPlaceholder(
-                      asset: meal.photo,
-                      url: meal.imageUrl,
-                      loading: meal.photoPending,
-                      circle: true,
-                    ),
-                  ),
-                  PositionedDirectional(
-                    end: -4.w,
-                    bottom: 2.h,
-                    child: Image.asset(meal.badge, width: 30.w, height: 30.w),
-                  ),
-                ],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Get.to(() => MealDetailScreen(meal: meal)),
+        child: Container(
+          padding: EdgeInsetsDirectional.fromSTEB(14.w, 14.h, 12.w, 12.h),
+          decoration: BoxDecoration(
+            color: AppPalette.surface,
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(color: const Color(0xFFDDF4EC)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0x1F33D2AB),
+                blurRadius: 10,
+                offset: Offset(0, 3),
               ),
-            ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            meal.slot.toUpperCase(),
-                            style: TextStyle(
-                              color: const Color(0xFF006948),
-                              fontSize: 11.sp,
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontWeight: FontWeight.w700,
-                              height: 1.27,
-                              letterSpacing: 0.55,
-                            ),
-                          ),
-                        ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 86.w,
+                height: 86.w,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: AssetOrPlaceholder(
+                        asset: meal.photo,
+                        url: meal.imageUrl,
+                        loading: meal.photoPending,
+                        circle: true,
                       ),
-                      SizedBox(width: 6.w),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDDF8EC),
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.local_fire_department_rounded,
-                              size: 13.sp,
-                              color: _kDeep,
-                            ),
-                            SizedBox(width: 3.w),
-                            Flexible(
-                              child: Text(
-                                '${meal.kcal} ${'unit_kcal'.tr}',
-                                style: bodyStyle(
-                                  12,
-                                  color: _kDeep,
-                                  weight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                    ),
+                    PositionedDirectional(
+                      end: -4.w,
+                      bottom: 2.h,
+                      child: Image.asset(meal.badge, width: 30.w, height: 30.w),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 14.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              meal.slot.toUpperCase(),
+                              style: TextStyle(
+                                color: const Color(0xFF006948),
+                                fontSize: 11.sp,
+                                fontFamily: 'Plus Jakarta Sans',
+                                fontWeight: FontWeight.w700,
+                                height: 1.27,
+                                letterSpacing: 0.55,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 3.h),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      meal.name,
-                      style: TextStyle(
-                        color: AppPalette.textPrimary,
-                        fontSize: 18.sp,
-                        fontFamily: 'Plus Jakarta Sans',
-                        fontWeight: FontWeight.w600,
-                        height: 1.33,
-                        letterSpacing: -0.18,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    meal.blurb,
-                    style: TextStyle(
-                      color: AppPalette.textBody,
-                      fontSize: 13.sp,
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontWeight: FontWeight.w400,
-                      height: 1.38,
-                      letterSpacing: 0.06,
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Row(
-                    children: [
-                      Image.asset(
-                        AppAssets.mealProtein,
-                        width: 16.w,
-                        height: 16.h,
-                      ),
-                      SizedBox(width: 5.w),
-                      Expanded(
-                        child: Text(
-                          meal.tag,
-                          style: TextStyle(
-                            color: AppPalette.textBody,
-                            fontSize: 11.sp,
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontWeight: FontWeight.w700,
-                            height: 1.27,
-                            letterSpacing: 0.44,
                           ),
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Obx(() {
-                        final done = MealPlanController.to.isEaten(meal.key);
-                        return Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (done) ...[
+                        SizedBox(width: 6.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 3.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDDF8EC),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Icon(
-                                Icons.check_circle_rounded,
-                                size: 24.sp,
-                                color: kGreen,
+                                Icons.local_fire_department_rounded,
+                                size: 13.sp,
+                                color: _kDeep,
                               ),
-                              SizedBox(width: 8.w),
-                            ],
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () =>
-                                  Get.to(() => MealDetailScreen(meal: meal)),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 18.w,
-                                  vertical: 7.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _kDeepFill,
-                                  borderRadius: BorderRadius.circular(20.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0x33006B4E),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
+                              SizedBox(width: 3.w),
+                              Flexible(
                                 child: Text(
-                                  'view'.tr,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14.sp,
-                                    fontFamily: 'Plus Jakarta Sans',
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.29,
-                                    letterSpacing: 0.14,
+                                  '${meal.kcal} ${'unit_kcal'.tr}',
+                                  style: bodyStyle(
+                                    12,
+                                    color: _kDeep,
+                                    weight: FontWeight.w700,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 3.h),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        meal.name,
+                        style: TextStyle(
+                          color: AppPalette.textPrimary,
+                          fontSize: 18.sp,
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontWeight: FontWeight.w600,
+                          height: 1.33,
+                          letterSpacing: -0.18,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      meal.blurb,
+                      style: TextStyle(
+                        color: AppPalette.textBody,
+                        fontSize: 13.sp,
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontWeight: FontWeight.w400,
+                        height: 1.38,
+                        letterSpacing: 0.06,
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Row(
+                      children: [
+                        Image.asset(
+                          AppAssets.mealProtein,
+                          width: 16.w,
+                          height: 16.h,
+                        ),
+                        SizedBox(width: 5.w),
+                        Expanded(
+                          child: Text(
+                            meal.tag,
+                            style: TextStyle(
+                              color: AppPalette.textBody,
+                              fontSize: 11.sp,
+                              fontFamily: 'Plus Jakarta Sans',
+                              fontWeight: FontWeight.w700,
+                              height: 1.27,
+                              letterSpacing: 0.44,
                             ),
-                          ],
-                        );
-                      }),
-                    ],
-                  ),
-                ],
+                          ),
+                        ),
+                        Obx(() {
+                          if (!MealPlanController.to.isEaten(meal.key)) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: EdgeInsetsDirectional.only(start: 8.w),
+                            child: Icon(
+                              Icons.check_circle_rounded,
+                              size: 26.sp,
+                              color: _kDeepFill,
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

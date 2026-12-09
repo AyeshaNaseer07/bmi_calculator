@@ -358,8 +358,6 @@ class MealProgressScreen extends StatelessWidget {
                   child: Icon(icon, size: 20.sp, color: iconColor),
                 ),
                 SizedBox(width: 6.w),
-                // Long translations ("Obiettivo: 21") shrink instead of
-                // overflowing the half-width card.
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -751,7 +749,7 @@ class MealProgressScreen extends StatelessWidget {
             SizedBox(height: 14.h),
             Container(
               width: double.infinity,
-              height: 82.h,
+              constraints: BoxConstraints(minHeight: 42.h),
               padding: EdgeInsets.only(
                 top: 14.h,
                 left: 16.w,
@@ -775,10 +773,15 @@ class MealProgressScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Image.asset(AppAssets.mealProgress),
+                  Image.asset(
+                    AppAssets.mealProgress,
+                    height: 54.h,
+                    fit: BoxFit.contain,
+                  ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -857,9 +860,6 @@ class _RingPainter extends CustomPainter {
       return;
     }
     canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * p, false, fg);
-    // The round start cap pokes back past 12 o'clock, where the sweep
-    // gradient is at its light end colour; that showed as a light line
-    // across the start. Repaint the cap in the start colour.
     final r = rect.width / 2;
     canvas.drawCircle(
       Offset(rect.center.dx, rect.center.dy - r),

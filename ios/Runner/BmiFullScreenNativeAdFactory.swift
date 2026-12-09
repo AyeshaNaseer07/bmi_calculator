@@ -69,9 +69,9 @@ class BmiFullScreenNativeAdFactory: NSObject, FLTNativeAdFactory {
     badge.translatesAutoresizingMaskIntoConstraints = false
     badge.text = "Ad"
     badge.font = .systemFont(ofSize: 10, weight: .semibold)
-    // Light translucent grey with grey text, to suit the white canvas.
+    // No background; grey text.
     badge.textColor = Self.mutedText
-    badge.backgroundColor = UIColor(white: 0, alpha: 0.08)
+    badge.backgroundColor = .clear
     badge.layer.cornerRadius = 6
     badge.clipsToBounds = true
     badge.setContentHuggingPriority(.required, for: .horizontal)

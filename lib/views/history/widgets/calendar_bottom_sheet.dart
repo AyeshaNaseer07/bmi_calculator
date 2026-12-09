@@ -83,7 +83,7 @@ class _CalendarBottomSheetState extends State<CalendarBottomSheet> {
         color: AppPalette.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
       ),
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 2.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -215,86 +215,6 @@ class _CalendarBottomSheetState extends State<CalendarBottomSheet> {
             _buildMonthYearSelector()
           else
             _buildCalendarDaysView(),
-
-          SizedBox(height: 18.h),
-
-          // Footer Action Bar: Clear Filter & Today buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (_selectedDate != null)
-                TextButton.icon(
-                  onPressed: () {
-                    widget.onDateSelected(null);
-                    Navigator.pop(context);
-                  },
-                  icon: Icon(
-                    CupertinoIcons.clear_circled,
-                    size: 15.sp,
-                    color: const Color(0xFFEF4444),
-                  ),
-                  label: Text(
-                    'clear_filter'.tr,
-                    style: TextStyle(
-                      color: const Color(0xFFEF4444),
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 6.h,
-                    ),
-                  ),
-                )
-              else
-                Flexible(
-                  child: Text(
-                    'tap_a_date_to_filter'.tr,
-                    style: TextStyle(
-                      color: AppPalette.textMuted,
-                      fontSize: 12.sp,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              TextButton(
-                onPressed: () {
-                  final today = DateTime.now();
-                  widget.onDateSelected(today);
-                  Navigator.pop(context);
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: AppPalette.surfaceMint,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 8.h,
-                  ),
-                ),
-                child: Text(
-                  'today'.tr,
-                  style: TextStyle(
-                    color: const Color(0xFF09B389),
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: 'Inter',
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
